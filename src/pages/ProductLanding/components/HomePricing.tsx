@@ -110,7 +110,11 @@ export function HomePricing({ standalone = false }: { standalone?: boolean }) {
                 </div>
                 <div className="homa-pricing__card-footer">
                   <p className="homa-pricing__distinction">{t(plan.distinction)}</p>
-                  <Dialog>
+                  {plan.name === 'Starter' ? (
+                    <Button asChild className="homa-pricing__choose">
+                      <a href="/studio?view=credits">{t('خرید بستهٔ Starter')}</a>
+                    </Button>
+                  ) : <Dialog>
                     <DialogTrigger asChild>
                       <Button type="button" className="homa-pricing__choose">
                         {t('انتخاب {{plan}}', { plan: plan.name })}
@@ -120,10 +124,10 @@ export function HomePricing({ standalone = false }: { standalone?: boolean }) {
                       <DialogTitle>{t('بستهٔ {{plan}}', { plan: plan.name })}</DialogTitle>
                       <p>{t('{{credits}} اعتبار طراحی · {{price}} تومان', { credits, price })}</p>
                       <DialogDescription>
-                        {t('این صفحه پیش‌نمایش قیمت‌گذاری است. خرید در این نسخه فعال نیست.')}
+                        {t('خرید این بسته هنوز فعال نشده است.')}
                       </DialogDescription>
                     </DialogContent>
-                  </Dialog>
+                  </Dialog>}
                 </div>
               </article>
             );

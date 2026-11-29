@@ -57,6 +57,9 @@ describe('shared homepage document', () => {
     expect(pricingStart).toBeGreaterThan(html.indexOf('id="home-faq"'));
     expect(pricingStart).toBeLessThan(html.lastIndexOf('<footer'));
     expect(html.slice(0, pricingStart).match(/<details>/g)).toHaveLength(4);
-    expect(html.slice(pricingStart, html.lastIndexOf('</main>'))).toContain('data-plan="Pro"');
+    const pricing = html.slice(pricingStart, html.lastIndexOf('</main>'));
+    expect(pricing).toContain('data-plan="Pro"');
+    expect(pricing.match(/href="\/studio\?view=credits"/g)).toHaveLength(1);
+    expect(pricing).toMatch(/data-plan="Starter"[\s\S]*href="\/studio\?view=credits"[\s\S]*data-plan="Pro"/);
   });
 });

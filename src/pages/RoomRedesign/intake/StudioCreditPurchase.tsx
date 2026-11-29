@@ -90,10 +90,9 @@ export function StudioCreditPurchase() {
     }
   }
 
-  if (!offer && !purchaseId && loadingOffer) return null;
   return (
     <section className="mx-auto max-w-3xl px-4 py-3 text-sm" aria-label={copy('خرید اعتبار طراحی')}>
-      {!offer && !purchaseId && <p role="status">{copy('خرید اعتبار فعلاً در دسترس نیست.')}</p>}
+      {!offer && !purchaseId && <p role="status">{copy(loadingOffer ? 'در حال دریافت بستهٔ طراحی…' : 'خرید اعتبار فعلاً در دسترس نیست.')}</p>}
       {purchaseId && !receipt && <p role="status">{copy('در حال بررسی وضعیت پرداخت…')}</p>}
       {receipt && (
         <p role="status" className="mb-3">

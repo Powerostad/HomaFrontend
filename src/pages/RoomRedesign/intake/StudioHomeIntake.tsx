@@ -145,7 +145,7 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
         <div className="shi-links">
           {introduction}
           <Link to="/studio/projects">{copy('طراحی‌های من')}</Link>
-          {!requiresSignIn && <Link to="/studio?view=credits" target="_blank" rel="noopener">{copy('خرید اعتبار طراحی')}</Link>}
+          <a href="/studio?view=credits" target="_blank" rel="noopener">{copy('خرید اعتبار طراحی')}</a>
         </div>
       </div>
       <div className="shi-layout">
