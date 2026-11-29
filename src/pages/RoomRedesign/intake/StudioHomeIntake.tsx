@@ -85,6 +85,13 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
     return () => controller.abort();
   }, [step, requiresSignIn, accountId, creditAttempt]);
 
+  useEffect(() => {
+    if (step !== 3 || requiresSignIn || credit?.can_start !== false) return;
+    const refreshCredit = () => setCreditAttempt(value => value + 1);
+    window.addEventListener('focus', refreshCredit);
+    return () => window.removeEventListener('focus', refreshCredit);
+  }, [step, requiresSignIn, credit?.can_start]);
+
   function openPicker(source: 'gallery' | 'camera') {
     if (flow.preparing) return;
     if (!guideSeen) {
@@ -135,7 +142,11 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
     <main className="shi-main">
       <div className="shi-top">
         <span className="shi-wordmark">{copy('استودیو طراحی')}</span>
-        <div className="shi-links">{introduction}<Link to="/studio/projects">{copy('طراحی‌های من')}</Link></div>
+        <div className="shi-links">
+          {introduction}
+          <Link to="/studio/projects">{copy('طراحی‌های من')}</Link>
+          {!requiresSignIn && <Link to="/studio?view=credits" target="_blank" rel="noopener">{copy('خرید اعتبار طراحی')}</Link>}
+        </div>
       </div>
       <div className="shi-layout">
         <section className="shi-content" aria-labelledby="shi-title">
@@ -193,6 +204,9 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
                   <button type="button" className="shi-text-button" onClick={() => setCreditAttempt(value => value + 1)}>{copy('تلاش دوباره')}</button></>
                 : <p role="status">{copy(!credit ? 'در حال بررسی اعتبار…' : credit.gift ? 'این طراحی با اعتبار هدیه انجام می‌شه.'
                   : credit.can_start ? 'برای شروع یک اعتبار طراحی مصرف می‌شه.' : 'اعتبار کافی برای شروع طراحی نداری.')}</p>}
+              {credit?.can_start === false && <Link to="/studio?view=credits" target="_blank" rel="noopener" className="shi-text-button">
+                {copy('خرید اعتبار طراحی')}
+              </Link>}
             </div>
             {submission?.error && <p className="shi-error" role="alert">{copy(submission.error)}</p>}
           </>}

@@ -7,7 +7,11 @@ import { StudioStartPage } from './StudioStartPage';
 
 const state = vi.hoisted(() => ({ isLoggedIn: false, login: vi.fn(), renderChat: vi.fn(), mountChat: vi.fn(), unmountChat: vi.fn(), payload: { image: { dataUrl: 'original' }, prefsUpdate: { room_type: 'bedroom' }, userNote: 'keep my note' } }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => state }));
+vi.mock('@/i18n/siteCopy', () => ({
+  useSiteTranslation: () => ({ siteText: (value: string) => value, siteDirection: () => 'rtl' }),
+}));
 vi.mock('./StudioIntake', () => ({ StudioIntake: ({ onStartAnalysis }: { onStartAnalysis: (v: unknown) => void }) => <div><input defaultValue="draft" /><button onClick={() => onStartAnalysis(state.payload)}>confirm</button></div> }));
+vi.mock('./StudioCreditPurchase', () => ({ StudioCreditPurchase: () => <div>checkout or receipt</div> }));
 vi.mock('@/components/ProtectedRoute', () => ({ ProtectedRoute: () => <div>protected</div> }));
 vi.mock('../RoomRedesignPage', () => ({ RoomRedesignPage: (props: unknown) => {
   const navigate = useNavigate();
@@ -58,5 +62,16 @@ describe('deferred Studio sign-in', () => {
       await act(async () => root.render(<MemoryRouter initialEntries={['/studio/chat/existing']}><Routes><Route path="/studio/chat/:sessionId" element={<StudioStartPage />} /></Routes></MemoryRouter>));
       expect(container.textContent).toBe('protected'); expect(state.renderChat).not.toHaveBeenCalled();
     } finally { await act(async () => root.unmount()); }
+  });
+  it.each(['/studio?view=credits', '/studio?paymentGateway=zibal&creditPurchase=receipt'])('opens %s directly for a signed-in user', async entry => {
+    state.isLoggedIn = true;
+    const container = document.createElement('div'), root = createRoot(container);
+    try {
+      await act(async () => root.render(<MemoryRouter initialEntries={[entry]}><StudioStartPage /></MemoryRouter>));
+      expect(container.textContent).toContain('checkout or receipt');
+      expect(container.querySelector('input')).toBeNull();
+    } finally {
+      await act(async () => root.unmount());
+    }
   });
 });

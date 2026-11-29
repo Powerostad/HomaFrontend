@@ -21,20 +21,19 @@ beforeEach(() => {
   vi.mocked(apiPost).mockReset();
 });
 
-it('shows the current package and hands only gateway fields to Sizpay', async () => {
+it('shows the current package and opens the Zibal payment URL', async () => {
   vi.mocked(apiGet).mockResolvedValue({
     success: true, data: { code: 'small', price_irr: 120_000, credits: 2, balance: 1 },
   });
   vi.mocked(apiPost).mockResolvedValue({
     success: true,
     data: {
-      action: 'https://rt.sizpay.ir/Route/Payment',
-      fields: { MerchantID: '123', TerminalID: '456', Token: 'test-token' },
+      payment_url: 'https://gateway.zibal.ir/start/12345',
     },
   });
   const submitted = vi.fn();
-  const submit = vi.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(function (this: HTMLFormElement) {
-    submitted(this.action, Object.fromEntries(new FormData(this)));
+  const submit = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    submitted(this.href);
   });
   const host = document.createElement('div');
   const root = createRoot(host);
@@ -43,12 +42,10 @@ it('shows the current package and hands only gateway fields to Sizpay', async ()
     expect(host.textContent).toContain('12,000 تومان');
     expect(host.textContent).toContain('2 اعتبار طراحی');
     await act(async () => host.querySelector('button')?.click());
-    expect(apiPost).toHaveBeenCalledWith('/payments/sizpay/checkout/', {
+    expect(apiPost).toHaveBeenCalledWith('/payments/zibal/checkout/', {
       code: 'small', price_irr: 120_000, credits: 2,
     });
-    expect(submitted).toHaveBeenCalledWith('https://rt.sizpay.ir/Route/Payment', {
-      MerchantID: '123', TerminalID: '456', Token: 'test-token',
-    });
+    expect(submitted).toHaveBeenCalledWith('https://gateway.zibal.ir/start/12345');
   } finally {
     await act(async () => root.unmount());
     submit.mockRestore();
@@ -92,15 +89,15 @@ describe('API-PAYMENT — checkout and receipt recovery', () => {
     vi.mocked(apiGet).mockResolvedValue({ success: true, data: { ...offer, price_irr: 200_000, credits: 3 } });
     await act(async () => host.querySelector('button')!.click());
     expect(apiPost).toHaveBeenCalledTimes(1);
-    expect(apiGet).toHaveBeenLastCalledWith('/payments/sizpay/offer/');
+    expect(apiGet).toHaveBeenLastCalledWith('/payments/zibal/offer/');
     expect(host.textContent).toContain('20,000 تومان');
     expect(host.querySelector('[role=alert]')?.textContent).toContain('مشخصات بسته تغییر کرده');
     expect(host.querySelector('button')?.disabled).toBe(false);
   });
 
-  it('rejects a gateway address outside the allowed Sizpay endpoint', async () => {
-    const submit = vi.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(() => {});
-    vi.mocked(apiPost).mockResolvedValue({ success: true, data: { action: 'https://untrusted.example/pay', fields: {} } });
+  it('rejects a gateway address outside the allowed Zibal endpoint', async () => {
+    const submit = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    vi.mocked(apiPost).mockResolvedValue({ success: true, data: { payment_url: 'https://untrusted.example/pay' } });
     await mount();
     await act(async () => host.querySelector('button')!.click());
     expect(submit).not.toHaveBeenCalled();
@@ -117,6 +114,31 @@ describe('API-PAYMENT — checkout and receipt recovery', () => {
     expect(host.querySelector('[role=status]')?.textContent).toContain('پرداخت تأیید نشده');
     expect(host.textContent).not.toContain('اعتبار به حساب اضافه شد');
     expect(apiPost).not.toHaveBeenCalled();
+  });
+
+  it('loads Zibal receipts through their own status endpoint', async () => {
+    vi.mocked(apiGet).mockImplementation(async endpoint => ({
+      success: true, data: endpoint.includes('/status/') ? { status: 'paid', credits: 2, balance: 3 } : offer,
+    }));
+    const purchase = '12345678-abcd-abcd-abcd-123456789abc';
+    await mount('/studio?paymentGateway=zibal&creditPurchase=' + purchase);
+    expect(apiGet).toHaveBeenCalledWith('/payments/zibal/status/' + purchase + '/', undefined, expect.any(Object));
+    expect(host.querySelector('[role=status]')?.textContent).toContain('2 اعتبار به حساب اضافه شد');
+  });
+
+  it('lets the user verify a pending Zibal payment without creating a new checkout', async () => {
+    vi.mocked(apiGet).mockImplementation(async endpoint => ({
+      success: true, data: endpoint.includes('/status/') ? { status: 'pending', credits: 2 } : offer,
+    }));
+    vi.mocked(apiPost).mockResolvedValue({ success: true, data: { status: 'paid', credits: 2, balance: 3 } });
+    const purchase = '12345678-abcd-abcd-abcd-123456789abc';
+    await mount('/studio?paymentGateway=zibal&creditPurchase=' + purchase);
+    const retry = [...host.querySelectorAll('button')].find(button => button.textContent === 'بررسی دوبارهٔ پرداخت');
+    expect(retry).toBeDefined();
+    await act(async () => retry?.click());
+    expect(apiPost).toHaveBeenCalledExactlyOnceWith('/payments/zibal/status/' + purchase + '/', {});
+    expect(host.querySelector('[role=status]')?.textContent).toContain('2 اعتبار به حساب اضافه شد');
+    expect(host.textContent).toContain('موجودی اعتبار: 3');
   });
 
   it('shows a paid receipt only after the server confirms it', async () => {

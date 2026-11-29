@@ -2,7 +2,7 @@
   "اول فضایی که می‌خوای بهترش کنی رو ببینیم.": "Let’s see the space you want to improve.",
   "یه عکس از اتاقت انتخاب کن. هما با همین عکس شروع می‌کنه.": "Choose a photo of your room. Homa will start from there.",
   "انتخاب عکس فضای من": "Choose a photo of my room",
-  "گرفتن عکس با دوربین": "Take a photo",
+  "گرفتن عکس با دوربین": "Take a photo with the camera",
   "این عکس باز نشد. یه عکس دیگه انتخاب کن.": "This photo couldn’t be opened. Choose another one.",
   "عکس واضح‌تر جزئیات بیشتری نشون می‌ده.": "A clearer photo can reveal more detail.",
   "چه عکسی برای طراحی بهتره؟": "What makes a good room photo?",
@@ -912,7 +912,6 @@
   "توضیحات تکمیلی (اختیاری)": "Additional details (optional)",
   "نوع محصولات را انتخاب کنید": "Choose your product types",
   "ثبت درخواست همکاری": "Submit partnership request",
-  "در حال ثبت درخواست…": "Submitting your request…",
   "درخواست همکاری شما ثبت شد.": "Your partnership request has been submitted.",
   "ثبت درخواست انجام نشد. اطلاعات شما حفظ شده است؛ دوباره تلاش کنید.": "Could not submit your request. Your information has been kept; please try again.",
   "فضای شما، قدم‌به‌قدم": "Your room, one step at a time",
@@ -1153,7 +1152,6 @@
   "قبل از شروع می‌توانی همهٔ انتخاب‌ها را مرور و عوض کنی.": "You can review and change every choice before starting.",
   "شروع طراحی ممکن است اعتبار حساب مصرف کند. برای شروع، حساب کاربری لازم است.": "Starting a design may use account credits. An account is required to start.",
   "انتخاب عکس از گالری": "Choose a photo from the gallery",
-  "گرفتن عکس با دوربین": "Take a photo with the camera",
   "جایی برای کنار هم بودن": "A place to spend time together",
   "اتاق خواب": "Bedroom",
   "آرامش، نور و لایه‌های نرم": "Calm, light and soft layers",
@@ -1519,5 +1517,9 @@
   "نشیمن با مبل ال سرمه‌ای، لوستر چندشاخه و فرش طرح‌دار": "Living room with a navy sectional sofa, a multi-arm chandelier and a patterned rug",
   "دیدن پیشنهاد {{name}}": "View suggested alternative: {{name}}",
   "محصولات پیشنهادی برای این فضا": "Product suggestions for this room",
-  "دیدن پیشنهادهای خرید": "View shopping suggestions"
+  "دیدن پیشنهادهای خرید": "View shopping suggestions",
+  "وضعیت پرداخت بررسی نشد. دوباره تلاش کن.": "Could not check payment status. Try again.",
+  "در حال بررسی وضعیت پرداخت…": "Checking payment status…",
+  "بررسی دوبارهٔ پرداخت": "Check payment again",
+  "خرید اعتبار فعلاً در دسترس نیست.": "Credit purchases are currently unavailable."
 }

@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { AuthModal } from '@/components/AuthModal';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { StudioIntake } from './StudioIntake';
+import { StudioCreditPurchase } from './StudioCreditPurchase';
 import { StudioIntroduction } from './StudioIntroduction';
 import type { StudioSubmission } from './StudioHomeIntake';
 import { RoomRedesignPage } from '../RoomRedesignPage';
@@ -14,7 +15,7 @@ const StudioPaymentDemo = import.meta.env.DEV ? lazy(() => import('./StudioPayme
 
 /** The draft stays mounted behind sign-in; no session/model before confirmation. */
 export function StudioStartPage({ host = false }: { host?: boolean }) {
-  const { siteText: copy } = useSiteTranslation();
+  const { siteText: copy, siteDirection } = useSiteTranslation();
   const { isLoggedIn, isInitialized, user, login } = useAuth();
   const { sessionId } = useParams();
   const [params] = useSearchParams();
@@ -22,7 +23,8 @@ export function StudioStartPage({ host = false }: { host?: boolean }) {
   const [confirmed, setConfirmed] = useState<HomaIntakePayload | null>(null);
   const [submission, setSubmission] = useState<StudioSubmission | null>(null);
   const [signedInFromIntake, setSignedInFromIntake] = useState(false);
-  const homeFlow = !host && !(import.meta.env.DEV && import.meta.env.MODE === 'studio-local') && !params.has('creditPurchase');
+  const creditPage = !host && !sessionId && (params.get('view') === 'credits' || params.has('creditPurchase'));
+  const homeFlow = !host && !(import.meta.env.DEV && import.meta.env.MODE === 'studio-local');
   // The chat now owns the intake; returning to /studio must open a fresh draft.
   useEffect(() => {
     if (sessionId) {
@@ -37,6 +39,14 @@ export function StudioStartPage({ host = false }: { host?: boolean }) {
   if (StudioPaymentDemo && !host && params.get('creditDemo') === '1' &&
     ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)) {
     return <Suspense><StudioPaymentDemo /></Suspense>;
+  }
+  if (creditPage) {
+    const page = <main dir={siteDirection()} className="mx-auto max-w-3xl px-4 py-12">
+      <h1 className="mb-4 text-2xl font-semibold">{copy('خرید اعتبار طراحی')}</h1>
+      {isLoggedIn && <StudioCreditPurchase />}
+      <Link to="/studio" className="underline underline-offset-4">{copy('بازگشت به استودیو')}</Link>
+    </main>;
+    return isLoggedIn ? page : <ProtectedRoute fallback="modal">{page}</ProtectedRoute>;
   }
   const showIntake = !sessionId && !(confirmed && isLoggedIn && (!homeFlow || submission?.accepted));
   return <>
