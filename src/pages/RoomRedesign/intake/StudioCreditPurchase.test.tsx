@@ -10,6 +10,7 @@ vi.mock('@/utils/apiClient', () => ({ apiGet: vi.fn(), apiPost: vi.fn() }));
 vi.mock('@/i18n/siteCopy', () => ({
   useSiteTranslation: () => ({
     siteLocale: () => 'en-GB',
+    siteDirection: () => 'rtl',
     siteText: (value: string, vars?: Record<string, string>) =>
       value.replace(/\{\{(\w+)\}\}/g, (_, key: string) => vars?.[key] ?? ''),
   }),
@@ -138,16 +139,25 @@ describe('API-PAYMENT — checkout and receipt recovery', () => {
     await act(async () => retry?.click());
     expect(apiPost).toHaveBeenCalledExactlyOnceWith('/payments/zibal/status/' + purchase + '/', {});
     expect(host.querySelector('[role=status]')?.textContent).toContain('2 اعتبار به حساب اضافه شد');
-    expect(host.textContent).toContain('موجودی اعتبار: 3');
+    expect(host.textContent).toContain('3 اعتبار');
   });
 
   it('shows a paid receipt only after the server confirms it', async () => {
     vi.mocked(apiGet).mockImplementation(async endpoint => ({
-      success: true, data: endpoint.includes('/status/') ? { status: 'paid', credits: 2, balance: 3 } : offer,
+      success: true,
+      data: endpoint.includes('/status/') ? {
+        status: 'paid', credits: 2, balance: 3, price_irr: 120_000, reference: '1234567',
+        paid_at: '2026-11-29T22:15:00Z',
+      } : offer,
     }));
-    await mount('/studio?creditPurchase=12345678-abcd-abcd-abcd-123456789abc');
+    await mount('/studio?paymentGateway=zibal&creditPurchase=12345678-abcd-abcd-abcd-123456789abc');
     expect(host.querySelector('[role=status]')?.textContent).toContain('2 اعتبار به حساب اضافه شد');
-    expect(host.textContent).toContain('موجودی اعتبار: 3');
+    expect(host.textContent).toContain('3 اعتبار');
+    expect(host.textContent).toContain('12,000 تومان');
+    expect(host.querySelector('bdi')?.textContent).toBe('1234567');
+    expect(host.querySelector('time')?.dateTime).toBe('2026-11-29T22:15:00.000Z');
+    expect(host.querySelector('a')?.getAttribute('href')).toBe('/studio');
+    expect(apiGet).toHaveBeenCalledTimes(1);
     expect(apiPost).not.toHaveBeenCalled();
   });
 });

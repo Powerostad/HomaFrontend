@@ -1,16 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Check, Clock3, X } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { apiGet, apiPost } from '@/utils/apiClient';
+import './studio-credit-purchase.css';
 
 const endpoint = '/payments/zibal';
 type Offer = { code: string; price_irr: number; credits: number; balance: number };
-type Receipt = { status: string; credits: number; balance?: number };
+type Receipt = {
+  status: string;
+  credits: number;
+  balance?: number;
+  price_irr?: number;
+  reference?: string | null;
+  paid_at?: string | null;
+};
 type Payment = { payment_url: string };
 
-export function StudioCreditPurchase() {
-  const { siteText: copy, siteLocale } = useSiteTranslation();
+export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false }: {
+  fullPage?: boolean;
+  requiresSignIn?: boolean;
+} = {}) {
+  const { siteText: copy, siteDirection, siteLocale } = useSiteTranslation();
   const [params] = useSearchParams();
   const purchaseId = params.get('creditPurchase');
   const receiptEndpoint = params.get('paymentGateway') === 'zibal' ? endpoint : '/payments/sizpay';
@@ -23,26 +35,32 @@ export function StudioCreditPurchase() {
   const statusPath = purchaseId && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(purchaseId)
     ? receiptEndpoint + '/status/' + purchaseId + '/' : null;
   const canRetryReceipt = receiptEndpoint === endpoint && !!statusPath && receipt?.status === 'pending';
+  const paid = receipt?.status === 'paid';
   const pending = useRef(false);
   const number = new Intl.NumberFormat(siteLocale());
+  const formatPrice = (value: number) => copy('{{price}} تومان', { price: number.format(value / 10) });
 
   useEffect(() => {
+    if (requiresSignIn) return;
     const controller = new AbortController();
     setReceipt(undefined);
-    setLoadingOffer(true);
-    void apiGet<Offer>(endpoint + '/offer/', undefined, { signal: controller.signal }).then(response => {
-      if (!controller.signal.aborted) {
-        setOffer(response.success ? response.data : undefined);
-        setLoadingOffer(false);
-      }
-    });
+    setError('');
+    if (!purchaseId) {
+      setLoadingOffer(true);
+      void apiGet<Offer>(endpoint + '/offer/', undefined, { signal: controller.signal }).then(response => {
+        if (!controller.signal.aborted) {
+          setOffer(response.success ? response.data : undefined);
+          setLoadingOffer(false);
+        }
+      });
+    }
     if (statusPath) {
       void apiGet<Receipt>(statusPath, undefined, { signal: controller.signal }).then(response => {
         if (!controller.signal.aborted) setReceipt(response.success && response.data ? response.data : { status: 'unknown', credits: 0 });
       });
     } else if (purchaseId) setReceipt({ status: 'unknown', credits: 0 });
     return () => controller.abort();
-  }, [purchaseId, statusPath]);
+  }, [purchaseId, statusPath, requiresSignIn]);
 
   useEffect(() => {
     const restore = (event: PageTransitionEvent) => {
@@ -90,35 +108,83 @@ export function StudioCreditPurchase() {
     }
   }
 
-  return (
-    <section className="mx-auto max-w-3xl px-4 py-3 text-sm" aria-label={copy('خرید اعتبار طراحی')}>
-      {!offer && !purchaseId && <p role="status">{copy(loadingOffer ? 'در حال دریافت بستهٔ طراحی…' : 'خرید اعتبار فعلاً در دسترس نیست.')}</p>}
-      {purchaseId && !receipt && <p role="status">{copy('در حال بررسی وضعیت پرداخت…')}</p>}
-      {receipt && (
-        <p role="status" className="mb-3">
-          {receipt.status === 'paid'
-            ? copy('{{count}} اعتبار به حساب اضافه شد.', { count: number.format(receipt.credits) })
-            : copy('پرداخت تأیید نشده است. اگر مبلغ کسر شده، وضعیت را با پشتیبانی پیگیری کن.')}
-        </p>
-      )}
-      {canRetryReceipt && (
-        <Button type="button" variant="outline" onClick={retryReceipt} disabled={checkingReceipt}>
-          {copy(checkingReceipt ? 'در حال بررسی وضعیت پرداخت…' : 'بررسی دوبارهٔ پرداخت')}
-        </Button>
-      )}
-      {offer && !canRetryReceipt && (!purchaseId || receipt) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border-subtle bg-surface-default p-4">
-          <div>
-            <p>{copy('موجودی اعتبار: {{count}}', { count: number.format(receipt?.balance ?? offer.balance) })}</p>
-            <p className="mt-1 font-medium">{copy('{{count}} اعتبار طراحی', { count: number.format(offer.credits) })} · {copy('{{price}} تومان', { price: number.format(offer.price_irr / 10) })}</p>
-            <p className="mt-1 text-content-secondary">{copy('برای شروع هر پروژه یک اعتبار طراحی مصرف می‌شود.')}</p>
+  const direction = siteDirection();
+  const Back = direction === 'rtl' ? ArrowRight : ArrowLeft;
+  const Next = direction === 'rtl' ? ArrowLeft : ArrowRight;
+  const heading = copy(purchaseId ? 'رسید پرداخت' : 'خرید اعتبار طراحی');
+  const paidAt = receipt?.paid_at ? new Date(receipt.paid_at) : undefined;
+  const StatusIcon = paid ? Check : canRetryReceipt || !receipt ? Clock3 : X;
+  const content = (
+    <section className="scp-card" aria-label={heading} aria-busy={paying || checkingReceipt}>
+      {requiresSignIn ? <p className="scp-muted">{copy('برای مشاهدهٔ خرید و رسید، وارد حساب هما شو.')}</p> : purchaseId ? (
+        <>
+          <div className="scp-receipt-status" data-status={paid ? 'paid' : 'other'} role="status">
+            <span className="scp-state-icon"><StatusIcon size={19} aria-hidden="true" /></span>
+            <h2>{copy(!receipt ? 'در حال بررسی وضعیت پرداخت…' : paid ? 'پرداخت تأیید شد'
+              : canRetryReceipt ? 'در انتظار تأیید پرداخت' : 'پرداخت تأیید نشده است')}</h2>
+            {receipt && <p className="scp-muted">{paid
+              ? copy('{{count}} اعتبار به حساب اضافه شد.', { count: number.format(receipt.credits) })
+              : copy(canRetryReceipt ? 'اگر پرداخت را انجام داده‌ای، وضعیت را دوباره بررسی کن.'
+                : 'اگر مبلغی کسر شده، وضعیت را با پشتیبانی پیگیری کن.')}</p>}
           </div>
-          <Button type="button" onClick={buy} disabled={paying}>
-            {copy(paying ? 'در حال اتصال به درگاه…' : 'خرید اعتبار طراحی')}
+          {paid && receipt && (
+            <dl className="scp-details">
+              {receipt.price_irr !== undefined && <div><dt>{copy('مبلغ پرداختی')}</dt><dd>{formatPrice(receipt.price_irr)}</dd></div>}
+              {receipt.balance !== undefined && <div><dt>{copy('موجودی اعتبار')}</dt><dd>{copy('{{count}} اعتبار', { count: number.format(receipt.balance) })}</dd></div>}
+              {receipt.reference && <div><dt>{copy('شماره پیگیری زیبال')}</dt><dd><bdi>{receipt.reference}</bdi></dd></div>}
+              {paidAt && !Number.isNaN(paidAt.getTime()) && <div>
+                <dt>{copy('زمان پرداخت')}</dt>
+                <dd><time dateTime={paidAt.toISOString()}>{new Intl.DateTimeFormat(siteLocale(), {
+                  dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran',
+                }).format(paidAt)}</time></dd>
+              </div>}
+            </dl>
+          )}
+          {canRetryReceipt ? (
+            <Button type="button" className="scp-action" onClick={retryReceipt} disabled={checkingReceipt}>
+              {copy(checkingReceipt ? 'در حال بررسی وضعیت پرداخت…' : 'بررسی دوبارهٔ پرداخت')}
+            </Button>
+          ) : receipt && (
+            <Button asChild className="scp-action">
+              <Link to={paid ? '/studio' : '/studio?view=credits'}>
+                {copy(paid ? 'ادامه در استودیو' : 'بازگشت به خرید اعتبار')} <Next size={16} aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
+        </>
+      ) : offer ? (
+        <>
+          <h2>{copy(offer.code === 'homa-web-starter' ? 'بستهٔ استارتر' : 'بستهٔ اعتبار طراحی')}</h2>
+          <p className="scp-credit-count">{copy('{{count}} اعتبار طراحی', { count: number.format(offer.credits) })}</p>
+          <p className="scp-muted">{copy('برای شروع هر پروژه یک اعتبار طراحی مصرف می‌شود.')}</p>
+          <dl className="scp-details">
+            <div><dt>{copy('موجودی اعتبار')}</dt><dd>{copy('{{count}} اعتبار', { count: number.format(offer.balance) })}</dd></div>
+            <div><dt>{copy('مبلغ قابل پرداخت')}</dt><dd className="scp-price">{formatPrice(offer.price_irr)}</dd></div>
+          </dl>
+          <Button type="button" className="scp-action" onClick={buy} disabled={paying}>
+            {copy(paying ? 'در حال اتصال به درگاه…' : 'پرداخت با زیبال')} <Next size={16} aria-hidden="true" />
           </Button>
-        </div>
-      )}
-      {error && <p role="alert" className="mt-2">{copy(error)}</p>}
+        </>
+      ) : <p role="status" className="scp-muted">{copy(loadingOffer ? 'در حال دریافت بستهٔ طراحی…' : 'خرید اعتبار فعلاً در دسترس نیست.')}</p>}
+      {error && <p role="alert" className="scp-error">{copy(error)}</p>}
     </section>
+  );
+  if (!fullPage) return content;
+  return (
+    <div className="scp-page" dir={direction}>
+      <header className="scp-header">
+        <Link to="/" className="scp-wordmark" aria-label={copy('صفحهٔ اصلی هما')}>HOMA</Link>
+        <Link to="/studio" className="scp-back"><Back size={16} aria-hidden="true" />{copy('بازگشت به استودیو')}</Link>
+      </header>
+      <main className="scp-layout">
+        <div className="scp-body">
+          <h1>{heading}</h1>
+          {content}
+        </div>
+        <div className="scp-photo">
+          <img src="/images/design-to-shop/sepidar-cabin.webp" alt={copy('نمونهٔ طراحی اتاق کلبه با هما')} />
+        </div>
+      </main>
+    </div>
   );
 }

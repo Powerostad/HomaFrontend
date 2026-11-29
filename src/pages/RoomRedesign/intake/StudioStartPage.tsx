@@ -15,7 +15,7 @@ const StudioPaymentDemo = import.meta.env.DEV ? lazy(() => import('./StudioPayme
 
 /** The draft stays mounted behind sign-in; no session/model before confirmation. */
 export function StudioStartPage({ host = false }: { host?: boolean }) {
-  const { siteText: copy, siteDirection } = useSiteTranslation();
+  const { siteText: copy } = useSiteTranslation();
   const { isLoggedIn, isInitialized, user, login } = useAuth();
   const { sessionId } = useParams();
   const [params] = useSearchParams();
@@ -41,11 +41,7 @@ export function StudioStartPage({ host = false }: { host?: boolean }) {
     return <Suspense><StudioPaymentDemo /></Suspense>;
   }
   if (creditPage) {
-    const page = <main dir={siteDirection()} className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="mb-4 text-2xl font-semibold">{copy('خرید اعتبار طراحی')}</h1>
-      {isLoggedIn && <StudioCreditPurchase />}
-      <Link to="/studio" className="underline underline-offset-4">{copy('بازگشت به استودیو')}</Link>
-    </main>;
+    const page = <StudioCreditPurchase fullPage requiresSignIn={!isLoggedIn} />;
     return isLoggedIn ? page : <ProtectedRoute fallback="modal">{page}</ProtectedRoute>;
   }
   const showIntake = !sessionId && !(confirmed && isLoggedIn && (!homeFlow || submission?.accepted));
