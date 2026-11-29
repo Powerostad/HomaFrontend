@@ -33,3 +33,7 @@ Search Console setup was attempted, but Google displayed “This service isn’t
 When Google access becomes available, verify ownership of myhoma.ir, submit https://myhoma.ir/sitemap.xml and https://myhoma.ir/blog/sitemap.xml, then inspect the homepage, hosts page and an article. Use actual impressions, clicks and indexing reports to select further content work.
 
 The automated homepage checker scored 96/100 on its limited HTML checks before these edits. This is a tool score for one page, not a Google ranking or a comprehensive site-health score.
+
+## Release status
+
+Prepared on codex/google-presence-20261129 with the production artifact. Publication was attempted, but Dokploy management requests repeatedly timed out. The existing public site continued returning HTTP 200. Activation of this release remains unverified.
