@@ -13,6 +13,12 @@ describe('Homa blog', () => {
     expect(html).toContain('<h1>انتخاب پرده</h1>');
     expect(html).toContain('id="section-0"');
     expect(html).toContain('BlogPosting');
+    expect(html).toContain('index, follow, max-image-preview:large');
+    const metadata = blogSeo({ kind: 'article', post, related: [] }, 'https://homa.test', '/blog/curtain-guide');
+    expect(metadata.jsonLd.find(node => node['@type'] === 'BlogPosting')?.publisher).toMatchObject({
+      '@id': 'https://homa.test/#organization',
+      logo: { '@type': 'ImageObject', url: 'https://homa.test/icons/homa-icon-512.png' },
+    });
     expect(html).toContain('https://homa.test/blog/curtain-guide');
     expect(html).not.toContain('/assets/main.js');
     expect(html.match(/<title>/g)).toHaveLength(1);

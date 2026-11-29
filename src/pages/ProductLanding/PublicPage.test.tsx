@@ -4,6 +4,7 @@ import { StaticRouter } from 'react-router-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createPublicI18n } from '@/seo/i18n';
 import { SeoProductLandingPage } from './PublicPage';
+import { renderMarketingDocument } from '@/seo/marketingEntry';
 
 describe('shared homepage document', () => {
   it.each(['fa', 'en', 'ar', 'tr'])('renders the complete landing in %s without API data', async language => {
@@ -59,4 +60,21 @@ describe('shared homepage document', () => {
     expect(html.slice(0, pricingStart).match(/<details>/g)).toHaveLength(4);
     expect(html.slice(pricingStart, html.lastIndexOf('</main>'))).toContain('data-plan="Pro"');
   });
+});
+
+it('emits one public indexing policy, complete previews and linked site identity in initial HTML', () => {
+  const template = '<html><head><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="old"></head><body><div id="root"></div></body></html>';
+  const html = renderMarketingDocument('/', template);
+  expect(html.match(/name="robots"/g)).toHaveLength(1);
+  expect(html).toContain('content="index, follow, max-image-preview:large"');
+  expect(html.match(/name="twitter:card"/g)).toHaveLength(1);
+  expect(html.match(/name="twitter:image"/g)).toHaveLength(1);
+  expect(html).toContain('as="image" href="/images/home-editorial/hero-desktop-poster.webp"');
+  const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)![1]);
+  expect(schema.find((node: Record<string, unknown>) => node['@type'] === 'WebSite')).toMatchObject({
+    name: 'هما', alternateName: ['HOMA', 'MyHoma'], publisher: { '@id': 'https://myhoma.ir/#organization' },
+  });
+  const hosts = renderMarketingDocument('/hosts', template);
+  expect(hosts).toContain('"@type":"BreadcrumbList"');
+  expect(hosts).toContain('href="https://myhoma.ir/hosts"');
 });
