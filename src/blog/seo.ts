@@ -15,7 +15,7 @@ export function blogSeo(data: BlogData, origin: string, path: string) {
   if (indexable) jsonLd.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs });
   if (data.kind === 'article') {
     const p = data.post;
-    jsonLd.push({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description, inLanguage: 'fa-IR', datePublished: p.published_at, dateModified: p.updated_at, mainEntityOfPage: canonical, ...(image ? { image } : {}), author: { '@type': p.author_name === 'تحریریه هما' ? 'Organization' : 'Person', name: p.author_name }, publisher: { '@type': 'Organization', name: 'HOMA', url: origin } });
+    jsonLd.push({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description, inLanguage: 'fa-IR', datePublished: p.published_at, dateModified: p.updated_at, mainEntityOfPage: canonical, ...(image ? { image } : {}), author: { '@type': p.author_name === 'تحریریه هما' ? 'Organization' : 'Person', name: p.author_name }, publisher: { '@type': 'Organization', '@id': origin + '/#organization', name: 'هما', alternateName: 'HOMA', url: origin + '/', logo: { '@type': 'ImageObject', url: origin + '/icons/homa-icon-512.png' } } });
   }
-  return { title, description, canonical, image, type: data.kind === 'article' ? 'article' as const : 'website' as const, robots: indexable ? 'index, follow' : 'noindex, follow', jsonLd };
+  return { title, description, canonical, image, type: data.kind === 'article' ? 'article' as const : 'website' as const, robots: indexable ? 'index, follow, max-image-preview:large' : 'noindex, follow', jsonLd };
 }
