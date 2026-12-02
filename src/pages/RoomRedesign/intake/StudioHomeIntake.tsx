@@ -157,6 +157,7 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
           <h1 id="shi-title" tabIndex={-1} ref={heading}>{copy(titles[step - 1])}</h1>
           {step === 1 && <>
             <p className="shi-description">{copy('یه عکس از اتاقت انتخاب کن. هما با همین عکس شروع می‌کنه.')}</p>
+            {requiresSignIn && <p className="shi-note">{copy('می‌تونی درخواستت رو آماده کنی. برای شروع طراحی وارد حساب شو تا اعتبارت بررسی بشه.')}</p>}
             <div className="shi-pickers">
               <button type="button" className={photo ? 'shi-secondary' : 'shi-primary'} disabled={flow.preparing} onClick={() => openPicker('gallery')}>
                 <ImagePlus size={18} aria-hidden="true" />{copy(photo ? 'تعویض عکس' : 'انتخاب عکس فضای من')}

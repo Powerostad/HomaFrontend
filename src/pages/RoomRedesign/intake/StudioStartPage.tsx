@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { useAuth } from '@/context/AuthContext';
+import { studioStarter } from '@/config/studioStarter';
 import { AuthModal } from '@/components/AuthModal';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { StudioIntake } from './StudioIntake';
@@ -15,7 +16,7 @@ const StudioPaymentDemo = import.meta.env.DEV ? lazy(() => import('./StudioPayme
 
 /** The draft stays mounted behind sign-in; no session/model before confirmation. */
 export function StudioStartPage({ host = false }: { host?: boolean }) {
-  const { siteText: copy } = useSiteTranslation();
+  const { siteText: copy, siteLocale } = useSiteTranslation();
   const { isLoggedIn, isInitialized, user, login } = useAuth();
   const { sessionId } = useParams();
   const [params] = useSearchParams();
@@ -42,7 +43,12 @@ export function StudioStartPage({ host = false }: { host?: boolean }) {
   }
   if (creditPage) {
     const page = <StudioCreditPurchase fullPage requiresSignIn={!isLoggedIn} />;
-    return isLoggedIn ? page : <ProtectedRoute fallback="modal">{page}</ProtectedRoute>;
+    const number = new Intl.NumberFormat(siteLocale());
+    const signInContext = params.has('creditPurchase') ? undefined : copy('بستهٔ استارتر، {{count}} اعتبار طراحی به مبلغ {{price}} تومان. بعد از ورود، سفارش را پیش از پرداخت بررسی می‌کنی.', {
+      count: number.format(studioStarter.credits),
+      price: number.format(studioStarter.priceToman),
+    });
+    return isLoggedIn ? page : <ProtectedRoute fallback="modal" signInContext={signInContext}>{page}</ProtectedRoute>;
   }
   const showIntake = !sessionId && !(confirmed && isLoggedIn && (!homeFlow || submission?.accepted));
   return <>

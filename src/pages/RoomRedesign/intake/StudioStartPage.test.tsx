@@ -8,11 +8,17 @@ import { StudioStartPage } from './StudioStartPage';
 const state = vi.hoisted(() => ({ isLoggedIn: false, login: vi.fn(), renderChat: vi.fn(), mountChat: vi.fn(), unmountChat: vi.fn(), payload: { image: { dataUrl: 'original' }, prefsUpdate: { room_type: 'bedroom' }, userNote: 'keep my note' } }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => state }));
 vi.mock('@/i18n/siteCopy', () => ({
-  useSiteTranslation: () => ({ siteText: (value: string) => value, siteDirection: () => 'rtl' }),
+  useSiteTranslation: () => ({
+    siteText: (value: string, params: Record<string, string> = {}) =>
+      value.replace(/{{(\w+)}}/g, (placeholder, key) => params[key] ?? placeholder),
+    siteDirection: () => 'rtl',
+    siteLocale: () => 'fa-IR',
+  }),
 }));
 vi.mock('./StudioIntake', () => ({ StudioIntake: ({ onStartAnalysis }: { onStartAnalysis: (v: unknown) => void }) => <div><input defaultValue="draft" /><button onClick={() => onStartAnalysis(state.payload)}>confirm</button></div> }));
 vi.mock('./StudioCreditPurchase', () => ({ StudioCreditPurchase: () => <div>checkout or receipt</div> }));
-vi.mock('@/components/ProtectedRoute', () => ({ ProtectedRoute: () => <div>protected</div> }));
+vi.mock('@/components/ProtectedRoute', () => ({ ProtectedRoute: ({ signInContext }: { signInContext?: string }) =>
+  <div>{signInContext || 'protected'}</div> }));
 vi.mock('../RoomRedesignPage', () => ({ RoomRedesignPage: (props: unknown) => {
   const navigate = useNavigate();
   useEffect(() => { state.mountChat(); return () => { state.unmountChat(); }; }, []);
@@ -70,6 +76,21 @@ describe('deferred Studio sign-in', () => {
       await act(async () => root.render(<MemoryRouter initialEntries={[entry]}><StudioStartPage /></MemoryRouter>));
       expect(container.textContent).toContain('checkout or receipt');
       expect(container.querySelector('input')).toBeNull();
+    } finally {
+      await act(async () => root.unmount());
+    }
+  });
+
+  it.each([
+    ['/studio?view=credits', 'بستهٔ استارتر، ۱۰ اعتبار طراحی به مبلغ ۵۰۰٬۰۰۰ تومان. بعد از ورود، سفارش را پیش از پرداخت بررسی می‌کنی.'],
+    ['/studio?paymentGateway=zibal&creditPurchase=receipt', 'protected'],
+  ])('uses the relevant sign-in context for %s', async (entry, content) => {
+    state.isLoggedIn = false;
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    try {
+      await act(async () => root.render(<MemoryRouter initialEntries={[entry]}><StudioStartPage /></MemoryRouter>));
+      expect(container.textContent).toBe(content);
     } finally {
       await act(async () => root.unmount());
     }

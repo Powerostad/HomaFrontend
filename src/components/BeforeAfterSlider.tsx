@@ -14,9 +14,12 @@ interface BeforeAfterSliderProps {
   lazy?: boolean;
   mobileVariant?: boolean;
   initialPosition?: number;
+  beforeAlt?: string;
+  afterAlt?: string;
+  label?: string;
 }
 
-export function BeforeAfterSlider({ beforeImage, afterImage, className = '', priority = false, lazy = false, mobileVariant = true, initialPosition = 35 }: BeforeAfterSliderProps) {
+export function BeforeAfterSlider({ beforeImage, afterImage, className = '', priority = false, lazy = false, mobileVariant = true, initialPosition = 35, beforeAlt, afterAlt, label }: BeforeAfterSliderProps) {
   const { t } = useTranslation();
   const [sliderPosition, setSliderPosition] = useState(initialPosition);
 
@@ -30,7 +33,7 @@ export function BeforeAfterSlider({ beforeImage, afterImage, className = '', pri
         <OptimizedImage
           src={beforeImage}
           mobileVariant={mobileVariant}
-          alt={t('tryOn.result.before')}
+          alt={beforeAlt ?? t('tryOn.result.before')}
           className="w-full h-full object-cover"
           priority={priority}
           lazy={lazy}
@@ -47,7 +50,7 @@ export function BeforeAfterSlider({ beforeImage, afterImage, className = '', pri
         <OptimizedImage
           src={afterImage}
           mobileVariant={mobileVariant}
-          alt={t('tryOn.result.after')}
+          alt={afterAlt ?? t('tryOn.result.after')}
           className="w-full h-full object-cover"
           lazy={lazy}
         />
@@ -58,7 +61,7 @@ export function BeforeAfterSlider({ beforeImage, afterImage, className = '', pri
         min={0}
         max={100}
         value={sliderPosition}
-        aria-label={t('landing.home.compareLabel')}
+        aria-label={label ?? t('landing.home.compareLabel')}
         onChange={event => setSliderPosition(event.currentTarget.valueAsNumber)}
         className="absolute inset-0 z-30 h-full w-full cursor-ew-resize opacity-0 touch-pan-y"
       />

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { BeforeAfterSlider } from '@/components/BeforeAfterSlider';
 import './home-accessories.css';
 
 const stories = [
@@ -7,8 +8,8 @@ const stories = [
     title: 'landing.accessories.title',
     body: 'landing.accessories.body',
     photos: [
-      { name: 'accessories-before', alt: 'landing.accessories.beforeAlt', label: 'tryOn.result.before' },
-      { name: 'accessories-after', alt: 'landing.accessories.afterAlt', label: 'tryOn.result.after' },
+      { name: 'accessories-before', alt: 'landing.accessories.beforeAlt' },
+      { name: 'accessories-after', alt: 'landing.accessories.afterAlt' },
     ],
   },
   {
@@ -16,8 +17,8 @@ const stories = [
     title: 'landing.accessories.style.title',
     body: 'landing.accessories.style.body',
     photos: [
-      { name: 'style-classic', alt: 'landing.accessories.style.classicAlt', label: 'tryOn.result.before' },
-      { name: 'style-modern', alt: 'landing.accessories.style.modernAlt', label: 'tryOn.result.after' },
+      { name: 'style-classic', alt: 'landing.accessories.style.classicAlt' },
+      { name: 'style-modern', alt: 'landing.accessories.style.modernAlt' },
     ],
   },
 ] as const;
@@ -35,13 +36,22 @@ export function HomeAccessories() {
               <h2 id={`hs-${story.id}-title`}>{t(story.title)}</h2>
               <p>{t(story.body)}</p>
             </header>
-            {story.photos.map((photo, index) => (
-              <figure className={`hs-accessories-photo${index === 0 ? ' hs-accessories-stamp' : ''}`} key={photo.name}>
-                <img src={`/images/home-story/${photo.name}.webp`} alt={t(photo.alt)}
-                  loading="lazy" decoding="async" />
-                <figcaption>{t(photo.label)}</figcaption>
-              </figure>
-            ))}
+            <figure className="hs-accessories-photo">
+              <BeforeAfterSlider
+                beforeImage={`/images/home-story/${story.photos[0].name}.webp`}
+                afterImage={`/images/home-story/${story.photos[1].name}.webp`}
+                beforeAlt={t(story.photos[0].alt)}
+                afterAlt={t(story.photos[1].alt)}
+                label={`${t('landing.home.compareLabel')} — ${t(story.title)}`}
+                initialPosition={50}
+                mobileVariant={false}
+                lazy
+              />
+              <figcaption dir="ltr">
+                <span>{t('tryOn.result.after')}</span>
+                <span>{t('tryOn.result.before')}</span>
+              </figcaption>
+            </figure>
           </article>
         ))}
       </div>

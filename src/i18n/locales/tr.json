@@ -47,17 +47,19 @@
     "consult": {
       "eyebrow": "Sonraki adımlar için danışmanlık",
       "title": "Bir sonraki kararın için destek al.",
-      "body": "Alternatif bulmak, tasarımı geliştirmek veya alışveriş için Homa’ya danış.",
+      "body": "Tasarım değişiklikleri ve alışveriş önerileri için Homa asistanı stüdyo sohbetinde yanıt verir. Ekipten destek almak için e-posta gönder.",
       "fabric": "Bu perdeleri bulamıyorum.",
-      "fabricAnswer": "Tasarım sonucunda perdenin yanındaki Homa takip seçeneğini seç ve danışma isteğini gönder.",
+      "fabricAnswer": "Sonuçlarda perdeyi takip için işaretle. Danışmanlık koşullarını ve olası ücretleri sormak için iletişim sayfasından Homa ekibine e-posta gönder.",
       "revision": "Oda biraz daha sıcak görünsün.",
-      "revisionAnswer": "Hangi bölümün daha sıcak görünmesini istediğini söyle, tasarımı buna göre düzenleyelim.",
+      "revisionAnswer": "Hangi bölümün daha sıcak görünmesini istediğini söyle, bu sohbette değişiklik önereyim.",
       "budget": "Önce perde mi halı mı?",
       "budgetAnswer": "Önceliğin gün ışığıysa önce perdeyi değiştir. Halıyı sonra alabilirsin.",
-      "fabricLabel": "Alternatif bul",
+      "fabricLabel": "Ekiple takip et",
       "revisionLabel": "Tasarımı düzenle",
       "budgetLabel": "Seçim için danış",
-      "note": "Sonraki kararlarına aynı tasarımdan devam edebilirsin."
+      "note": "Sonraki kararlarına aynı tasarımdan devam edebilirsin.",
+      "team": "Homa ekibi",
+      "assistant": "Homa asistanı"
     }
   },
   "studioOrder": {

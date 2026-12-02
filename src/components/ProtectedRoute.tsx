@@ -42,6 +42,7 @@ export interface ProtectedRouteProps {
    * Default: "/login"
    */
   redirectTo?: string;
+  signInContext?: string;
 }
 
 // =============================================================================
@@ -74,6 +75,7 @@ export function ProtectedRoute({
   children,
   fallback = 'modal',
   redirectTo = '/login',
+  signInContext,
 }: ProtectedRouteProps) {
   const { siteValue } = useSiteTranslation();
   const navigate = useNavigate();
@@ -165,6 +167,7 @@ export function ProtectedRoute({
         isOpen={showAuthModal}
         onClose={handleModalClose}
         onSuccess={handleLoginSuccess}
+        signInContext={signInContext}
       />
     </>
   );

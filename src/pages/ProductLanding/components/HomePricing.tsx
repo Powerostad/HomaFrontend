@@ -1,14 +1,14 @@
 import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { studioStarter } from '@/config/studioStarter';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import './pricing-preview.css';
 
 const plans = [
   {
     name: 'Starter',
-    price: 500_000,
-    credits: 10,
+    price: studioStarter.priceToman,
+    credits: studioStarter.credits,
     label: 'طراحی با هوش مصنوعی هما',
     purpose: 'برای وقتی که می‌خوای خودت تغییرات خونه‌ات رو مدیریت کنی.',
     features: ['کانسپت و برنامهٔ تغییرات', 'محصولات متناسب با طرح', 'پشتیبانی استفاده از استودیو'],
@@ -97,6 +97,7 @@ export function HomePricing({ standalone = false }: { standalone?: boolean }) {
                   <strong>{price}</strong>
                   <span>{t('تومان')}</span>
                 </p>
+                {plan.name !== 'Starter' && <p className="homa-pricing__distinction">{t('خرید این بسته هنوز فعال نشده است.')}</p>}
                 <div className="homa-pricing__card-service">
                   <PlanTitle className="homa-pricing__plan-purpose">{t(plan.purpose)}</PlanTitle>
                   <ul>
@@ -110,24 +111,14 @@ export function HomePricing({ standalone = false }: { standalone?: boolean }) {
                 </div>
                 <div className="homa-pricing__card-footer">
                   <p className="homa-pricing__distinction">{t(plan.distinction)}</p>
-                  {plan.name === 'Starter' ? (
-                    <Button asChild className="homa-pricing__choose">
-                      <a href="/studio?view=credits">{t('خرید بستهٔ Starter')}</a>
-                    </Button>
-                  ) : <Dialog>
-                    <DialogTrigger asChild>
-                      <Button type="button" className="homa-pricing__choose">
-                        {t('انتخاب {{plan}}', { plan: plan.name })}
+                  {plan.name === 'Starter' && (
+                    <>
+                      <p className="homa-pricing__distinction">{t('برای پرداخت وارد حساب هما شو.')}</p>
+                      <Button asChild className="homa-pricing__choose">
+                        <a href={studioStarter.checkoutPath}>{t('خرید بستهٔ Starter')}</a>
                       </Button>
-                    </DialogTrigger>
-                    <DialogContent dir={direction} className="homa-pricing__dialog">
-                      <DialogTitle>{t('بستهٔ {{plan}}', { plan: plan.name })}</DialogTitle>
-                      <p>{t('{{credits}} اعتبار طراحی · {{price}} تومان', { credits, price })}</p>
-                      <DialogDescription>
-                        {t('خرید این بسته هنوز فعال نشده است.')}
-                      </DialogDescription>
-                    </DialogContent>
-                  </Dialog>}
+                    </>
+                  )}
                 </div>
               </article>
             );

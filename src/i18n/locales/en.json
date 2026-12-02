@@ -47,17 +47,19 @@
     "consult": {
       "eyebrow": "Advice along the way",
       "title": "Get help with the next decision.",
-      "body": "Ask Homa to help find alternatives, refine the design or choose what to buy.",
+      "body": "For design edits and shopping guidance, Homa’s assistant replies in the Studio chat. For human follow-up, email the Homa team.",
       "fabric": "I can’t find these curtains.",
-      "fabricAnswer": "Select “Let Homa follow up” next to the curtains in your design results and submit the consultation request.",
+      "fabricAnswer": "In your design results, mark the curtains for follow-up. Open “Contact the Homa team” to email the team about consultation terms and any fees.",
       "revision": "I’d like the room to feel warmer.",
-      "revisionAnswer": "Tell us which part should feel warmer and we can adjust the design to suit.",
+      "revisionAnswer": "Tell me which area should feel warmer, and I’ll suggest changes in this chat.",
       "budget": "Curtains or rug first?",
       "budgetAnswer": "If daylight is your priority, start with the curtains. The rug can wait.",
-      "fabricLabel": "Find a substitute",
+      "fabricLabel": "Follow up with the team",
       "revisionLabel": "Refine the design",
       "budgetLabel": "Get advice on what to buy",
-      "note": "Come back to this design for the decisions you make next."
+      "note": "Come back to this design for the decisions you make next.",
+      "team": "Homa team",
+      "assistant": "Homa assistant"
     }
   },
   "studioAudit": {

@@ -145,7 +145,7 @@ function BasketLine({
 }
 
 export function BasketSheet() {
-  const { siteValue, siteDirection } = useSiteTranslation();
+  const { siteValue, siteDirection, siteText } = useSiteTranslation();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const {
@@ -199,6 +199,7 @@ export function BasketSheet() {
           className="w-full sm:max-w-md flex flex-col p-0 z-modal"
           overlayClassName="z-modal-backdrop"
           dir={siteDirection()}
+          closeLabel={siteText('بستن')}
         >
           <SheetHeader className="px-5 py-4 border-b border-subtle">
             <SheetTitle className="flex items-center gap-2">
@@ -218,6 +219,13 @@ export function BasketSheet() {
               <p className="text-content-secondary">
                 {t('basket.empty', 'سبد خرید شما خالی است')}
               </p>
+              <a
+                href="/#how-it-works"
+                onClick={closeBasket}
+                className="text-sm font-medium underline underline-offset-4"
+              >
+                {siteText('دیدن نمونه‌های خرید')}
+              </a>
             </div>
           ) : (
             <div className="flex-1 overflow-y-auto px-5">

@@ -56,7 +56,9 @@ describe('studio introduction', () => {
     expect(dialog.querySelector('.sg-rug-preview')).toBeNull();
     expect(dialog.querySelector('.sg-pin-curtain')?.getAttribute('data-active')).toBe('true');
     await click('.studio-guide-start');
-    expect(dialog.querySelector('.sg-chat')?.textContent).toContain('درخواست مشاوره رو ثبت کن');
+    expect(dialog.querySelector('.sg-chat')?.textContent).toContain('تیم هما');
+    expect(dialog.querySelector('.sg-chat')?.textContent).toContain('شرایط مشاوره و هزینهٔ احتمالی');
+    expect(dialog.querySelector('.sg-chat')?.textContent).toContain('دستیار هما');
     await click('.sg-topics button:last-child');
     expect(dialog.querySelector('.sg-chat')?.textContent).toContain('خرید بعدی');
     expect(dialog.querySelector('.sg-credit')?.textContent).toContain('اعتبار');
@@ -107,9 +109,15 @@ describe('studio introduction', () => {
     await click('.studio-guide-link');
     expect(document.querySelector('[role=dialog]')).toBeTruthy();
   });
-  it.each(['/studio?view=design', '/studio?creditPurchase=receipt'])('respects directed entry %s', async url => {
-    await mount(url);
+  it('respects a directed design entry', async () => {
+    await mount('/studio?view=design');
     expect(document.querySelector('[role=dialog]')).toBeNull();
     expect(container.querySelector('input')).toBeTruthy();
+  });
+
+  it('keeps the introduction out of the payment receipt entry', async () => {
+    await mount('/studio?creditPurchase=receipt');
+    expect(document.querySelector('[role=dialog]')).toBeNull();
+    expect(container.querySelector('h1')?.textContent).toBe('رسید پرداخت');
   });
 });

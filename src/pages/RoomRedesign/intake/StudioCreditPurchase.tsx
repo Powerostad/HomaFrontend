@@ -116,7 +116,9 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
   const StatusIcon = paid ? Check : canRetryReceipt || !receipt ? Clock3 : X;
   const content = (
     <section className="scp-card" aria-label={heading} aria-busy={paying || checkingReceipt}>
-      {requiresSignIn ? <p className="scp-muted">{copy('برای مشاهدهٔ خرید و رسید، وارد حساب هما شو.')}</p> : purchaseId ? (
+      {requiresSignIn ? <p className="scp-muted">{copy(purchaseId
+        ? 'برای مشاهدهٔ رسید، وارد حساب هما شو.'
+        : 'برای بررسی سفارش و پرداخت، وارد حساب هما شو.')}</p> : purchaseId ? (
         <>
           <div className="scp-receipt-status" data-status={paid ? 'paid' : 'other'} role="status">
             <span className="scp-state-icon"><StatusIcon size={19} aria-hidden="true" /></span>

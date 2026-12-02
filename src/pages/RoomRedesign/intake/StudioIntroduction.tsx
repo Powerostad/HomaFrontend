@@ -125,10 +125,10 @@ export function StudioIntroduction({ autoOpen, accountId }: { autoOpen: boolean;
             <div className="sg-grid sg-consult">
               <div className="sg-chat" aria-label={label('consult.eyebrow')} aria-live="polite">
                 <p className="sg-question">{label('consult.fabric')}</p>
-                <p className="sg-answer"><b>{label('homa')}</b>{label('consult.fabricAnswer')}</p>
+                <p className="sg-answer"><b>{label('consult.team')}</b>{label('consult.fabricAnswer')}</p>
                 {topic !== 'fabric' && <>
                   <p className="sg-question">{label('consult.' + topic)}</p>
-                  <p className="sg-answer"><b>{label('homa')}</b>{label('consult.' + topic + 'Answer')}</p>
+                  <p className="sg-answer"><b>{label('consult.assistant')}</b>{label('consult.' + topic + 'Answer')}</p>
                 </>}
               </div>
               <figure className="sg-visual sg-room">

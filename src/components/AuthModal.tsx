@@ -52,13 +52,14 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (user: User, tokens: AuthTokens) => void;
+  signInContext?: string;
 }
 
 // =============================================================================
 // Component
 // =============================================================================
 
-export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
+export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthModalProps) {
   const { siteText, siteValue, siteDirection } = useSiteTranslation();
   const { t } = useTranslation();
 
@@ -67,6 +68,9 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
   // Form state
   const [step, setStep] = useState<AuthStep>("phone");
+  const [useOtp, setUseOtp] = useState(false);
+  const usesPasswordByDefault = authMode === 'password' && !useOtp;
+  const [showRecoveryHelp, setShowRecoveryHelp] = useState(false);
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [password, setPassword] = useState("");
@@ -138,6 +142,8 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
     if (isOpen) {
       // Reset to initial state when modal opens
       setStep("phone");
+      setUseOtp(false);
+      setShowRecoveryHelp(false);
       setOtp("");
       setPassword("");
       setNewPassword("");
@@ -223,7 +229,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
     try {
       // Password mode: check user existence first
-      if (authMode === 'password') {
+      if (usesPasswordByDefault) {
         const result = await checkUser(normalizedPhone);
 
         if (result.success) {
@@ -583,6 +589,8 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
   const handleChangePhone = () => {
     setStep("phone");
+    setUseOtp(false);
+    setShowRecoveryHelp(false);
     setOtp("");
     setPassword("");
     setError(null);
@@ -593,21 +601,22 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
   const handleGoToPasswordLogin = () => {
     setStep("password");
+    setShowRecoveryHelp(false);
     setPassword("");
     setError(null);
   };
 
   const handleGoToOtpLogin = () => {
     setStep("phone");
+    setUseOtp(true);
+    setShowRecoveryHelp(false);
     setError(null);
   };
 
   const handleGoToForgotPassword = () => {
     if (authMode === 'password') {
-      // In password mode, show support contact message
-      setError(t('auth.errors.contactSupportForReset', {
-        defaultValue: siteText("برای بازیابی رمز عبور با پشتیبانی تماس بگیرید")
-      }));
+      setError(null);
+      setShowRecoveryHelp(true);
     } else {
       // OTP mode: go to reset flow
       setStep("reset-otp");
@@ -685,6 +694,16 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
   if (!isOpen) return null;
 
+  const recoveryHelp = showRecoveryHelp && (
+    <div className="space-y-2 text-center text-sm" role="status">
+      <p>{t('auth.errors.contactSupportForReset', { defaultValue: siteText('برای بازیابی رمز عبور با پشتیبانی تماس بگیرید') })}</p>
+      <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
+        <a href="/support" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{siteText('پشتیبانی')}</a>
+        {step === 'login' && <button type="button" onClick={handleGoToOtpLogin} disabled={isLoading} className="underline underline-offset-4">{t('auth.loginWithOtp')}</button>}
+      </div>
+    </div>
+  );
+
   return (
     <AnimatePresence>
       <motion.div
@@ -699,7 +718,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.9, opacity: 0, y: 20 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md overflow-hidden relative backdrop-blur-[40px] bg-white/30 border border-white/40 rounded-[var(--radius-card)]"
+          className="w-full max-w-md max-h-[calc(100dvh-3rem)] overflow-y-auto relative backdrop-blur-[40px] bg-white/30 border border-white/40 rounded-[var(--radius-card)]"
           style={{
             boxShadow: "0 24px 80px rgba(0, 0, 0, 0.2)",
           }}
@@ -733,6 +752,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
               <h2 className="text-[26px] font-bold text-black tracking-tight leading-tight">
                 {siteValue(getStepTitle())}
               </h2>
+              {signInContext && <p className="text-sm text-black/75">{signInContext}</p>}
             </div>
 
             {/* Success Message */}
@@ -797,7 +817,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                       <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
                     ) : (
                       <>
-                        <span>{t('auth.getOtp')}</span>
+                        <span>{usesPasswordByDefault ? siteText('ادامه') : t('auth.getOtp')}</span>
                         <ArrowLeft size={18} />
                       </>
                     ))}
@@ -994,6 +1014,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                         {t('auth.forgotPassword')}
                       </button>
                     </div>
+                    {recoveryHelp}
                   </div>
 
                   {/* Error Message */}
@@ -1103,6 +1124,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                         {t('auth.forgotPassword')}
                       </button>
                     </div>
+                    {recoveryHelp}
                   </div>
 
                   {/* Error Message */}
