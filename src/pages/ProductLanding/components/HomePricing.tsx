@@ -1,6 +1,5 @@
 import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import './pricing-preview.css';
 
@@ -110,24 +109,11 @@ export function HomePricing({ standalone = false }: { standalone?: boolean }) {
                 </div>
                 <div className="homa-pricing__card-footer">
                   <p className="homa-pricing__distinction">{t(plan.distinction)}</p>
-                  {plan.name === 'Starter' ? (
-                    <Button asChild className="homa-pricing__choose">
-                      <a href="/studio?view=credits">{t('خرید بستهٔ Starter')}</a>
-                    </Button>
-                  ) : <Dialog>
-                    <DialogTrigger asChild>
-                      <Button type="button" className="homa-pricing__choose">
-                        {t('انتخاب {{plan}}', { plan: plan.name })}
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent dir={direction} className="homa-pricing__dialog">
-                      <DialogTitle>{t('بستهٔ {{plan}}', { plan: plan.name })}</DialogTitle>
-                      <p>{t('{{credits}} اعتبار طراحی · {{price}} تومان', { credits, price })}</p>
-                      <DialogDescription>
-                        {t('خرید این بسته هنوز فعال نشده است.')}
-                      </DialogDescription>
-                    </DialogContent>
-                  </Dialog>}
+                  <Button asChild className="homa-pricing__choose">
+                    <a href={'/studio?view=credits&plan=' + plan.name.toLowerCase()}>
+                      {t('خرید بستهٔ {{plan}}', { plan: plan.name })}
+                    </a>
+                  </Button>
                 </div>
               </article>
             );

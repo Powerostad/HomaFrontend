@@ -25,6 +25,8 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
   const { siteText: copy, siteDirection, siteLocale } = useSiteTranslation();
   const [params] = useSearchParams();
   const purchaseId = params.get('creditPurchase');
+  const selectedPlan = params.get('plan');
+  const offerPath = endpoint + '/offer/' + (selectedPlan ? '?plan=' + encodeURIComponent(selectedPlan) : '');
   const receiptEndpoint = params.get('paymentGateway') === 'zibal' ? endpoint : '/payments/sizpay';
   const [offer, setOffer] = useState<Offer>();
   const [receipt, setReceipt] = useState<Receipt>();
@@ -47,7 +49,7 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
     setError('');
     if (!purchaseId) {
       setLoadingOffer(true);
-      void apiGet<Offer>(endpoint + '/offer/', undefined, { signal: controller.signal }).then(response => {
+      void apiGet<Offer>(offerPath, undefined, { signal: controller.signal }).then(response => {
         if (!controller.signal.aborted) {
           setOffer(response.success ? response.data : undefined);
           setLoadingOffer(false);
@@ -83,7 +85,7 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
       pending.current = false;
       setPaying(false);
       if (result.statusCode === 409) {
-        setOffer((await apiGet<Offer>(endpoint + '/offer/')).data);
+        setOffer((await apiGet<Offer>(offerPath)).data);
         setError('مشخصات بسته تغییر کرده. قیمت و تعداد اعتبار جدید را بررسی کن.');
       } else setError('درگاه پرداخت باز نشد. دوباره امتحان کن.');
       return;

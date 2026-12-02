@@ -161,3 +161,23 @@ describe('API-PAYMENT — checkout and receipt recovery', () => {
     expect(apiPost).not.toHaveBeenCalled();
   });
 });
+
+
+it.each([['pro', 'homa-web-pro', 13_500_000, 30], ['max', 'homa-web-max', 28_000_000, 80]])(
+  'checks out the selected %s package with server-confirmed terms', async (plan, code, price, credits) => {
+    vi.mocked(apiGet).mockResolvedValue({ success: true, data: { code, price_irr: price, credits, balance: 0 } });
+    vi.mocked(apiPost).mockResolvedValue({ success: true, data: { payment_url: 'https://gateway.zibal.ir/start/67890' } });
+    const submit = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    try {
+      await act(async () => root.render(<MemoryRouter initialEntries={['/studio?view=credits&plan=' + plan]}><StudioCreditPurchase /></MemoryRouter>));
+      expect(apiGet).toHaveBeenCalledWith('/payments/zibal/offer/?plan=' + plan, undefined, expect.any(Object));
+      await act(async () => host.querySelector('button')!.click());
+      expect(apiPost).toHaveBeenCalledWith('/payments/zibal/checkout/', { code, price_irr: price, credits });
+      expect(submit).toHaveBeenCalledOnce();
+    } finally {
+      await act(async () => root.unmount());
+      submit.mockRestore();
+    }
+  });
