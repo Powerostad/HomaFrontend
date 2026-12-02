@@ -49,6 +49,7 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
     setError('');
     if (!purchaseId) {
       setLoadingOffer(true);
+      setOffer(undefined);
       void apiGet<Offer>(offerPath, undefined, { signal: controller.signal }).then(response => {
         if (!controller.signal.aborted) {
           setOffer(response.success ? response.data : undefined);
