@@ -1,8 +1,19 @@
-## Production source of truth — 2026-11-10
+# Repository Guidelines
+
+## Development branch
+
+Treat `dev` as the primary development branch and the single source of truth
+for development. Unless the user explicitly directs otherwise, merge all
+development changes into `dev` and push them to `origin/dev`. Refresh the
+remote branch before integrating, resolve conflicts while preserving existing
+work, and verify both the frontend and backend builds before pushing. Use
+normal fast-forward Git pushes. Never force-push, rewrite shared history, or
+overwrite existing work.
+
+## Historical deployment reference — 2026-11-10
 
 When investigating the deployed myhoma.ir application, start from the verified reference at https://github.com/Powerostad/HomaFrontend/tree/codex/production-server-20261110 and read docs/production/README.md plus source-manifest.json there. The default dev branch and open PRs must not be assumed to be deployed. Do not reactivate archived catalogue rules or prompts without a specific user request. Preserve any existing worktree changes; use the isolated reference for production investigation instead of resetting another task's checkout.
 
-# Repository Guidelines
 
 ## Project Structure & Module Organization
 
@@ -35,6 +46,12 @@ and `@utils` over deep relative imports. Keep components focused and reuse
 existing UI primitives before adding variants or dependencies. User-facing copy
 must use the translation system; Persian is the default. For UI work, read and
 follow `DESIGN.md`; use semantic tokens instead of raw colors or z-index values.
+
+For Studio UI, also follow `docs/HOMA_STUDIO_VISUAL_CONTRACT.md`. The approved
+Homa V9 Polished reference is the visual authority. Requests to change layout
+or interaction do not authorize palette, backgrounds, card frames, typography
+or photo-treatment redesigns. Retain the latest explicitly requested product
+rows and inline alternatives while preserving that visual language.
 
 ## Testing Guidelines
 

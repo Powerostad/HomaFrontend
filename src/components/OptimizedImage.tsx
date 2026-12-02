@@ -1,3 +1,4 @@
+import { useSiteTranslation } from '@/i18n/siteCopy';
 import { useState } from 'react';
 
 interface OptimizedImageProps {
@@ -6,6 +7,7 @@ interface OptimizedImageProps {
   className?: string;
   priority?: boolean;       // true for LCP images (adds fetchpriority="high")
   lazy?: boolean;           // true for below-fold images
+  mobileVariant?: boolean;  // Set false for assets without a -mobile.webp sibling
 }
 
 /**
@@ -29,7 +31,9 @@ export function OptimizedImage({
   className = '',
   priority = false,
   lazy = false,
+  mobileVariant = true,
 }: OptimizedImageProps) {
+  const { siteValue } = useSiteTranslation();
   const [error, setError] = useState(false);
 
   // The webp/-mobile.webp sibling convention only exists for local static
@@ -52,7 +56,7 @@ export function OptimizedImage({
     return (
       <img
         src={src}
-        alt={alt}
+        alt={siteValue(alt)}
         className={className}
         loading={lazy ? 'lazy' : undefined}
         decoding={priority ? 'sync' : 'async'}
@@ -68,11 +72,11 @@ export function OptimizedImage({
   return (
     <picture>
       {/* Mobile WebP (smaller file for viewports < 768px) */}
-      <source
+      {mobileVariant && <source
         media="(max-width: 767px)"
         srcSet={webpMobileSrc}
         type="image/webp"
-      />
+      />}
       {/* Desktop WebP */}
       <source
         srcSet={webpSrc}
@@ -81,7 +85,7 @@ export function OptimizedImage({
       {/* Fallback to original format */}
       <img
         src={src}
-        alt={alt}
+        alt={siteValue(alt)}
         className={className}
         loading={lazy ? 'lazy' : undefined}
         decoding={priority ? 'sync' : 'async'}
