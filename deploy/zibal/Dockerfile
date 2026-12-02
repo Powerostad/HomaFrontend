@@ -1,2 +1,2 @@
-FROM homa-landing-final-20261124-74xc3k:latest
+FROM homa-zibal-frontend-20261129-cicpos:latest
 COPY deploy/zibal/artifact/ /usr/share/nginx/html/
