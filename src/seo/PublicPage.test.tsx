@@ -60,7 +60,7 @@ describe("public HTML content", () => {
     const html = render({ ...base, path: '/hosts' });
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain('href="/studio/hosts"');
-    expect(html).toContain('href="/studio/hosts?room=bedroom"');
+    expect(html).toContain('href="/studio/hosts?room=accommodation_test"');
     expect(html).toContain('اقامتگاهت؛');
     expect(html).not.toContain('/images/hero/before.png');
   });

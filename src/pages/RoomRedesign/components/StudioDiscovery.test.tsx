@@ -24,26 +24,26 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 const advance = async (ms: number) => act(async () => { vi.advanceTimersByTime(ms); });
 describe('production V5 discovery integration', () => {
-  it('opens with the sample and makes moodboard the second moment; no private photo before analysis', async () => {
+  it('keeps the uploaded room visible during the comparison and moodboard stages', async () => {
     const ui = await mount();
     try {
       expect(ui.container.querySelector('main')?.getAttribute('data-moment')).toBe('comparison');
-      expect(ui.container.querySelector('[src="private-room.jpg"]')).toBeNull();
-      expect(ui.container.textContent).toContain('پروژهٔ نمونه');
+      expect(ui.container.querySelector('[src="private-room.jpg"]')).not.toBeNull();
+      expect(ui.container.querySelector('.homa-loading-personal')?.getAttribute('data-active')).toBe('true');
       await advance(8000);
       expect(ui.container.querySelector('main')?.getAttribute('data-moment')).toBe('moodboard');
       await advance(180000);
-      expect(ui.container.querySelector('[src="private-room.jpg"]')).toBeNull();
+      expect(ui.container.querySelector('[src="private-room.jpg"]')).not.toBeNull();
       expect(ui.props.onComplete).not.toHaveBeenCalled();
       expect(ui.container.textContent).toContain('کمی بیشتر زمان می‌برد');
       expect(ui.container.querySelector('[role="progressbar"]')).toBeNull();
     } finally { await ui.cleanup(); }
   });
-  it('reveals actual analysis after moodboard, and separately shows genuine decisions', async () => {
+  it('reveals actual analysis and separately shows genuine decisions', async () => {
     const ui = await mount();
     try {
       await ui.render({ analysisPreview: { studio_documents: { room: { user_facing_summary: { positive_diagnosis: 'Real saved insight' } } } } });
-      expect(ui.container.querySelector('[src="private-room.jpg"]')).toBeNull();
+      expect(ui.container.querySelector('[src="private-room.jpg"]')).not.toBeNull();
       await advance(8000); await advance(1800);
       expect(ui.container.querySelector('main')?.getAttribute('data-moment')).toBe('room');
       expect(ui.container.querySelector('[src="private-room.jpg"]')).not.toBeNull();
@@ -79,7 +79,6 @@ describe('production V5 discovery integration', () => {
       ] } }, layout_fix_plan: [{ resolves_issue_id: 'one', specific_instruction: 'First matching fix' }],
     } } } });
     try {
-      await advance(8000); await advance(1800);
       const text = () => ui.container.querySelector('.homa-loading-insight-card')?.textContent;
       expect(text()).toContain('Actual room strength');
       expect(text()).not.toContain('First actual finding');
@@ -116,7 +115,7 @@ describe('production V5 discovery integration', () => {
       expect(ui.container.textContent).toContain('Actual move instruction');
       await ui.render({ sessionId: 'job-b', plan: null, analysisPreview: null, originalImage: 'other-room.jpg' });
       expect(ui.container.querySelector('main')?.getAttribute('data-moment')).toBe('comparison');
-      expect(ui.container.querySelector('[src="other-room.jpg"]')).toBeNull();
+      expect(ui.container.querySelector('[src="other-room.jpg"]')).not.toBeNull();
       expect(ui.container.textContent).not.toContain('Actual move instruction');
     } finally { await ui.cleanup(); }
   });
