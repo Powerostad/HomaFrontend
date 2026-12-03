@@ -3,6 +3,7 @@
 export const featuredDesignShopProducts = [
   {
     "id": 1616,
+    "inDesign": false,
     "name": "آینه قدی چوبی میلونا",
     "seller": "پرشوک",
     "logo": "/images/design-to-shop/parshook.jpg",
@@ -15,6 +16,7 @@ export const featuredDesignShopProducts = [
   },
   {
     "id": 77,
+    "inDesign": false,
     "name": "فرش جوت ایکیا LOHALS",
     "seller": "دیجی‌کالا",
     "logo": "/images/design-to-shop/digikala.svg",
@@ -26,6 +28,7 @@ export const featuredDesignShopProducts = [
   },
   {
     "id": 42,
+    "inDesign": true,
     "name": "ست کاوری سبز سیج و شیری",
     "seller": "دکورما",
     "logo": "/images/design-to-shop/sepidar-decorma-logo.webp",
@@ -38,6 +41,7 @@ export const featuredDesignShopProducts = [
   },
   {
     "id": "magallery-pottery-lamp",
+    "inDesign": false,
     "name": "آباژور سفالی با شید حصیری",
     "seller": "ماگالری",
     "logo": null,
@@ -53,6 +57,7 @@ export const designShopProducts = [
   ...featuredDesignShopProducts,
   {
     "id": 1660,
+    "inDesign": false,
     "name": "پاتختی حصیری توتا",
     "seller": "پرشوک",
     "logo": "/images/design-to-shop/parshook.jpg",

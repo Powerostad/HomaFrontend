@@ -54,12 +54,14 @@ describe('shared homepage document', () => {
     expect(html).toContain('id="home-faq"');
     expect(html).toContain(`href="#pricing">${i18n.t('landing.experience.nav.pricing')}</a>`);
     const pricingStart = html.indexOf('id="pricing"');
-    expect(pricingStart).toBeGreaterThan(html.indexOf('id="home-faq"'));
-    expect(pricingStart).toBeLessThan(html.lastIndexOf('<footer'));
-    expect(html.slice(0, pricingStart).match(/<details>/g)).toHaveLength(4);
+    const faqStart = html.indexOf('id="home-faq"');
+    expect(html.indexOf('id="why-homa"')).toBeLessThan(pricingStart);
+    expect(pricingStart).toBeLessThan(faqStart);
+    expect(html.slice(faqStart, html.lastIndexOf('<footer')).match(/<details>/g)).toHaveLength(6);
     const pricing = html.slice(pricingStart, html.lastIndexOf('</main>'));
     expect(pricing).toContain('data-plan="Pro"');
-    expect(pricing.match(/href="\/studio\?view=credits"/g)).toHaveLength(1);
-    expect(pricing).toMatch(/data-plan="Starter"[\s\S]*href="\/studio\?view=credits"[\s\S]*data-plan="Pro"/);
+    for (const plan of ['Starter', 'Pro', 'Max']) {
+      expect(pricing).toContain(`href="/studio?view=credits&amp;plan=${plan.toLowerCase()}"`);
+    }
   });
 });

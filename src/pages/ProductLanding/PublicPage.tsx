@@ -1,7 +1,6 @@
 import { Footer } from "../../components/Footer";
 import { HomeNavigation } from "../../components/HomeNavigation";
 import { HomeScrollExperience } from "./components/HomeScrollExperience";
-import { HomePricing } from "./components/HomePricing";
 
 export interface ProductLandingContentProps {
   onStudioStart?: () => void;
@@ -12,7 +11,6 @@ export function ProductLandingContent({ onStudioStart }: ProductLandingContentPr
   return (
     <main className="flex-grow">
       <HomeScrollExperience onStudioStart={onStudioStart} />
-      <HomePricing />
     </main>
   );
 }

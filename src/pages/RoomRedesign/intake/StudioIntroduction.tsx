@@ -143,7 +143,7 @@ export function StudioIntroduction({ autoOpen, accountId }: { autoOpen: boolean;
             </div>
           </>}
           <p className="sg-note"><Info size={19} aria-hidden="true" />{label(step + '.note')}</p>
-          {last && <p className="sg-credit">{label('guideCredit')}</p>}
+          {last && <p className="sg-credit">{label('credit')}</p>}
         </section>
       </div>
       <footer className="studio-guide-footer">

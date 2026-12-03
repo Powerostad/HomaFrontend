@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useSiteTranslation } from '@/i18n/siteCopy';
 import { HomeHeroVideo } from './HomeHeroVideo';
 import './home-hero.css';
 
@@ -14,6 +15,7 @@ const slides = [
 
 export function HomeHero({ onStudioStart }: { onStudioStart?: () => void }) {
   const { t, i18n } = useTranslation();
+  const { siteText } = useSiteTranslation();
   const [index, setIndex] = useState(0);
   const [before, setBefore] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -46,18 +48,19 @@ export function HomeHero({ onStudioStart }: { onStudioStart?: () => void }) {
     </div>
     {index === 0 && <HomeHeroVideo />}
     <div className="hh-content" aria-live="polite" aria-atomic="true">
+      {index === 0 && <p className="hh-eyebrow">{siteText('دستیار هوشمند طراحی و خرید دکوراسیون')}</p>}
       <h1>{index === 0 ? t('landing.scroll.headline') : text(slide.key + '.title')}</h1>
       <p>{index === 0 ? t('landing.scroll.intro') : text(slide.key + '.body')}</p>
-      {index === 0 && <p className="hh-tagline">{t('landing.scroll.tagline')}</p>}
       <div className="hh-actions">
         <Link className="hh-cta" to={slide.href} onClick={slide.href.startsWith('/studio') ? onStudioStart : undefined}>
-          {index === 0 ? t('landing.redesign.start') : text(slide.key + '.cta')}
+          {index === 0 ? siteText('شروع طراحی روی عکس خونه‌ام') : text(slide.key + '.cta')}
           {rtl ? <ArrowLeft size={20} aria-hidden="true" /> : <ArrowRight size={20} aria-hidden="true" />}
         </Link>
-        {index === 0 && <a className="hh-example-link" href="#how-it-works">
-          {t('landing.studioPath.viewExample')}<ArrowDown size={16} aria-hidden="true" />
+        {index === 0 && <a className="hh-example-link" href="#home-shopping">
+          {siteText('دیدن نمونه‌های قبل و بعد')}<ArrowDown size={16} aria-hidden="true" />
         </a>}
       </div>
+      {index === 0 && <p className="hh-tagline">{t('landing.scroll.tagline')}</p>}
     </div>
     {slide.before && <div className="hh-comparison" role="group" aria-label={text('compare')}>
       <button type="button" aria-pressed={before} onClick={() => setBefore(true)}>{t('tryOn.result.before')}</button>

@@ -6,6 +6,8 @@ import { HomeHero } from './HomeHero';
 import { HomeAccessories } from './HomeAccessories';
 import { HomeBeforeBuying } from './HomeBeforeBuying';
 import { HomeStudioExample } from './HomeStudioExample';
+import { HomePricing } from './HomePricing';
+import { HomeWhyHoma } from './HomeWhyHoma';
 import './editorial-home.css';
 import './scroll-experience.css';
 
@@ -91,7 +93,9 @@ export function HomeScrollExperience({ onStudioStart }: { onStudioStart?: () => 
 
     <HomeDesignChoices onStudioStart={onStudioStart} />
     <HomeAccessories />
-    <HomeFaq onStudioStart={onStudioStart} />
+    <HomeWhyHoma />
     <nav className="hs-reading" aria-label={t('landing.experience.examples.all')}><a href="/blog/">{t('landing.experience.examples.all')}</a>{[['rug-size-before-pattern','rug'],['choose-curtains-for-your-room','curtain'],['cozy-bedroom-without-new-bed','bedroom']].map(([slug,key]) => <a key={slug} href={'/blog/' + slug}>{t('landing.home.guides.' + key)}</a>)}</nav>
+    <HomePricing />
+    <HomeFaq onStudioStart={onStudioStart} />
   </div>;
 }

@@ -41,13 +41,14 @@
 .ds-project {
   position: relative;
   border-radius: 24px;
-  overflow: hidden;
+  isolation: isolate;
 }
 
 .ds-project-image {
   display: block;
   width: 100%;
   height: auto;
+  border-radius: inherit;
 }
 
 .ds-product {
@@ -88,10 +89,15 @@
   line-height: 1.7;
 }
 
-.ds-product-price {
+.ds-product-price,
+.ds-product-relation {
   margin: 0;
   font-size: 12px;
   line-height: 1.6;
+}
+
+.ds-product-relation {
+  color: var(--color-content-secondary);
 }
 
 .ds-product-seller {
@@ -124,6 +130,7 @@
   transform: translate(-50%, -50%);
   background: transparent;
   cursor: pointer;
+  z-index: 1;
 }
 
 .ds-hotspot span {
@@ -134,6 +141,42 @@
   border-radius: 50%;
   background: var(--ds-ink);
 }
+
+.ds-hotspot[aria-expanded='true'] span { background: var(--color-editorial-cocoa); }
+
+.ds-hotspot-preview {
+  --ds-preview-width: min(250px, calc(100% - 16px));
+  position: absolute;
+  z-index: 3;
+  transform: translateX(-50%);
+  width: var(--ds-preview-width);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: start;
+  border: 1px solid var(--ds-rule);
+  border-radius: 12px;
+  background: var(--ds-white);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--ds-ink) 18%, transparent);
+  text-align: start;
+}
+
+.ds-hotspot-product {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  padding-inline-end: 0;
+  line-height: 1.5;
+}
+
+.ds-hotspot-product img { width: 52px; height: 64px; object-fit: contain; }
+.ds-hotspot-product strong { display: block; font-size: 13px; font-weight: 600; }
+.ds-hotspot-product small { display: block; font-size: 11px; }
+.ds-hotspot-product small:last-child { margin-block-start: 4px; text-decoration: underline; }
+.ds-hotspot-product svg { display: inline-block; vertical-align: middle; }
+.ds-hotspot-close { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+.ds-hotspot-preview :is(a, button):focus-visible { outline-offset: -3px; }
 
 .ds-section .ds-shop-button {
   min-height: 52px;
