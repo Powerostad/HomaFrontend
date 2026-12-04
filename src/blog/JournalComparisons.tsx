@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { BeforeAfterSlider } from '@/components/BeforeAfterSlider';
-import './home-accessories.css';
+import './journal-comparisons.css';
 
 const stories = [
   {
@@ -23,10 +23,10 @@ const stories = [
   },
 ] as const;
 
-export function HomeAccessories() {
+export function JournalComparisons() {
   const { t } = useTranslation();
   return (
-    <section id="home-accessories" className="hs-accessories" aria-labelledby="hs-accessories-title">
+    <section id="home-accessories" className="hs-accessories" aria-label={t('landing.home.compareLabel')}>
       <div className="hs-accessories-inner">
         {stories.map(story => (
           <article key={story.id} id={`home-${story.id}-story`}
@@ -38,6 +38,7 @@ export function HomeAccessories() {
             </header>
             <figure className="hs-accessories-photo">
               <BeforeAfterSlider
+                className="journal-comparison-slider"
                 beforeImage={`/images/home-story/${story.photos[0].name}.webp`}
                 afterImage={`/images/home-story/${story.photos[1].name}.webp`}
                 beforeAlt={t(story.photos[0].alt)}

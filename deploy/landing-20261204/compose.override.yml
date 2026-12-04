@@ -1,0 +1,4 @@
+services:
+  openai-frontend:
+    image: homa-landing-20261204-hyuod7:latest
+    pull_policy: never

@@ -15,8 +15,8 @@ export function HomeNavigation({ utilities }: { utilities?: ReactNode }) {
     return () => window.removeEventListener('scroll', update);
   }, []);
   const links = [
-    ['#buying-problem', t('landing.experience.nav.designShop')],
-    ['#design-steps', t('landing.experience.nav.how')],
+    ['#design-to-shop', t('landing.experience.nav.designShop')],
+    ['/how-it-works', t('landing.experience.nav.how')],
     ['/blog/', t('landing.experience.examples.all')],
     ['/hosts', t('landing.experience.nav.hosts')],
     ['#pricing', t('landing.experience.nav.pricing')],
