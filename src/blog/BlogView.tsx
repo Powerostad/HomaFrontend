@@ -5,13 +5,12 @@ import { blogPath, categoryPath, safeLink, type BlogData, type BlogPost } from '
 export const blogCopy = { journal: 'مجله هما', studio: 'طراحی فضای من', home: 'خانه', introduction: 'برای خانه‌ای که به تو می‌آید.', description: 'راهنماهای کاربردی برای انتخاب رنگ، پرده، روتختی و چیدمان؛ با نگاه یک طراح داخلی.', all: 'همه مطالب', read: 'خواندن مقاله', minutes: 'دقیقه مطالعه', previous: 'صفحه قبل', next: 'صفحه بعد', toc: 'در این مقاله', related: 'بیشتر بخوانید', empty: 'هنوز مقاله‌ای منتشر نشده است.', emptyHelp: 'راهنماهای طراحی و انتخاب وسایل خانه در این بخش منتشر می‌شوند.', cta: 'این ایده‌ها را در فضای خودت ببین.', ctaHelp: 'عکس اتاقت را به هما بده و طراحی متناسب با فضای خودت دریافت کن.', notFound: 'این مقاله پیدا نشد.', unavailable: 'دریافت مطالب فعلاً ممکن نیست.', retry: 'تلاش دوباره', back: 'بازگشت به مجله' };
 export type BlogCopy = typeof blogCopy;
 const date = (value: string) => { const d = new Date(value); return Number.isFinite(d.getTime()) ? d.toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }) : ''; };
-const studioUploadLink = /^(?:https:\/\/(?:www\.)?myhoma\.ir)?\/studio\/upload\/?$/i;
 
 export function inlineText(text: string) {
   return text.split(/(\[[^\]]+\]\([^\s)]+\)|\*\*[^*]+\*\*)/g).map((part, i) => {
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     const href = link ? safeLink(link[2]) : '';
-    if (link && href) return <a key={i} href={studioUploadLink.test(href) ? '/studio' : href}>{link[1]}</a>;
+    if (link && href) return <a key={i} href={href}>{link[1]}</a>;
     if (part.startsWith('**') && part.endsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>;
     return <Fragment key={i}>{part}</Fragment>;
   });
@@ -19,10 +18,7 @@ export function inlineText(text: string) {
 export function articleBlocks(body: string) { return body.split(/\n\s*\n/).map(block => block.trim()).filter(Boolean); }
 function ArticleBody({ body, format }: { body: string; format?: 'markdown' | 'html' }) {
   if (format === 'html') {
-    const articleHtml = body.replace(/(<a\b[^>]*?\s+href\s*=\s*)(["'])([^"']*)\2/gi, (attribute, prefix, quote, href) =>
-      studioUploadLink.test(href) ? `${prefix}${quote}/studio${quote}` : attribute
-    );
-    return <div className="journal-prose journal-imported-article" dangerouslySetInnerHTML={{ __html: articleHtml }} />;
+    return <div className="journal-prose journal-imported-article" dangerouslySetInnerHTML={{ __html: body }} />;
   }
   return <div className="journal-prose">{articleBlocks(body).map((block, i) => {
     if (/^#{1,3} /.test(block)) { const title = block.replace(/^#{1,3} /, ''); return block.startsWith('### ') ? <h3 id={`section-${i}`} key={i}>{title}</h3> : <h2 id={`section-${i}`} key={i}>{title}</h2>; }

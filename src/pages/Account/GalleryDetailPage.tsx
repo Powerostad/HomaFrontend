@@ -1,8 +1,12 @@
+import { LoadingStatus, Spinner } from '@/components/ui/loading';
+import { Skeleton } from '@/components/ui/skeleton';
 import { trackGalleryShared } from '@/analytics/events';
 import { AuthenticatedImage } from '@/components/figma/AuthenticatedImage';
 import { Header } from '@/components/Header';
 import { SidebarMenu } from '@/components/SidebarMenu';
 import { Button } from '@/components/ui/button';
+import { StatePanel } from '@/components/ui/state-panel';
+import { ImageComparisonDialog } from '@/components/ui/image-comparison-dialog';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { ProductDetailSheet, type Product } from '@/pages/Studio/components/ProductDetailSheet';
 import { fetchGalleryItem, getGalleryShareUrl } from '@/services/galleryService';
@@ -13,16 +17,13 @@ import {
   ArrowRight,
   Bookmark,
   Download,
-  Loader2,
   Maximize2,
   Menu,
   RefreshCw,
   Share2,
   Trash2,
-  X,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -34,61 +35,25 @@ import { useGalleryDelete } from './useGalleryDelete';
 
 function DetailSkeleton() {
   return (
-    <div className="h-screen w-full bg-background flex flex-col md:flex-row animate-pulse">
+    <div className="h-screen w-full bg-background flex flex-col md:flex-row">
       {/* Left side skeleton */}
       <div className="hidden md:flex flex-col w-[450px] h-full bg-card border-l border-border p-8 pt-10 gap-8">
         <div className="flex items-center justify-between">
-          <div className="w-10 h-10 bg-secondary rounded-full" />
-          <div className="h-5 w-32 bg-secondary rounded" />
+          <Skeleton className="w-10 h-10 bg-secondary rounded-full" />
+          <Skeleton className="h-5 w-32 bg-secondary rounded" />
           <div className="w-10" />
         </div>
         <div className="flex flex-col gap-3">
-          <div className="h-3 w-24 bg-secondary rounded" />
-          <div className="h-8 w-3/4 bg-secondary rounded" />
+          <Skeleton className="h-3 w-24 bg-secondary rounded" />
+          <Skeleton className="h-8 w-3/4 bg-secondary rounded" />
         </div>
         <div className="flex-1 flex flex-col gap-4">
-          <div className="h-24 bg-secondary rounded-xl" />
-          <div className="h-20 bg-secondary rounded-xl" />
+          <Skeleton className="h-24 bg-secondary rounded-xl" />
+          <Skeleton className="h-20 bg-secondary rounded-xl" />
         </div>
       </div>
       {/* Right side skeleton */}
-      <div className="flex-1 h-full bg-secondary" />
-    </div>
-  );
-}
-
-// =============================================================================
-// Error State
-// =============================================================================
-
-interface ErrorStateProps {
-  onRetry: () => void;
-  isRetrying: boolean;
-  onBack: () => void;
-  t: (key: string) => string;
-}
-
-function ErrorState({ onRetry, isRetrying, onBack, t }: ErrorStateProps) {
-  const { siteValue } = useSiteTranslation();
-  return (
-    <div className="h-screen w-full bg-background flex flex-col items-center justify-center gap-6 p-8">
-      <div className="w-24 h-24 bg-destructive/10 rounded-full flex items-center justify-center text-destructive">
-        <RefreshCw size={48} strokeWidth={1} />
-      </div>
-      <div className="flex flex-col gap-2 text-center max-w-[280px]">
-        <h3 className="text-[18px] font-bold text-foreground">{t('gallery.detail.loadError')}</h3>
-        <p className="text-[14px] text-muted-foreground leading-relaxed">
-          {t('gallery.detail.loadErrorDescription')}
-        </p>
-      </div>
-      <div className="flex gap-3">
-        <Button onClick={onBack} variant="outline" className="rounded-full">
-          {t('gallery.detail.backToGallery')}
-        </Button>
-        <Button onClick={onRetry} disabled={isRetrying} className="rounded-full">
-          {siteValue(isRetrying ? t('common.wait') : t('common.retry'))}
-        </Button>
-      </div>
+      <Skeleton className="flex-1 h-full bg-secondary" />
     </div>
   );
 }
@@ -110,6 +75,12 @@ function GalleryDetail({ id }: { id?: string }) {
   // UI State
   const [showOriginal, setShowOriginal] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const comparisonOpener = useRef<HTMLButtonElement | null>(null);
+  const comparisonFallback = useRef<HTMLDivElement>(null);
+  const openComparison = (opener: HTMLButtonElement) => {
+    comparisonOpener.current = opener;
+    setIsFullScreen(true);
+  };
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const { confirmDelete, isDeleting } = useGalleryDelete(() => navigate('/account/gallery'));
@@ -325,17 +296,24 @@ function GalleryDetail({ id }: { id?: string }) {
   // Loading & Error States
   // ==========================================================================
   if (isLoading) {
-    return <DetailSkeleton />;
+    return <LoadingStatus><span className="sr-only">{t('common.loading')}</span><DetailSkeleton /></LoadingStatus>;
   }
 
   if (error || !item) {
     return (
-      <ErrorState
-        onRetry={loadItem}
-        isRetrying={isLoading}
-        onBack={handleBack}
-        t={t}
-      />
+      <main className="grid min-h-dvh place-items-center bg-background" dir={siteDirection()}>
+        <StatePanel
+          icon={RefreshCw}
+          tone="error"
+          heading="h1"
+          title={t('gallery.detail.loadError')}
+          description={t('gallery.detail.loadErrorDescription')}
+          actions={<>
+            <Button type="button" variant="outline" onClick={handleBack}>{t('gallery.detail.backToGallery')}</Button>
+            <Button type="button" onClick={loadItem}>{t('common.retry')}</Button>
+          </>}
+        />
+      </main>
     );
   }
 
@@ -587,7 +565,7 @@ function GalleryDetail({ id }: { id?: string }) {
           className="flex flex-col items-center gap-2 p-3 rounded-2xl hover:bg-secondary transition-colors group disabled:opacity-50"
         >
           <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-muted-foreground group-hover:bg-foreground group-hover:text-background transition-colors">
-            {siteValue(isDownloading ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />)}
+            {siteValue(isDownloading ? <Spinner size={18} /> : <Download size={18} />)}
           </div>
           <span className="text-[11px] font-bold">{t('common.download')}</span>
         </button>
@@ -631,6 +609,8 @@ function GalleryDetail({ id }: { id?: string }) {
   return (
     <div
       className="min-h-screen md:h-screen w-full bg-background relative flex flex-col font-vazirmatn select-none md:overflow-hidden"
+      ref={comparisonFallback}
+      tabIndex={-1}
       dir={siteDirection()}
     >
       {siteValue(!isFullScreen && (
@@ -703,7 +683,8 @@ function GalleryDetail({ id }: { id?: string }) {
           <div className="hidden md:block absolute inset-0 pointer-events-none">
             <div className="absolute bottom-10 left-1/2 -translate-x-1/2 pointer-events-auto">
               <button
-                onClick={() => setIsFullScreen(true)}
+                aria-label={t('tryOn.result.viewFullscreen')}
+                onClick={(event) => openComparison(event.currentTarget)}
                 className="flex items-center gap-3 px-8 h-[56px] bg-black/40 backdrop-blur-2xl rounded-full border border-white/20 text-white shadow-2xl active:scale-95 group/btn"
               >
                 <Maximize2 size={18} />
@@ -721,7 +702,8 @@ function GalleryDetail({ id }: { id?: string }) {
               <ArrowRight size={20} />
             </button>
             <button
-              onClick={() => setIsFullScreen(true)}
+              aria-label={t('tryOn.result.viewFullscreen')}
+                onClick={(event) => openComparison(event.currentTarget)}
               className="w-10 h-10 rounded-full bg-black/20 backdrop-blur-xl flex items-center justify-center text-white border border-white/10"
             >
               <Maximize2 size={18} />
@@ -735,57 +717,25 @@ function GalleryDetail({ id }: { id?: string }) {
         </div>
       </div>
 
-      {/* Full Screen Overlay */}
-      <AnimatePresence>
-        {siteValue(isFullScreen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[1000] bg-black/95 backdrop-blur-2xl flex flex-col items-center justify-center p-6 md:p-12"
-          >
-            <button
-              onClick={() => setIsFullScreen(false)}
-              className="absolute top-8 right-8 w-12 h-12 rounded-full bg-white/10 text-white flex items-center justify-center"
-            >
-              <X size={24} />
-            </button>
-            <div className="relative max-w-full max-h-[80vh] aspect-[4/5] rounded-[24px] overflow-hidden border border-white/10 shadow-2xl">
-              <AuthenticatedImage
-                src={item.resultImageUrl}
-                imageWidth={1200}
-                imageQuality={85}
-                className={`w-full h-full object-contain transition-opacity ${hasBeforeImage && showOriginal ? 'opacity-0' : 'opacity-100'}`}
-              />
-              {siteValue(hasBeforeImage && (
-                <AuthenticatedImage
-                  src={item.customerImageUrl}
-                  imageWidth={1200}
-                  imageQuality={85}
-                  className={`absolute inset-0 w-full h-full object-contain transition-opacity ${showOriginal ? 'opacity-100' : 'opacity-0'}`}
-                  alt="Before"
-                />
-              ))}
-            </div>
-            {siteValue(hasBeforeImage && (
-              <div className="mt-10 flex items-center p-1 bg-white/10 backdrop-blur-xl rounded-full border border-white/10">
-                <button
-                  onClick={() => setShowOriginal(false)}
-                  className={`px-10 h-12 rounded-full text-[14px] font-bold ${!showOriginal ? 'bg-white text-black' : 'text-white/60'}`}
-                >
-                  {t('tryOn.result.after')}
-                </button>
-                <button
-                  onClick={() => setShowOriginal(true)}
-                  className={`px-10 h-12 rounded-full text-[14px] font-bold ${showOriginal ? 'bg-white text-black' : 'text-white/60'}`}
-                >
-                  {t('tryOn.result.before')}
-                </button>
-              </div>
-            ))}
-          </motion.div>
-        ))}
-      </AnimatePresence>
+      <ImageComparisonDialog
+        open={isFullScreen}
+        onClose={() => setIsFullScreen(false)}
+        opener={comparisonOpener}
+        fallbackFocus={comparisonFallback}
+        dir={siteDirection()}
+        title={t('tryOn.result.viewFullscreen')}
+        closeLabel={t('common.close')}
+        renderResult={(className) => <AuthenticatedImage src={item.resultImageUrl} imageWidth={1200} imageQuality={85} className={className} alt={t('tryOn.result.after')} />}
+        comparison={{
+          afterLabel: t('tryOn.result.after'),
+          beforeLabel: t('tryOn.result.before'),
+          originalSelected: showOriginal,
+          onSelectOriginal: setShowOriginal,
+          renderOriginal: hasBeforeImage && item.customerImageUrl ? (className) => (
+            <AuthenticatedImage src={item.customerImageUrl} imageWidth={1200} imageQuality={85} className={className} alt={t('tryOn.result.before')} />
+          ) : undefined,
+        }}
+      />
 
       {/* Product Detail Sheet (Studio items) */}
       {siteValue(selectedProduct && (

@@ -69,7 +69,7 @@ public/blog/images/living-room-before-after/after-735.jpg
       </figure>
       <h2>راهنمای تصمیم‌گیری</h2>
       <p>توضیح کاربردی، متناسب با سؤال اصلی مقاله.</p>
-      <a href="/studio/upload">بررسی فضای من در هما</a>
+      <a href="/studio">بررسی فضای من در هما</a>
     </article>
   </main>
 </body>

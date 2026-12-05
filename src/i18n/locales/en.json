@@ -64,7 +64,8 @@
   },
   "publicShowcase": {
     "seoTitle": "Home decor and furnishing ideas",
-    "description": "Find ideas for your home, browse furnishings by category and compare listed prices."
+    "description": "Find ideas for your home, browse furnishings by category and compare listed prices.",
+    "loading": "Loading images…"
   },
   "studioAudit": {
     "extraction": "Product need extraction",
@@ -446,9 +447,7 @@
     "active": "Ready to continue",
     "rendering": "Creating image",
     "failed": "Needs attention",
-    "legacy": "Previous designs",
     "allConversations": "All conversations",
-    "viewLegacy": "View previous design",
     "galleryLink": "Your design conversations",
     "galleryHint": "Open your Studio archive to return to a session and continue designing.",
     "unavailableTitle": "Could not open this conversation",

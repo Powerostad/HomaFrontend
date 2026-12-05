@@ -263,7 +263,7 @@ describe('gallery list sharing', () => {
     await mount();
     await click('nav.menu');
     await click('اشتراک‌گذاری');
-    if (transition === 'dialog dismissal') await click('بستن');
+    if (transition === 'dialog dismissal') await click('common.close');
     else if (transition === 'tab change') await click('gallery.sections.studio');
     else {
       mocks.user = { id: 'account-b' };

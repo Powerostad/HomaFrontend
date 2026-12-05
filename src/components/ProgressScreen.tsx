@@ -2,9 +2,11 @@ import '@/pages/Studio/result/v9-polished.css';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { toLocalizedDigits } from '@/utils/formatters';
 import { Check } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LoadingAnnouncement, LoadingStatus } from './ui/loading';
+import { Progress } from './ui/progress';
 
 /* ── Types ── */
 
@@ -45,6 +47,10 @@ export function ProgressScreen({
 }: ProgressScreenProps) {
   const { siteText, siteValue } = useSiteTranslation();
   const { t } = useTranslation();
+  const reduceMotion = useReducedMotion();
+  const uploadValue = typeof uploadProgress === 'number' && Number.isFinite(uploadProgress)
+    ? Math.max(0, Math.min(100, uploadProgress))
+    : null;
 
   // Only move forward (never go backwards)
   const [maxStep, setMaxStep] = useState(activeStepIndex);
@@ -110,12 +116,12 @@ export function ProgressScreen({
   // Rotating tips
   const [tipIndex, setTipIndex] = useState(0);
   useEffect(() => {
-    if (tips.length === 0) return;
+    if (tips.length < 2 || reduceMotion) return;
     const interval = setInterval(() => {
       setTipIndex((prev) => (prev + 1) % tips.length);
     }, 7000);
     return () => clearInterval(interval);
-  }, [tips.length]);
+  }, [tips.length, reduceMotion]);
 
   // Time estimate: sum of remaining steps' estimatedSec
   const remainingSec = steps
@@ -157,10 +163,7 @@ export function ProgressScreen({
                   {siteValue(isActive && (
                     <div className="h-full w-1/2 bg-content-primary rounded-full overflow-hidden relative">
                       <div
-                        className="absolute inset-0 bg-content-primary"
-                        style={{
-                          animation: 'indeterminate 1.8s ease-in-out infinite',
-                        }}
+                        className="absolute inset-0 bg-content-primary motion-safe:animate-[indeterminate_1.8s_ease-in-out_infinite]"
                       />
                     </div>
                   ))}
@@ -181,26 +184,27 @@ export function ProgressScreen({
           }))}
         </div>
 
-        {/* Upload progress bar (TryOn only) */}
-        {siteValue(isUploading && uploadProgress != null && uploadProgress > 0 && (
+        {/* Only the uploaded bytes are measured. Keep visual stage estimates out of the live region. */}
+        {liveStatus === undefined && (
+          <LoadingAnnouncement>{!statusOverride && (isUploading ? t('tryOn.uploadPhoto') : t('tryOn.processing'))}</LoadingAnnouncement>
+        )}
+        {siteValue(isUploading && uploadValue !== null && uploadValue > 0 && (
           <div className="w-full max-w-[200px] mb-4">
-            <div className="h-1 bg-black/10 rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-black"
-                initial={{ width: 0 }}
-                animate={{ width: `${uploadProgress}%` }}
-                transition={{ duration: 0.3 }}
-              />
-            </div>
+            <Progress
+              aria-label={t('tryOn.uploadPhoto')}
+              value={uploadValue}
+              className="h-1 bg-black/10"
+              indicatorClassName="bg-black motion-safe:starting:[inline-size:0]"
+            />
             <p className="text-[11px] text-black/40 mt-2 text-center">
               {t('tryOn.progress.uploadPercent', {
-                percent: Math.round(uploadProgress),
+                percent: toLocalizedDigits(Math.round(uploadValue)),
               })}
             </p>
           </div>
         ))}
 
-        {liveStatus !== undefined && <div className="studio-progress-live">{liveStatus}</div>}
+        {liveStatus !== undefined && <LoadingStatus className="studio-progress-live">{liveStatus}</LoadingStatus>}
         {/* Micro-feed */}
         {liveStatus === undefined &&
         <div
@@ -211,18 +215,19 @@ export function ProgressScreen({
             {siteValue(visibleMessages.slice(-6).map((msg) => (
               <motion.div
                 key={`${msg.stepIdx}-${msg.text}`}
-                initial={{ opacity: 0, y: 8 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, ease: 'easeOut' }}
+                transition={{ duration: reduceMotion ? 0 : 0.4, ease: 'easeOut' }}
                 className="flex items-center gap-2.5 px-3 py-2"
               >
                 {siteValue(msg.done ? (
                   <Check
                     size={14}
+                    aria-hidden="true"
                     className="text-content-secondary flex-shrink-0"
                   />
                 ) : (
-                  <span className="w-2 h-2 rounded-full bg-content-primary animate-pulse flex-shrink-0" />
+                  <span aria-hidden="true" className="w-2 h-2 rounded-full bg-content-primary motion-safe:animate-pulse flex-shrink-0" />
                 ))}
                 <span
                   className={`text-[13px] leading-snug ${
@@ -240,7 +245,7 @@ export function ProgressScreen({
 
         {/* Status override (e.g. retrying amber message) */}
         {siteValue(statusOverride && (
-          <div className="mb-4">{siteValue(statusOverride)}</div>
+          <LoadingStatus className="mb-4">{siteValue(statusOverride)}</LoadingStatus>
         ))}
 
         {/* Time estimate */}
@@ -259,10 +264,10 @@ export function ProgressScreen({
             <AnimatePresence mode="wait">
               <motion.p
                 key={tipIndex}
-                initial={{ opacity: 0, y: 6 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.4 }}
+                exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: reduceMotion ? 0 : 0.4 }}
                 className="text-[12px] text-content-secondary text-center max-w-[300px] leading-relaxed"
               >
                 {siteValue(tips[tipIndex])}

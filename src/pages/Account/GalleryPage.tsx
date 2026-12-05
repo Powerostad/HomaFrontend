@@ -1,5 +1,8 @@
+import { LoadingAnnouncement } from '@/components/ui/loading';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { StatePanel } from '@/components/ui/state-panel';
 import { useAuth } from '@/context/AuthContext';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { fetchGallery, fetchGalleryItem, getGalleryShareUrl, togglePinItem, type GalleryTab } from '@/services/galleryService';
@@ -27,50 +30,14 @@ function GallerySkeleton() {
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
       {siteValue([...Array(8)].map((_, i) => (
-        <div key={i} className="flex flex-col gap-3 animate-pulse">
-          <div className="aspect-[4/5] bg-secondary rounded-[var(--radius-card)]" />
+        <div key={i} className="flex flex-col gap-3">
+          <Skeleton className="aspect-[4/5] bg-secondary rounded-[var(--radius-card)]" />
           <div className="flex flex-col gap-2 px-1">
-            <div className="h-4 bg-secondary rounded w-3/4" />
-            <div className="h-3 bg-secondary rounded w-1/2" />
+            <Skeleton className="h-4 bg-secondary rounded w-3/4" />
+            <Skeleton className="h-3 bg-secondary rounded w-1/2" />
           </div>
         </div>
       )))}
-    </div>
-  );
-}
-
-// =============================================================================
-// Error State Component
-// =============================================================================
-
-interface ErrorStateProps {
-  onRetry: () => void;
-  isRetrying: boolean;
-  t: (key: string) => string;
-}
-
-function ErrorState({ onRetry, isRetrying, t }: ErrorStateProps) {
-  const { siteValue } = useSiteTranslation();
-  return (
-    <div className="flex flex-col items-center justify-center py-20 px-8 text-center gap-6">
-      <div className="w-24 h-24 bg-destructive/10 rounded-full flex items-center justify-center text-destructive">
-        <RefreshCw size={48} strokeWidth={1} />
-      </div>
-
-      <div className="flex flex-col gap-2 max-w-[280px]">
-        <h3 className="text-[18px] font-bold text-foreground">{t('gallery.errorTitle')}</h3>
-        <p className="text-[14px] text-muted-foreground leading-relaxed">
-          {t('gallery.errorDescription')}
-        </p>
-      </div>
-
-      <Button
-        onClick={onRetry}
-        disabled={isRetrying}
-        className="h-[56px] px-10 bg-foreground text-background rounded-full font-bold text-[14px] active:scale-95 transition-all shadow-lg"
-      >
-        {siteValue(isRetrying ? t('common.wait') : t('common.retry'))}
-      </Button>
     </div>
   );
 }
@@ -229,7 +196,7 @@ function Gallery() {
       <Header />
       <SidebarMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
 
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 md:px-16 py-12 md:py-20 flex flex-col gap-10">
+      <main className="flex-1 w-full max-w-(--max-width-content) mx-auto px-6 md:px-16 py-12 md:py-20 flex flex-col gap-10">
         {/* Page Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="flex flex-col gap-2">
@@ -255,11 +222,18 @@ function Gallery() {
         {activeTab !== 'tryon' && <ChatSessionArchive compact />}
 
         {/* Content */}
+        <LoadingAnnouncement>{isLoading || isLoadingMore ? t('common.loading') : ''}</LoadingAnnouncement>
         <div className="flex-1" aria-busy={isLoading || isLoadingMore}>
           {siteValue(isLoading ? (
             <GallerySkeleton />
           ) : error ? (
-            <ErrorState onRetry={() => loadGallery(activeTab, 1)} isRetrying={isLoading} t={t} />
+            <StatePanel
+              icon={RefreshCw}
+              tone="error"
+              title={t('gallery.errorTitle')}
+              description={t('gallery.errorDescription')}
+              actions={<Button type="button" onClick={() => loadGallery(activeTab, 1)}>{t('common.retry')}</Button>}
+            />
           ) : items.length > 0 ? (
             <div className="flex flex-col gap-8">
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">

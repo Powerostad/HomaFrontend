@@ -5,21 +5,18 @@ import { useSiteTranslation } from '@/i18n/siteCopy';
  * Deep-linkable companion to the BasketSheet. Same data, roomier layout.
  */
 import {
-  AlertTriangle,
-  Loader2,
-  Minus,
-  Plus,
   ShoppingBag,
   Store,
-  Trash2,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
+import { BasketLine } from '../../components/basket/BasketLine';
 import { useBasketCheckout } from '../../components/basket/useBasketCheckout';
 import { Footer } from '../../components/Footer';
 import { Header } from '../../components/Header';
 import { Button } from '../../components/ui/button';
+import { LoadingAnnouncement, Spinner } from '../../components/ui/loading';
 import { useBasket } from '../../context/AppProviders';
 import { formatPriceFromRial, toLocalizedDigits } from '../../utils/formatters';
 
@@ -67,9 +64,10 @@ export function BasketPage() {
           ))}
         </div>
 
+        <LoadingAnnouncement>{(isLoading || busy) && t('common.loading')}</LoadingAnnouncement>
         {siteValue(isLoading ? (
           <div className="flex justify-center py-20">
-            <Loader2 className="h-6 w-6 animate-spin text-content-muted" />
+            <Spinner className="h-6 w-6 text-content-muted" />
           </div>
         ) : isEmpty ? (
           <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
@@ -106,112 +104,9 @@ export function BasketPage() {
                   </div>
 
                   <div className="divide-y divide-subtle">
-                    {siteValue(group.items.map((item) => {
-                      const unavailable = item.status === 'unavailable';
-                      return (
-                        <div
-                          key={item.id}
-                          className={`flex gap-4 py-4 ${unavailable ? 'opacity-60' : ''}`}
-                        >
-                          <div className="h-20 w-20 shrink-0 overflow-hidden rounded-md bg-surface-page">
-                            {siteValue(item.product_image_url && (
-                              <img
-                                src={item.product_image_url}
-                                alt={siteValue(item.product_name)}
-                                className="h-full w-full object-cover"
-                                loading="lazy"
-                              />
-                            ))}
-                          </div>
-
-                          <div className="flex-1 min-w-0">
-                            <p
-                              className={`text-sm text-content-primary ${
-                                unavailable ? 'line-through' : ''
-                              }`}
-                            >
-                              {siteValue(item.product_name)}
-                            </p>
-                            {siteValue(item.variant_label && (
-                              <p className="text-xs text-content-muted mt-0.5">
-                                {siteValue(item.variant_label)}
-                              </p>
-                            ))}
-
-                            {siteValue(unavailable ? (
-                              <p className="text-xs text-brand-primary mt-2">
-                                {t('basket.unavailable', 'این محصول دیگر موجود نیست')}
-                              </p>
-                            ) : (
-                              <div className="flex items-center gap-4 mt-3">
-                                <div
-                                  className="inline-flex items-center gap-1 rounded-md border border-subtle"
-                                  dir="ltr"
-                                >
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      updateQuantity(item.id, item.quantity + 1)
-                                    }
-                                    disabled={item.quantity >= 99}
-                                    className="h-7 w-7 flex items-center justify-center text-content-secondary hover:text-content-primary disabled:opacity-40"
-                                  >
-                                    <Plus size={13} />
-                                  </button>
-                                  <span className="min-w-[28px] text-center text-xs font-medium tabular-nums">
-                                    {siteValue(toLocalizedDigits(item.quantity))}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      updateQuantity(
-                                        item.id,
-                                        Math.max(1, item.quantity - 1)
-                                      )
-                                    }
-                                    disabled={item.quantity <= 1}
-                                    className="h-7 w-7 flex items-center justify-center text-content-secondary hover:text-content-primary disabled:opacity-40"
-                                  >
-                                    <Minus size={13} />
-                                  </button>
-                                </div>
-                                <span className="text-sm font-medium text-content-primary">
-                                  {siteValue(formatPriceFromRial(item.line_total_rial))}
-                                </span>
-                              </div>
-                            ))}
-
-                            {siteValue(item.price_changed && !unavailable && (
-                              <div className="mt-2 flex items-center gap-2 rounded-md bg-surface-page p-2">
-                                <AlertTriangle
-                                  size={13}
-                                  className="text-brand-primary shrink-0"
-                                />
-                                <span className="text-xs text-content-secondary flex-1">
-                                  {t('basket.priceChanged', 'قیمت تغییر کرده است')}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => acceptPrice(item.id)}
-                                  className="text-xs text-brand-primary font-medium"
-                                >
-                                  {t('basket.acceptNewPrice', 'تأیید قیمت جدید')}
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => removeItem(item.id)}
-                            className="self-start p-1 text-content-muted hover:text-brand-primary"
-                            aria-label={t('basket.remove', 'حذف')}
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
-                      );
-                    }))}
+                    {siteValue(group.items.map((item) => (
+                      <BasketLine key={item.id} item={item} roomy {...{ updateQuantity, removeItem, acceptPrice }} />
+                    )))}
                   </div>
                 </div>
               )))}
@@ -241,7 +136,7 @@ export function BasketPage() {
                   aria-disabled={busy}
                   onClick={(event) => start(event.currentTarget)}
                 >
-                  {siteValue(busy && <Loader2 className="h-4 w-4 animate-spin" />)}
+                  {siteValue(busy && <Spinner className="h-4 w-4" />)}
                   {t('basket.checkout', 'تکمیل خرید')}
                 </Button>
               </div>

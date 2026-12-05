@@ -15,7 +15,7 @@
 
 **منابع فنی معتبر:** https://www.rtings.com/tv/reviews/by-size/size-to-distance-relationship ؛ https://www.samsung.com/iran/tvs/tv-buying-guide/what-size-tv-should-i-get/ ؛ https://www.sony.com/electronics/support/televisions-projectors-oled-tvs-android-/k-55xr80c/articles/00008601
 
-**لینک داخلی:** /blog/coffee-table-size-shape ؛ نیازمند تست HTTP واقعی پیش از انتشار. CTA /studio/upload.
+**لینک داخلی:** /blog/coffee-table-size-shape ؛ نیازمند تست HTTP واقعی پیش از انتشار. CTA /studio.
 
 **تصویر:** تصویرسازی اختصاصی JPEG با ابعاد 1536×1024 و حجم 363882 بایت در محیط اجرا تولید شد. فایل محلی /mnt/data/homa-tv-distance-cover.jpg؛ برای انتشار باید فایل باینری واقعی در public/blog/images/tv-sofa-viewing-distance/cover.jpg در همان شاخه content قرار بگیرد. تا آن زمان src و og:image در HTML صرفاً مسیر مقصدند. تصویر پروژه واقعی نیست.
 

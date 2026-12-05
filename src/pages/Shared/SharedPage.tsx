@@ -1,5 +1,9 @@
+import { Skeleton } from '@/components/ui/skeleton';
 import { trackSharedPageViewed } from '@/analytics/events';
 import { Button } from '@/components/ui/button';
+import { ImageComparisonDialog } from '@/components/ui/image-comparison-dialog';
+import { LoadingStatus } from '@/components/ui/loading';
+import { StatePanel } from '@/components/ui/state-panel';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { ProductDetailSheet, type Product } from '@/pages/Studio/components/ProductDetailSheet';
 import { fetchSharedItem } from '@/services/sharedService';
@@ -12,8 +16,7 @@ import type {
 } from '@/types/shared';
 import { formatPriceFromRial, formatRelativeTime } from '@/utils/formatters';
 import { ChevronDown, ChevronUp, Maximize2, ShoppingBag, X } from 'lucide-react';
-import { motion } from 'motion/react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 
@@ -22,15 +25,19 @@ import { Link, useParams } from 'react-router-dom';
 // =============================================================================
 
 function SharedSkeleton() {
+  const { t } = useTranslation();
   return (
-    <div className="min-h-screen w-full bg-background animate-pulse">
-      <div className="w-full aspect-[4/3] bg-secondary" />
-      <div className="p-6 flex flex-col gap-4">
-        <div className="h-6 w-48 bg-secondary rounded" />
-        <div className="h-4 w-32 bg-secondary rounded" />
-        <div className="h-12 w-full bg-secondary rounded-xl" />
+    <LoadingStatus>
+      <span className="sr-only">{t('common.loading')}</span>
+      <div className="min-h-screen w-full bg-background">
+        <Skeleton className="aspect-[4/3] w-full rounded-none bg-secondary" />
+        <div className="flex flex-col gap-4 p-6">
+          <Skeleton className="h-6 w-48 rounded bg-secondary" />
+          <Skeleton className="h-4 w-32 rounded bg-secondary" />
+          <Skeleton className="h-12 w-full rounded-xl bg-secondary" />
+        </div>
       </div>
-    </div>
+    </LoadingStatus>
   );
 }
 
@@ -41,24 +48,11 @@ function SharedSkeleton() {
 function SharedErrorState() {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen w-full bg-background flex flex-col items-center justify-center gap-6 p-8">
-      <div className="w-24 h-24 bg-destructive/10 rounded-full flex items-center justify-center text-destructive">
-        <X size={48} strokeWidth={1} />
-      </div>
-      <div className="flex flex-col gap-2 text-center max-w-[280px]">
-        <h3 className="text-[18px] font-bold text-foreground">
-          {t('shared.invalidLink')}
-        </h3>
-        <p className="text-[14px] text-muted-foreground leading-relaxed">
-          {t('shared.invalidLinkDescription')}
-        </p>
-      </div>
-      <Link to="/">
-        <Button className="rounded-full">
-          {t('shared.goHome')}
-        </Button>
-      </Link>
-    </div>
+    <main className="grid min-h-dvh place-items-center bg-background">
+      <StatePanel heading="h1" tone="error" icon={X} title={t('shared.invalidLink')}
+        description={t('shared.invalidLinkDescription')}
+        actions={<Button asChild><Link to="/">{t('shared.goHome')}</Link></Button>} />
+    </main>
   );
 }
 
@@ -100,9 +94,10 @@ function sharedProductToUIProduct(product: SharedStudioProduct): Product & { sto
 // =============================================================================
 
 function TryOnSharedView({ item }: { item: SharedTryOnItem }) {
-  const { siteValue } = useSiteTranslation();
+  const { siteValue, siteDirection } = useSiteTranslation();
   const { t } = useTranslation();
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const fullscreenOpener = useRef<HTMLButtonElement>(null);
 
   return (
     <>
@@ -115,6 +110,8 @@ function TryOnSharedView({ item }: { item: SharedTryOnItem }) {
             className="w-full h-full object-cover"
           />
           <button
+            ref={fullscreenOpener}
+            aria-label={t('tryOn.result.viewFullscreen')}
             onClick={() => setIsFullScreen(true)}
             className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-6 h-10 bg-black/40 backdrop-blur-xl rounded-full text-white text-[12px] font-bold border border-white/20"
           >
@@ -180,26 +177,10 @@ function TryOnSharedView({ item }: { item: SharedTryOnItem }) {
         </div>
       </div>
 
-      {/* Fullscreen overlay */}
-      {siteValue(isFullScreen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="fixed inset-0 z-[1000] bg-black/95 backdrop-blur-2xl flex items-center justify-center p-6"
-        >
-          <button
-            onClick={() => setIsFullScreen(false)}
-            className="absolute top-6 right-6 w-12 h-12 rounded-full bg-white/10 text-white flex items-center justify-center"
-          >
-            <X size={24} />
-          </button>
-          <img
-            src={item.result_image_url}
-            alt="Result"
-            className="max-w-full max-h-[85vh] object-contain rounded-2xl"
-          />
-        </motion.div>
-      ))}
+      <ImageComparisonDialog open={isFullScreen} onClose={() => setIsFullScreen(false)}
+        opener={fullscreenOpener} dir={siteDirection()} title={t('tryOn.result.viewFullscreen')}
+        closeLabel={t('common.close')}
+        renderResult={(className) => <img src={item.result_image_url} alt={t('tryOn.result.after')} className={className} />} />
     </>
   );
 }
@@ -322,9 +303,10 @@ function CategoryCard({
 // =============================================================================
 
 function StudioSharedView({ item }: { item: SharedStudioItem }) {
-  const { siteValue } = useSiteTranslation();
+  const { siteValue, siteDirection } = useSiteTranslation();
   const { t } = useTranslation();
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const fullscreenOpener = useRef<HTMLButtonElement>(null);
   const [selectedProduct, setSelectedProduct] = useState<(Product & { store?: string; matchScore?: number }) | null>(null);
 
   return (
@@ -338,6 +320,8 @@ function StudioSharedView({ item }: { item: SharedStudioItem }) {
             className="w-full h-full object-cover"
           />
           <button
+            ref={fullscreenOpener}
+            aria-label={t('tryOn.result.viewFullscreen')}
             onClick={() => setIsFullScreen(true)}
             className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-6 h-10 bg-black/40 backdrop-blur-xl rounded-full text-white text-[12px] font-bold border border-white/20"
           >
@@ -389,26 +373,10 @@ function StudioSharedView({ item }: { item: SharedStudioItem }) {
         </div>
       </div>
 
-      {/* Fullscreen overlay */}
-      {siteValue(isFullScreen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="fixed inset-0 z-[1000] bg-black/95 backdrop-blur-2xl flex items-center justify-center p-6"
-        >
-          <button
-            onClick={() => setIsFullScreen(false)}
-            className="absolute top-6 right-6 w-12 h-12 rounded-full bg-white/10 text-white flex items-center justify-center"
-          >
-            <X size={24} />
-          </button>
-          <img
-            src={item.result_image_url}
-            alt="Redesigned Room"
-            className="max-w-full max-h-[85vh] object-contain rounded-2xl"
-          />
-        </motion.div>
-      ))}
+      <ImageComparisonDialog open={isFullScreen} onClose={() => setIsFullScreen(false)}
+        opener={fullscreenOpener} dir={siteDirection()} title={t('tryOn.result.viewFullscreen')}
+        closeLabel={t('common.close')}
+        renderResult={(className) => <img src={item.result_image_url} alt={t('tryOn.result.after')} className={className} />} />
 
       {/* Product Detail Sheet */}
       <ProductDetailSheet

@@ -89,8 +89,8 @@ it('keeps the active filter a no-op and restores filters with Back and Forward',
     { category: { code: 'lighting', label: 'روشنایی' }, results: [{ image_url: '/preview/', price: 100 }] },
   ]);
   vi.mocked(fetchPublicShowcase).mockResolvedValue([{ image_url: '/filtered/', price: 200 }]);
-  const router = createMemoryRouter([{ path: '/shop', element: <PublicShowcase /> }], {
-    initialEntries: ['/shop?lang=fa&source=home&source=nav#photos'],
+  const router = createMemoryRouter([{ path: '/explore', element: <PublicShowcase /> }], {
+    initialEntries: ['/explore?lang=fa&source=home&source=nav#photos'],
   });
   const node = document.createElement('div'); const root = createRoot(node);
   try {
@@ -101,7 +101,7 @@ it('keeps the active filter a no-op and restores filters with Back and Forward',
     expect(fetchPublicShowcaseGroups).toHaveBeenCalledTimes(1);
 
     const groupLink = node.querySelector<HTMLAnchorElement>('section a')!;
-    expect(groupLink.getAttribute('href')).toBe('/shop?lang=fa&source=home&source=nav&category=lighting#photos');
+    expect(groupLink.getAttribute('href')).toBe('/explore?lang=fa&source=home&source=nav&category=lighting#photos');
     await act(async () => groupLink.click());
     const filterKey = router.state.location.key;
     expect(filterKey).not.toBe(allKey);
@@ -137,12 +137,16 @@ it('keeps filters visible across result failure and ignores a stale result after
     await act(async () => root.render(routedShowcase('/explore?category=lighting')));
     expect(node.querySelector('nav a[aria-current]')?.textContent).toBe('روشنایی');
     await act(async () => node.querySelector<HTMLButtonElement>('main button')!.click());
+    const loadingStatus = node.querySelector('[role=status]');
+    expect(loadingStatus?.textContent).toBe('در حال دریافت تصاویر…');
     expect(node.querySelector('nav a[aria-current]')?.textContent).toBe('روشنایی');
     const retrySignal = vi.mocked(fetchPublicShowcase).mock.calls[1][0];
     await act(async () => node.querySelector<HTMLAnchorElement>('a[href="/explore?category=bedding"]')!.click());
     expect(retrySignal?.aborted).toBe(true);
     await act(async () => finishSlow([{ image_url: '/stale/', price: 100 }]));
     expect(node.querySelector('figure img')?.getAttribute('src')).toBe('/bedding/');
+    expect(node.querySelector('[role=status]')).toBe(loadingStatus);
+    expect(loadingStatus?.textContent).toBe('');
     expect(fetchPublicCategories).toHaveBeenCalledTimes(1);
     expect(vi.mocked(fetchPublicShowcase).mock.calls.map(([, code]) => code)).toEqual(['lighting', 'lighting', 'bedding']);
   } finally { await act(async () => root.unmount()); }
@@ -158,6 +162,6 @@ it('renders grouped previews when the categories endpoint fails', async () => {
     await act(async () => root.render(routedShowcase('/explore')));
     expect(node.querySelector('figure img')?.getAttribute('src')).toBe('/preview/');
     expect(node.querySelector('section a')?.getAttribute('href')).toBe('/explore?category=lighting');
-    expect(node.querySelector('[role=status]')).toBeNull();
+    expect(node.querySelector('[role=status]')?.textContent).toBe('');
   } finally { await act(async () => root.unmount()); }
 });

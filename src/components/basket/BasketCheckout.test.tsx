@@ -5,17 +5,20 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BasketPage } from '@/pages/Basket';
-import type { CheckoutResult } from '@/types/basket';
+import type { BasketItem, CheckoutResult } from '@/types/basket';
 import { BasketSheet } from './BasketSheet';
 import { useBasketCheckout } from './useBasketCheckout';
 
 const mocks = vi.hoisted(() => ({
   checkout: vi.fn(), confirmCheckout: vi.fn(), trackEvent: vi.fn(), toastError: vi.fn(),
-  owner: 'guest:initial', itemCount: 1, useDrawer: () => ({ isOpen: true, closeBasket: () => {} }),
+  owner: 'guest:initial', itemCount: 1, items: [] as BasketItem[],
+  updateQuantity: vi.fn(), acceptPrice: vi.fn(), removeItem: vi.fn(),
+  useDrawer: () => ({ isOpen: true, closeBasket: () => {} }),
 }));
 
 vi.mock('@/context/AppProviders', () => ({ useBasket: () => ({
-  basket: { shop_groups: [{ shop_id: 7, shop_name: 'Shop', items: [], subtotal_rial: 100 }] },
+  basket: { shop_groups: [{ shop_id: 7, shop_name: 'Shop', items: mocks.items, subtotal_rial: 100 }] },
+  updateQuantity: mocks.updateQuantity, acceptPrice: mocks.acceptPrice, removeItem: mocks.removeItem,
   itemCount: mocks.itemCount, totalRial: 100, isLoading: false, isMutating: false,
   ...mocks.useDrawer(),
   checkout: mocks.checkout, confirmCheckout: mocks.confirmCheckout,
@@ -58,7 +61,9 @@ const render = (Entry: React.ComponentType) => act(async () => root.render(
 ));
 const buttonNamed = (name: string) => {
   const scope = document.querySelector('[data-slot="dialog-content"]') ?? document;
-  const button = [...scope.querySelectorAll('button')].find(element => element.textContent?.trim() === name);
+  const button = [...scope.querySelectorAll('button')].find(element =>
+    (element.getAttribute('aria-label') ?? element.textContent?.trim()) === name,
+  );
   expect(button, name).toBeDefined();
   return button!;
 };
@@ -81,6 +86,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   mocks.owner = 'guest:initial';
   mocks.itemCount = 1;
+  mocks.items = [];
   mocks.useDrawer = () => ({ isOpen: true, closeBasket: () => {} });
   mocks.confirmCheckout.mockResolvedValue(undefined);
   vi.spyOn(window, 'open').mockReturnValue(null);
@@ -94,7 +100,50 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
+it('restores focus to the external basket opener after Escape', async () => {
+  await render(() => {
+    const [isOpen, setOpen] = useState(false);
+    mocks.useDrawer = () => ({ isOpen, closeBasket: () => setOpen(false) });
+    return <><button onClick={() => setOpen(true)}>Open basket</button><BasketSheet /></>;
+  });
+  await click('Open basket');
+  const panel = document.querySelector<HTMLElement>('[data-slot="sheet-content"]')!;
+  expect(panel.classList.contains('left-0')).toBe(true);
+  await act(async () => panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+  await settleCloseFocus();
+  expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull();
+  expect(document.activeElement).toBe(buttonNamed('Open basket'));
+});
+
 describe.each([['page', BasketPage], ['drawer', BasketSheet]] as const)('%s checkout', (_, Entry) => {
+  it('uses the same named line controls and quantity limits', async () => {
+    const item: BasketItem = {
+      id: 'one', product_id: 1, product_name: 'Chair', product_unique_link: 'chair', product_image_url: '',
+      variant_id: null, variant_label: '', shop_id: 7, shop_name: 'Shop', quantity: 1,
+      status: 'price_changed', snapshot_price_rial: 100, current_price_rial: 150, price_changed: true,
+      line_total_rial: 100, source_context: 'explore', processed_image_id: null, redesign_session_id: null,
+      session_item_id: null, gallery_submission_id: null, added_at: '', updated_at: '',
+    };
+    const control = (label: string) => document.querySelector<HTMLButtonElement>(`button[aria-label="basket.${label}"]`);
+    mocks.items = [item];
+    await render(Entry);
+    expect(control('decrease')?.disabled).toBe(true);
+    expect(control('increase')?.closest('[dir]')?.getAttribute('dir')).toBe('ltr');
+    await act(async () => control('increase')?.click());
+    await click('basket.acceptNewPrice');
+    expect(mocks.updateQuantity).toHaveBeenCalledWith('one', 2);
+    expect(mocks.acceptPrice).toHaveBeenCalledWith('one');
+
+    mocks.items = [{ ...item, quantity: 99 }];
+    await render(Entry);
+    expect(control('increase')?.disabled).toBe(true);
+    mocks.items = [{ ...item, status: 'unavailable' }];
+    await render(Entry);
+    expect(control('increase')).toBeNull();
+    expect(document.body.textContent).not.toContain('basket.acceptNewPrice');
+    await act(async () => control('remove')?.click());
+    expect(mocks.removeItem).toHaveBeenCalledWith('one');
+  });
   it('reviews a zero-link quote and accepts only the original shop scope', async () => {
     let resolve!: (result: CheckoutResult) => void;
     mocks.checkout.mockResolvedValueOnce(review).mockReturnValueOnce(new Promise<CheckoutResult>(done => { resolve = done; }));
@@ -250,7 +299,7 @@ it.each([['review', review], ['merchant links', withLinks]] as const)('does not 
   mocks.checkout.mockReturnValueOnce(new Promise<CheckoutResult>(done => { resolve = done; }));
   await render(BasketSheet);
   await click('basket.checkout');
-  await click('بستن');
+  await click('common.close');
   await settleCloseFocus();
   expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull();
   await act(async () => resolve(result));

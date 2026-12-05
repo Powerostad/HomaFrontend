@@ -11,7 +11,6 @@ const base: PublicPageData = {
   path: "/",
   page: 1,
   total: 0,
-  products: [],
   shops: [],
   breadcrumbs: [],
   status: 200,
@@ -67,53 +66,20 @@ describe("public HTML content", () => {
   it("renders catalog pagination as ordinary URLs", () => {
     const html = render({
       ...base,
-      kind: "gallery",
-      path: "/gallery",
+      kind: "explore",
+      path: "/explore",
       total: 41,
       page: 2,
     });
-    expect(html).toContain('rel="prev" href="/gallery"');
-    expect(html).toContain('rel="next" href="/gallery?page=3"');
+    expect(html).toContain('rel="prev" href="/explore"');
+    expect(html).toContain('rel="next" href="/explore?page=3"');
   });
-  it("preserves filters in pagination and emits actual product links", () => {
-    const html = render({
-      ...base,
-      kind: "gallery",
-      path: "/gallery",
-      search: "?search=rug&category=rug&page=2",
-      total: 41,
-      page: 2,
-      products: [
-        {
-          id: 1,
-          unique_link: "item",
-          shop_slug: "shop",
-          shop_name: "فروشگاه",
-          name: "محصول",
-          price: 1000,
-        },
-      ],
-    });
-    expect(html).toContain("/gallery?search=rug&amp;category=rug&amp;page=3");
-    expect(html).toContain('href="/store/shop/product/item"');
-  });
-  it("does not turn absent price into free product or accept unsafe purchase URL", () => {
-    const html = render({
-      ...base,
-      kind: "product",
-      product: {
-        id: 1,
-        unique_link: "item",
-        shop_slug: "shop",
-        shop_name: "فروشگاه",
-        name: "محصول",
-        price: 0,
-        link: "javascript:alert(1)",
-      },
-    });
-    expect(html).toContain("قیمت اعلام نشده");
-    expect(html).not.toContain("javascript:");
-    expect(html).toContain("/try-on/item/upload");
+  it("keeps explore filters in pagination without emitting legacy catalogue links", () => {
+    const html = render({ ...base, kind: "explore", path: "/explore", search: "?search=rug&page=2", total: 41, page: 2,
+      shops: [{ id: 1, slug: "shop", shop_name: "فروشگاه آزمایشی", logo_url: null, product_count: 21 }] });
+    expect(html).toContain("/explore?search=rug&amp;page=3");
+    expect(html).toContain("فروشگاه آزمایشی");
+    expect(html).not.toContain('href="/store/');
   });
   it("creates isolated Persian-first translation instances", async () => {
     const one = createPublicI18n();
@@ -143,30 +109,5 @@ describe("public HTML content", () => {
     expect(configured).toContain('href="https://www.instagram.com/myhoma.ir/"');
     expect(configured).toContain('<bdi dir="ltr">myhoma.ir</bdi>');
     expect(configured).toContain("اینستاگرام هُما");
-  });
-  it("retains the existing E-Namad seal and marks dimension units", () => {
-    const html = render({
-      ...base,
-      kind: "product",
-      product: {
-        id: 1,
-        unique_link: "item",
-        shop_slug: "shop",
-        shop_name: "فروشگاه",
-        name: "محصول",
-        price: 1000,
-        variants: [
-          {
-            id: 1,
-            label_fa: "کوچک",
-            price: 1000,
-            is_default: true,
-            width_cm: "120",
-          },
-        ],
-      },
-    });
-    expect(html).toContain("trustseal.enamad.ir/?id=731279");
-    expect(html).toContain("عرض: ۱۲۰ سانتی‌متر");
   });
 });

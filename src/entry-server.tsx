@@ -8,7 +8,7 @@ import { createCatalogReader } from './seo/catalog';
 import { renderHead, serializeJson } from './seo/metadata';
 import type { PublicPageData } from './seo/types';
 export { loadPage, createCatalogReader };
-export { createSitemap } from './seo/sitemap';
+export { sitemapXml } from './seo/sitemap';
 export { matchRoute } from './seo/routes';
 export function render(data: PublicPageData, template: string, verification: { google?: string; bing?: string } = {}) {
   const html = data.kind === 'private' ? '' : renderToString(<StaticRouter location={data.path}><I18nextProvider i18n={createPublicI18n()}><PublicPage data={data} /></I18nextProvider></StaticRouter>);

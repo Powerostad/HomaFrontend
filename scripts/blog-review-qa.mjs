@@ -24,14 +24,14 @@ export async function checkDraft(root = process.cwd(), slug = 'living-room-befor
  } else {
    eq(!brief.editorial?.approved_by && !brief.editorial?.approved_at, 'Unapproved content cannot contain approval metadata');
  }
- eq(brief.content?.cta?.href === '/studio/upload', 'Studio CTA missing from brief');
+ eq(brief.content?.cta?.href === '/studio', 'Studio CTA missing from brief');
  eq((html.match(/<h1\b/g)||[]).length === 1, 'Expected exactly one H1');
  eq((html.match(/<h2\b/g)||[]).length >= 3, 'Missing descriptive H2s');
  eq(html.includes('<title>'+brief.seo.title+'</title>'), 'SEO title mismatch');
  eq(html.includes('content="'+brief.seo.description+'"'), 'Meta description mismatch');
  eq(html.includes('rel="canonical" href="'+brief.seo.canonical+'"'), 'Canonical mismatch');
  eq(html.includes('name="robots" content="noindex,follow"'), 'Review HTML must be noindex');
- eq(html.includes('href="/studio/upload"'), 'Missing visible Studio CTA');
+ eq(html.includes('href="/studio"'), 'Missing visible Studio CTA');
  eq(html.includes('قبل') && html.includes('بعد'), 'Before/after comparison missing');
  eq(html.includes('srcset='), 'Missing responsive image markup');
  eq(html.includes('BlogPosting') && html.includes('BreadcrumbList'), 'Structured data missing');

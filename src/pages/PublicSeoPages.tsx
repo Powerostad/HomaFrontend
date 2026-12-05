@@ -1,55 +1,22 @@
+import { PartnershipFields, partnershipPayload } from './Collaboration/PartnershipFields';
 import { HomeScrollExperience } from './ProductLanding/components/HomeScrollExperience';
 import { HomeNavigation } from '@/components/HomeNavigation';
 import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
-import { siteLocale, useSiteTranslation } from '@/i18n/siteCopy';
+import { useSiteTranslation } from '@/i18n/siteCopy';
 import { ARTICLES } from "@/seo/content";
-import type {
-  PublicPageData,
-  PublicProduct,
-  PublicShop,
-  PublicVariant,
-} from "@/seo/types";
+import type { PublicPageData, PublicShop } from "@/seo/types";
 import { apiPost } from "@/utils/apiClient";
-import { formatPriceFromRial } from "@/utils/formatters";
 import {
   ChevronDown,
-  Heart,
   HelpCircle,
   Phone,
   ShieldCheck,
-  Sparkles,
-  Star,
   Store as StoreIcon
 } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { InformationPage } from './Information/Page';
 
 type PublicPageProps = { data: PublicPageData };
-type ProductPageProps = PublicPageProps & {
-  /** Legacy generic commerce slot. Prefer the focused slots below. */
-  renderCommerce?: (product: PublicProduct) => ReactNode;
-  renderBasketCommerce?: (
-    product: PublicProduct,
-    variantId: number | null,
-  ) => ReactNode;
-  renderBuyCommerce?: (product: PublicProduct) => ReactNode;
-  /** False during server render; client providers enable live commerce after hydration. */
-  commerceReady?: boolean;
-};
-
-const productHref = (product: PublicProduct) =>
-  `/store/${encodeURIComponent(product.shop_slug)}/product/${encodeURIComponent(product.unique_link)}`;
-const tryOnHref = (product: PublicProduct) =>
-  `/try-on/${encodeURIComponent(product.unique_link)}/upload`;
-const isSafeExternalUrl = (url?: string | null) =>
-  Boolean(url && /^https:\/\//i.test(url));
-
-function formatDimension(value?: string | null): string {
-  if (!value) return '';
-  const numeric = Number(value);
-  return Number.isFinite(numeric) ? numeric.toLocaleString(siteLocale()) : value;
-}
-
 /** Shares the editorial entry with the client landing, without router/provider dependencies. */
 export function SeoHome() {
   return <div className="homa-homepage"><HomeNavigation /><main><HomeScrollExperience /></main></div>;
@@ -60,7 +27,7 @@ function Breadcrumbs({ data }: PublicPageProps) {
   if (!data.breadcrumbs.length) return null;
   return (
     <nav
-      className="h-[40px] md:h-[44px] flex items-center justify-between px-[var(--spacing-md)] md:px-[var(--spacing-2xl)] w-full max-w-[1440px] mx-auto overflow-x-auto no-scrollbar"
+      className="h-[40px] md:h-[44px] flex items-center justify-between px-[var(--spacing-md)] md:px-[var(--spacing-2xl)] w-full max-w-(--max-width-content) mx-auto overflow-x-auto no-scrollbar"
       dir={siteDirection()}
       aria-label={siteText("مسیر صفحه")}
     >
@@ -139,17 +106,14 @@ function CatalogPagination({ data }: PublicPageProps) {
 function ShopTile({ shop }: { shop: PublicShop }) {
   const { siteText, siteValue } = useSiteTranslation();
   return (
-    <a
-      href={`/store/${encodeURIComponent(shop.slug)}`}
-      className="flex flex-col group cursor-pointer w-full"
-    >
+    <article className="flex flex-col w-full">
       <div className="relative aspect-[4/5] w-full rounded-none overflow-hidden bg-black/[0.02]">
         {siteValue(shop.logo_url ? (
           <div className="w-full h-full flex items-center justify-center p-6 bg-black/[0.02]">
             <ImageWithFallback
               src={shop.logo_url}
               alt={siteValue(shop.shop_name)}
-              className="max-w-full max-h-full object-contain grayscale-[0.1] group-hover:grayscale-0 transition-all duration-1000 group-hover:scale-[1.02]"
+              className="max-w-full max-h-full object-contain grayscale-[0.1] "
             />
           </div>
         ) : (
@@ -157,16 +121,10 @@ function ShopTile({ shop }: { shop: PublicShop }) {
             <StoreIcon size={48} className="text-black/10" strokeWidth={1} />
           </div>
         ))}
-        <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-2 group-hover:translate-y-0">
-          <div className="px-4 py-2 bg-white/90 backdrop-blur-md border border-black/5">
-            <span className="text-[9px] font-bold text-black uppercase tracking-[0.2em]">
-              {siteText("مشاهده گالری")}</span>
-          </div>
-        </div>
       </div>
       <div className="flex flex-col pt-4 px-0">
         <h2
-          className="text-[14px] md:text-[16px] font-medium text-black/80 tracking-tight leading-none group-hover:text-black transition-colors"
+          className="text-[14px] md:text-[16px] font-medium text-black/80 tracking-tight leading-none"
           style={{ fontFamily: "var(--font-family-vazirmatn)" }}
         >
           {siteValue(shop.shop_name)}
@@ -180,55 +138,7 @@ function ShopTile({ shop }: { shop: PublicShop }) {
           </span>
         </div>
       </div>
-    </a>
-  );
-}
-
-function ProductTile({ product }: { product: PublicProduct }) {
-  const { siteText, siteValue, siteDirection } = useSiteTranslation();
-  const image = product.image_urls?.card || product.image_url;
-  return (
-    <a
-      href={productHref(product)}
-      className="flex flex-col group cursor-pointer w-full"
-      dir={siteDirection()}
-    >
-      <div className="relative aspect-[4/5] w-full rounded-none overflow-hidden bg-black/[0.02] transition-all duration-500">
-        {siteValue(image ? (
-          <ImageWithFallback
-            src={image}
-            alt={siteValue(product.name)}
-            className="w-full h-full object-cover grayscale-[0.05] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-[1.02]"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-black/[0.03]">
-            <StoreIcon size={36} className="text-black/10" />
-          </div>
-        ))}
-        <div className="absolute bottom-4 left-4 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0 hidden md:block">
-          <span className="flex items-center gap-2 h-10 px-4 rounded-none bg-white/95 backdrop-blur-md border border-black/5 text-black shadow-sm">
-            <Sparkles size={12} className="opacity-60" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.1em]">
-              {siteText("امتحان")}</span>
-          </span>
-        </div>
-      </div>
-      <div className="flex flex-col pt-3 px-0">
-        <h2
-          className="text-[13px] md:text-[15px] font-medium text-black/70 line-clamp-1 leading-tight group-hover:text-black transition-colors"
-          style={{ fontFamily: "var(--font-family-vazirmatn)" }}
-        >
-          {siteValue(product.name)}
-        </h2>
-        <div className="flex items-center gap-1.5 mt-2 text-black/30">
-          <span className="text-[11px] md:text-[12px] font-bold uppercase tracking-tight">
-            {siteValue(formatPriceFromRial(product.price, false))}
-          </span>
-          <span className="text-[10px] md:text-[11px] font-medium opacity-60">
-            {siteText("تومان")}</span>
-        </div>
-      </div>
-    </a>
+    </article>
   );
 }
 
@@ -238,7 +148,7 @@ export function SeoExplorePage({ data }: PublicPageProps) {
   return (
     <div className="min-h-screen bg-white font-vazirmatn pb-32" dir={siteDirection()}>
       <Breadcrumbs data={data} />
-      <header className="pt-6 pb-4 px-6 md:px-16 max-w-[1440px] mx-auto w-full flex flex-col">
+      <header className="pt-6 pb-4 px-6 md:px-16 max-w-(--max-width-content) mx-auto w-full flex flex-col">
         <div className="space-y-4">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-1">
@@ -259,7 +169,7 @@ export function SeoExplorePage({ data }: PublicPageProps) {
           <div className="h-px w-full bg-black/[0.05]" />
         </div>
       </header>
-      <div className="px-6 md:px-16 max-w-[1440px] mx-auto w-full mt-10 mb-12 flex items-center justify-between">
+      <div className="px-6 md:px-16 max-w-(--max-width-content) mx-auto w-full mt-10 mb-12 flex items-center justify-between">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
           <button
             onClick={() => setSelectedCategory("all")}
@@ -270,7 +180,7 @@ export function SeoExplorePage({ data }: PublicPageProps) {
             {siteText("همه")}</button>
         </div>
       </div>
-      <main className="px-6 md:px-16 max-w-[1440px] mx-auto w-full pb-32">
+      <main className="px-6 md:px-16 max-w-(--max-width-content) mx-auto w-full pb-32">
         {siteValue(data.shops.length ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-x-[16px] gap-y-[24px] md:gap-y-[32px]">
             {siteValue(data.shops.map((shop) => (
@@ -305,379 +215,6 @@ function EmptyCatalog({ kind }: { kind: string }) {
         {siteText("هنوز")}{siteValue(kind)} {siteText("اضافه نشده")}</h2>
       <p className="text-[13px] text-black/40 max-w-xs">
         {siteText("به زودی موارد جدیدی برای نمایش اضافه می‌شوند.")}</p>
-    </div>
-  );
-}
-
-export function SeoStorePage({ data }: PublicPageProps) {
-  const { siteText, siteValue, siteDirection } = useSiteTranslation();
-  const shop = data.shop;
-  if (!shop)
-    return (
-      <div className="min-h-screen bg-[#FDFDFB]" dir={siteDirection()}>
-        <Breadcrumbs data={data} />
-        <EmptyCatalog kind="فروشگاهی" />
-      </div>
-    );
-  return (
-    <div
-      className="min-h-screen bg-[#FDFDFB] selection:bg-black/5 flex flex-col"
-      dir={siteDirection()}
-    >
-      <Breadcrumbs data={data} />
-      <header className="pt-6 pb-3 px-6 md:px-16 max-w-[1440px] mx-auto w-full">
-        <div className="space-y-4">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="flex items-center gap-6">
-              <div className="w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center bg-white border border-black/5 overflow-hidden shrink-0 shadow-sm">
-                {siteValue(shop.logo_url ? (
-                  <ImageWithFallback
-                    src={shop.logo_url}
-                    alt={siteValue(shop.shop_name)}
-                    className="w-full h-full object-cover scale-110"
-                  />
-                ) : (
-                  <StoreIcon
-                    size={32}
-                    className="text-black/20"
-                    strokeWidth={1}
-                  />
-                ))}
-              </div>
-              <div className="space-y-1">
-                <h1
-                  className="text-[28px] md:text-[34px] font-medium text-black tracking-tight leading-none"
-                  style={{ fontFamily: "var(--font-family-vazirmatn)" }}
-                >
-                  {siteValue(shop.shop_name)}
-                </h1>
-                <div className="flex items-center gap-2">
-                  <div className="px-2 py-0.5 bg-black/[0.03] rounded-sm flex items-center gap-1.5 border border-black/[0.05]">
-                    <Star
-                      size={10}
-                      className="fill-black text-black opacity-30"
-                    />
-                    <span className="text-[10px] font-bold text-black/40">
-                      @{siteValue(shop.slug)}
-                    </span>
-                  </div>
-                  <span className="text-[11px] text-black/30 font-medium uppercase tracking-widest">
-                    {siteValue(shop.product_count)} {siteText("محصول")}</span>
-                </div>
-              </div>
-            </div>
-            <p className="hidden md:block text-[13px] text-black/40 font-medium leading-relaxed max-w-xs text-start">
-              {siteText("مجموعه‌ای از بهترین کالاهای")}{siteValue(shop.shop_name)} {siteText("که توسط تیم طراحی هُما برای چیدمان‌های مدرن دست‌چین شده‌اند.")}</p>
-          </div>
-          <div className="h-px w-full bg-black/[0.05] mt-2" />
-        </div>
-      </header>
-      <div className="px-6 md:px-16 max-w-[1440px] mx-auto w-full mb-12 flex items-center justify-between mt-6">
-        <button
-          className="h-9 px-6 rounded-none text-[10px] font-bold uppercase tracking-[0.2em] transition-all border bg-black text-white border-black"
-          style={{ fontFamily: "var(--font-family-vazirmatn)" }}
-        >
-          {siteText("همه")}</button>
-      </div>
-      <main className="px-6 md:px-16 max-w-[1440px] mx-auto w-full pb-32">
-        {siteValue(data.products.length ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-x-[16px] gap-y-[18px] md:gap-y-[20px]">
-            {siteValue(data.products.map((product) => (
-              <ProductTile key={product.id} product={product} />
-            )))}
-          </div>
-        ) : (
-          <EmptyCatalog kind="محصولی" />
-        ))}
-        <CatalogPagination data={data} />
-      </main>
-      <div className="fixed bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#FDFDFB] to-transparent pointer-events-none z-10" />
-    </div>
-  );
-}
-
-export function SeoGalleryPage({ data }: PublicPageProps) {
-  const { siteValue, siteText, siteDirection } = useSiteTranslation();
-  return (
-    <div
-      className="min-h-screen bg-[#FDFDFB] selection:bg-black/5 flex flex-col"
-      dir={siteDirection()}
-    >
-      <Breadcrumbs data={data} />
-      <header className="pt-6 pb-4 px-6 md:px-16 max-w-[1440px] mx-auto w-full">
-        <div className="space-y-4">
-          <h1
-            className="text-[28px] md:text-[34px] font-medium text-black tracking-tight leading-none"
-            style={{ fontFamily: "var(--font-family-vazirmatn)" }}
-          >
-            {siteText("گالری محصولات")}</h1>
-          <p className="text-[13px] text-black/40 font-medium leading-relaxed max-w-xs">
-            {siteText("محصولات فروشگاه‌های هُما را انتخاب کنید و در فضای خود امتحان کنید.")}</p>
-          <div className="h-px w-full bg-black/[0.05]" />
-        </div>
-      </header>
-      <main className="px-6 md:px-16 max-w-[1440px] mx-auto w-full py-12 pb-32">
-        {siteValue(data.products.length ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-x-[16px] gap-y-[18px] md:gap-y-[20px]">
-            {siteValue(data.products.map((product) => (
-              <ProductTile key={product.id} product={product} />
-            )))}
-          </div>
-        ) : (
-          <EmptyCatalog kind="محصولی" />
-        ))}
-        <CatalogPagination data={data} />
-      </main>
-    </div>
-  );
-}
-
-export function SeoProductDetailsPage({
-  data,
-  renderCommerce,
-  renderBasketCommerce,
-  renderBuyCommerce,
-  commerceReady = false,
-}: ProductPageProps) {
-  const { siteText, siteValue, siteDirection } = useSiteTranslation();
-  const product = data.product;
-  const [activeImage, setActiveImage] = useState(0);
-  const [showDetails, setShowDetails] = useState(false);
-  const [selectedVariantId, setSelectedVariantId] = useState<number | null>(
-    () =>
-      product?.variants?.find((variant) => variant.is_default)?.id ??
-      product?.variants?.[0]?.id ??
-      null,
-  );
-  if (!product)
-    return (
-      <div className="min-h-screen bg-[#FDFDFB]" dir={siteDirection()}>
-        <Breadcrumbs data={data} />
-        <EmptyCatalog kind="محصولی" />
-      </div>
-    );
-  const selectedVariant = product.variants?.find(
-    (variant) => variant.id === selectedVariantId,
-  );
-  const buyCommerce = commerceReady
-    ? renderBuyCommerce?.(product) ?? renderCommerce?.(product)
-    : undefined;
-  const images = [
-    product.image_urls?.detail || product.image_url,
-    product.image_urls?.original,
-  ].filter((image): image is string => Boolean(image));
-  const currentImage = images[activeImage] || product.image_url;
-  return (
-    <div
-      className="min-h-screen bg-[#FDFDFB] selection:bg-black/5 flex flex-col"
-      dir={siteDirection()}
-    >
-      <Breadcrumbs data={data} />
-      <main className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-0 lg:px-16 pt-0 lg:pt-10 pb-32">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-16">
-          <div className="lg:col-span-7 flex flex-row-reverse gap-4">
-            <div className="flex-1 relative aspect-square max-h-[70vh] overflow-hidden bg-black/[0.01]">
-              {siteValue(currentImage ? (
-                <ImageWithFallback
-                  src={currentImage}
-                  alt={siteValue(product.name)}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center">
-                  <StoreIcon className="text-black/10" />
-                </div>
-              ))}
-            </div>
-            {siteValue(images.length > 1 && (
-              <div className="hidden lg:flex flex-col gap-2 shrink-0">
-                {siteValue(images.map((image, index) => (
-                  <button
-                    key={image}
-                    onClick={() => setActiveImage(index)}
-                    aria-label={siteText("تصویر {{v0}} محصول", { v0: index + 1 })}
-                    className={`w-20 h-20 overflow-hidden border transition-all duration-300 ${activeImage === index ? "border-black" : "border-transparent opacity-40 hover:opacity-100"}`}
-                  >
-                    <ImageWithFallback
-                      src={image}
-                      alt=""
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
-                )))}
-              </div>
-            ))}
-          </div>
-          <div className="lg:col-span-5 px-6 lg:px-0 mt-8 lg:mt-0">
-            <div className="flex flex-col gap-6 lg:sticky lg:top-32">
-              <div className="space-y-4">
-                {siteValue(product.category_display && (
-                  <div className="flex items-center gap-2 text-[10px] text-black/40 font-bold uppercase tracking-widest">
-                    <span>{siteValue(product.category_display)}</span>
-                  </div>
-                ))}
-                <div className="space-y-2">
-                  <h1 className="text-[22px] lg:text-[24px] font-bold text-black leading-tight tracking-wide">
-                    {siteValue(product.name)}
-                  </h1>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-[16px] lg:text-[18px] font-bold text-black">
-                      {siteValue((selectedVariant?.price ?? product.price) > 0
-                        ? formatPriceFromRial(selectedVariant?.price ?? product.price)
-                        : siteText("قیمت اعلام نشده"))}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              {siteValue(product.description && (
-                <div className="py-6 border-t border-black/[0.05]">
-                  <p className="text-[13px] text-black/60 leading-relaxed font-medium">
-                    {siteValue(product.description)}
-                  </p>
-                </div>
-              ))}
-              {siteValue(product.variants?.length ? (
-                <VariantPicker
-                  variants={product.variants}
-                  selectedId={selectedVariantId}
-                  onSelect={setSelectedVariantId}
-                />
-              ) : null)}
-              {siteValue(selectedVariant && (
-                <div className="border-t border-black/[0.05] pt-5 text-[13px] text-black/60">
-                  {siteValue([
-                    [siteText("عرض"), selectedVariant.width_cm],
-                    [siteText("طول"), selectedVariant.length_cm],
-                    [siteText("ارتفاع"), selectedVariant.height_cm],
-                  ].filter(([, value]) => value).map(([label, value]) => (
-                    <div key={label} className="flex items-center gap-2 py-1">
-                      <span dir="ltr">{siteValue(label)}: {siteValue(formatDimension(value))} {siteText("سانتی‌متر")}</span>
-                    </div>
-                  )))}
-                </div>
-              ))}
-              <div className="pt-8 space-y-3">
-                <div className="flex flex-col gap-3">
-                  <a
-                    href={tryOnHref(product)}
-                    className="w-full h-14 rounded-none bg-black text-white hover:bg-black/90 text-[12px] lg:text-[14px] font-bold tracking-wide lg:tracking-[0.2em] transition-all flex items-center justify-center gap-2 lg:gap-3 shadow-2xl"
-                  >
-                    <Sparkles size={18} className="shrink-0" />
-                    <span className="truncate">
-                      {siteText("امتحانش کن در فضای خودت (AI Try-On)")}</span>
-                  </a>
-                  <div className="flex gap-2 w-full">
-                    {siteValue(commerceReady && renderBasketCommerce ? (
-                      renderBasketCommerce(product, selectedVariant?.id ?? null)
-                    ) : (
-                      <a
-                        href="/basket"
-                        className="flex-1 h-12 flex items-center justify-center border border-black/10 hover:bg-black/5 transition-all text-black text-[13px] font-bold tracking-widest"
-                      >
-                        {siteText("افزودن به سبد")}</a>
-                    ))}
-                    <button
-                      type="button"
-                      className="flex-1 h-12 flex items-center justify-center border border-black/10 hover:bg-black/5 transition-all text-black/60 font-bold text-[12px] gap-2"
-                    >
-                      <Heart size={18} strokeWidth={1} />
-                      {siteText("ذخیره برای بعد")}</button>
-                  </div>
-                  {siteValue(buyCommerce ??
-                  (isSafeExternalUrl(product.link) ? (
-                    <a
-                      href={product.link!}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full h-12 rounded-none border border-black/10 hover:bg-black/5 text-black text-[13px] font-bold tracking-widest mt-3 flex items-center justify-center"
-                    >
-                      {siteText("خرید از")}{siteValue(product.shop_name)}
-                    </a>
-                  ) : null))}
-                </div>
-                {siteValue(product.extra_details &&
-                  Object.keys(product.extra_details).length > 0 && (
-                    <div className="pt-6 border-t border-black/[0.05]">
-                      <button
-                        type="button"
-                        onClick={() => setShowDetails((value) => !value)}
-                        aria-expanded={showDetails}
-                        className="flex items-center justify-between w-full text-[11px] font-bold text-black/60 uppercase tracking-widest hover:text-black transition-colors"
-                      >
-                        <span>{siteText("جزئیات محصول")}</span>
-                        <ChevronDown
-                          size={16}
-                          className={`transition-transform duration-200 ${showDetails ? "rotate-180" : ""}`}
-                        />
-                      </button>
-                      {siteValue(showDetails && (
-                        <table className="w-full mt-4 text-[13px]">
-                          <tbody>
-                            {siteValue(Object.entries(product.extra_details).map(
-                              ([key, value]) => (
-                                <tr
-                                  key={key}
-                                  className="border-b border-black/[0.05]"
-                                >
-                                  <td className="py-3 text-black/40 font-medium w-1/3">
-                                    {siteValue(key)}
-                                  </td>
-                                  <td className="py-3 text-black/80 font-medium">
-                                    {siteValue(Array.isArray(value)
-                                      ? value.join("، ")
-                                      : value)}
-                                  </td>
-                                </tr>
-                              ),
-                            ))}
-                          </tbody>
-                        </table>
-                      ))}
-                    </div>
-                  ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </main>
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/95 backdrop-blur-xl border-t border-black/[0.02] z-[120] lg:hidden">
-        <a
-          href={tryOnHref(product)}
-          className="w-full h-12 rounded-none bg-black text-white text-[13px] font-bold active:scale-[0.98] flex items-center justify-center"
-        >
-          {siteText("امتحانش کن در فضای خودت")}</a>
-      </div>
-    </div>
-  );
-}
-
-function VariantPicker({
-  variants,
-  selectedId,
-  onSelect,
-}: {
-  variants: PublicVariant[];
-  selectedId: number | null;
-  onSelect: (id: number) => void;
-}) {
-  const { siteText, siteValue } = useSiteTranslation();
-  return (
-    <div className="space-y-3 py-6 border-t border-black/[0.05]">
-      <h2 className="text-[11px] font-bold text-black/60 uppercase tracking-widest">
-        {siteText("گزینه‌های محصول")}</h2>
-      <div className="flex flex-wrap gap-2">
-        {siteValue(variants.map((variant) => (
-          <button
-            type="button"
-            key={variant.id}
-            onClick={() => onSelect(variant.id)}
-            aria-pressed={selectedId === variant.id}
-            className={`px-3 py-1.5 rounded-full border text-[13px] ${selectedId === variant.id ? "border-black bg-black text-white" : "border-gray-300 bg-white text-gray-900"}`}
-          >
-            {siteValue(variant.label_fa)}
-          </button>
-        )))}
-      </div>
     </div>
   );
 }
@@ -841,21 +378,8 @@ function SeoCollaboration() {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setStatus("sending");
-    const fields = new FormData(event.currentTarget);
     try {
-      const response = await apiPost(
-        "/partnerships/requests/",
-        {
-          name: fields.get("name"),
-          shop_name: fields.get("shopName"),
-          phone: fields.get("phone"),
-          instagram_id: fields.get("instagramId"),
-          website: fields.get("website"),
-          product_type: fields.get("productType"),
-          description: fields.get("description"),
-        },
-        { skipAuth: true },
-      );
+      const response = await apiPost("/partnerships/requests/", partnershipPayload(event.currentTarget), { skipAuth: true });
       setStatus(response.success ? "success" : "error");
     } catch {
       setStatus("error");
@@ -902,89 +426,7 @@ function SeoCollaboration() {
                 {siteText("با پیوستن به اکوسیستم هُما، محصولات خود را به صورت هوشمند در فضاهای واقعی به نمایش بگذارید.")}</p>
             </div>
             <form onSubmit={submit} className="space-y-8">
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {siteValue([
-                    ["name", siteText("نام و نام خانوادگی"), siteText("مثلاً علی علوی")],
-                    ["shopName", siteText("نام فروشگاه / برند"), siteText("مثلاً مبلمان آریا")],
-                  ].map(([name, label, placeholder]) => (
-                    <label key={name} className="space-y-2">
-                      <span className="text-[11px] font-bold text-[#212121] uppercase tracking-[0.1em] block pr-2">
-                        {siteValue(label)}
-                      </span>
-                      <input
-                        required
-                        name={name}
-                        placeholder={siteValue(placeholder)}
-                        className="w-full bg-white border border-[#E0E0E0] rounded-[12px] px-6 py-4 text-[16px] font-medium text-[#292b2d] focus:outline-none focus:border-[#292b2d] transition-all placeholder:text-[#757575]"
-                      />
-                    </label>
-                  )))}
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <label className="space-y-2">
-                    <span className="text-[11px] font-bold text-[#212121] uppercase tracking-[0.1em] block pr-2">
-                      {siteText("شماره تماس")}</span>
-                    <input
-                      required
-                      type="tel"
-                      dir="ltr"
-                      name="phone"
-                      placeholder="۰۹۱۲۰۰۰۰۰۰۰"
-                      className="w-full bg-white border border-[#E0E0E0] rounded-[12px] px-6 py-4 text-[16px] font-medium text-[#292b2d] focus:outline-none focus:border-[#292b2d]"
-                    />
-                  </label>
-                  <label className="space-y-2">
-                    <span className="text-[11px] font-bold text-[#212121] uppercase tracking-[0.1em] block pr-2">
-                      {siteText("آیدی اینستاگرام (اختیاری)")}</span>
-                    <input
-                      name="instagramId"
-                      dir="ltr"
-                      placeholder="@homa_platform"
-                      className="w-full bg-white border border-[#E0E0E0] rounded-[12px] px-6 py-4 text-[16px] font-medium text-[#292b2d] focus:outline-none focus:border-[#292b2d]"
-                    />
-                  </label>
-                </div>
-                <label className="space-y-2 block">
-                  <span className="text-[11px] font-bold text-[#212121] uppercase tracking-[0.1em] block pr-2">
-                    {siteText("آدرس وب‌سایت (اختیاری)")}</span>
-                  <input
-                    name="website"
-                    type="url"
-                    dir="ltr"
-                    placeholder="www.yourbrand.com"
-                    className="w-full bg-white border border-[#E0E0E0] rounded-[12px] px-6 py-4 text-[16px] font-medium text-[#292b2d] focus:outline-none focus:border-[#292b2d]"
-                  />
-                </label>
-                <label className="space-y-2 block">
-                  <span className="text-[11px] font-bold text-[#212121] uppercase tracking-[0.1em] block pr-2">
-                    {siteText("نوع محصولات")}</span>
-                  <select
-                    required
-                    defaultValue=""
-                    name="productType"
-                    className="w-full bg-white border border-[#E0E0E0] rounded-[12px] px-6 py-4 text-[16px] font-medium text-[#292b2d] focus:outline-none focus:border-[#292b2d]"
-                  >
-                    <option value="" disabled>
-                      {siteText("انتخاب نوع محصولات...")}</option>
-                    <option value="furniture">{siteText("مبلمان و راحتی")}</option>
-                    <option value="lighting">{siteText("روشنایی و لوستر")}</option>
-                    <option value="rug">{siteText("فرش و کفپوش")}</option>
-                    <option value="decor">{siteText("اکسسوری و دکوراتیو")}</option>
-                    <option value="other">{siteText("سایر موارد")}</option>
-                  </select>
-                </label>
-                <label className="space-y-2 block">
-                  <span className="text-[11px] font-bold text-[#212121] uppercase tracking-[0.1em] block pr-2">
-                    {siteText("توضیحات تکمیلی")}</span>
-                  <textarea
-                    name="description"
-                    rows={3}
-                    placeholder={siteText("درباره برند یا کاتالوگ محصولات خود توضیح دهید...")}
-                    className="w-full bg-white border border-[#E0E0E0] rounded-[12px] px-6 py-4 text-[16px] font-medium text-[#292b2d] focus:outline-none focus:border-[#292b2d] resize-none"
-                  />
-                </label>
-              </div>
+              <PartnershipFields />
               {siteValue(status === "error" && (
                 <p role="alert" className="text-sm text-[#5D0D02]">
                   {siteText("خطا در ثبت درخواست؛ لطفاً دوباره تلاش کنید.")}</p>

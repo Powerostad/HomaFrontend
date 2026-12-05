@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { LoadingStatus } from '@/components/ui/loading';
 import { useSeo } from '@/hooks/useSeo';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { apiGet } from '@/utils/apiClient';
@@ -33,5 +34,5 @@ export function BlogPage() {
     const schema = document.createElement('script'); schema.type = 'application/ld+json'; schema.textContent = JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c'); document.head.appendChild(schema);
     return () => { robots.remove(); schema.remove(); };
   }, [meta.robots, JSON.stringify(meta.jsonLd)]);
-  return <><link rel="stylesheet" href="/blog.css" />{data ? <BlogView data={data} copy={copy} retryHref={location.pathname + location.search} /> : <main className="homa-journal journal-empty" aria-busy="true"><p role="status">{siteText('در حال دریافت مطالب مجله…')}</p></main>}</>;
+  return <><link rel="stylesheet" href="/blog.css" />{data ? <BlogView data={data} copy={copy} retryHref={location.pathname + location.search} /> : <main className="homa-journal journal-empty"><LoadingStatus as="p">{siteText('در حال دریافت مطالب مجله…')}</LoadingStatus></main>}</>;
 }

@@ -44,7 +44,7 @@ export function SSRContextBar({
 
   return (
     <nav
-      className="h-[40px] md:h-[44px] flex items-center justify-between px-[var(--spacing-md)] md:px-[var(--spacing-2xl)] w-full max-w-[1440px] mx-auto overflow-x-auto no-scrollbar"
+      className="h-[40px] md:h-[44px] flex items-center justify-between px-[var(--spacing-md)] md:px-[var(--spacing-2xl)] w-full max-w-(--max-width-content) mx-auto overflow-x-auto no-scrollbar"
       dir={siteDirection()}
     >
       <div className="flex items-center gap-1.5 whitespace-nowrap">

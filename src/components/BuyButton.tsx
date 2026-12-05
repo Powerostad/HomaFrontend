@@ -1,11 +1,12 @@
 import { useSiteTranslation } from '@/i18n/siteCopy';
 // frontend/src/components/BuyButton.tsx
-import { ExternalLink, Loader2 } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { trackBuyButtonClicked } from '../analytics/events';
 import { apiConfig, apiPost } from '../utils/apiClient';
 import { Button } from './ui/button';
+import { Spinner } from './ui/loading';
 
 interface BuyButtonProps {
   productId: string;
@@ -84,8 +85,8 @@ export function BuyButton({
   // Loading state
   if (isLoading) {
     return (
-      <Button variant={variant} size={size} disabled className={className}>
-        <Loader2 className="h-4 w-4 animate-spin ml-2" />
+      <Button variant={variant} size={size} disabled aria-busy="true" className={className}>
+        <Spinner className="h-4 w-4 ml-2" />
         {t('common.loading', 'در حال بارگذاری...')}
       </Button>
     );

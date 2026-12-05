@@ -33,6 +33,12 @@ vi.mock('./pages/RoomRedesign/RoomRedesignPage', () => ({ RoomRedesignPage: func
   const { sessionId } = useParams();
   return <h1>طرح ذخیره‌شده: {sessionId}</h1>;
 } }));
+vi.mock('./pages/Studio/ProjectsDashboard', () => ({ StudioProjectsDashboard: () => <h1>پروژه‌های طراحی</h1> }));
+vi.mock('./pages/TryOn/UploadPage', () => ({ TryOnUploadPage: () => <h1>بارگذاری محصول</h1> }));
+vi.mock('./pages/TryOn/ProgressPage', () => ({ TryOnProgressPage: () => <h1>پردازش محصول</h1> }));
+vi.mock('./pages/TryOn/ResultPage', () => ({ TryOnResultPage: () => <h1>نتیجه محصول</h1> }));
+vi.mock('./pages/Shared/SharedPage', () => ({ default: () => <h1>طرح اشتراکی</h1> }));
+vi.mock('./pages/Basket', () => ({ BasketPage: () => <h1>سبد خرید</h1> }));
 vi.mock('./pages/Account/GalleryPage', () => ({ default: () => <h1>گالری حساب</h1> }));
 vi.mock('./pages/Account/GalleryDetailPage', () => ({ default: function GalleryDetail() {
   const { id } = useParams();
@@ -85,7 +91,8 @@ describe('app routes', () => {
     expect(window.location.pathname).toBe(path);
   });
 
-  it.each(['/studio/chat/saved-room', '/redesign/saved-room'])('opens %s for a signed-in user', async path => {
+  it('opens a saved Studio chat for a signed-in user', async () => {
+    const path = '/studio/chat/saved-room';
     auth.isLoggedIn = true;
     await open(path);
     expect(heading()).toBe('طرح ذخیره‌شده: saved-room');
@@ -118,26 +125,30 @@ describe('app routes', () => {
   });
 
   it.each([
-    ['/explore', '/explore', 'محصولات'],
-    ['/shop', '/shop', 'محصولات'],
-    ['/gallery', '/explore', 'محصولات'],
-    ['/store/sample-shop', '/explore', 'محصولات'],
-    ['/store/sample-shop/product/sample-product', '/explore', 'محصولات'],
-    ['/try-on', '/explore', 'محصولات'],
-    ['/try-on/upload', '/explore', 'محصولات'],
-    ['/try-on/progress', '/explore', 'محصولات'],
-    ['/try-on/result', '/explore', 'محصولات'],
-    ['/studio/start', '/studio', 'شروع طراحی'],
-  ])('resolves %s to %s', async (entry, destination, title) => {
-    await open(entry);
-    expect(window.location.pathname).toBe(destination);
+    ['/explore', 'محصولات'],
+    ['/studio/projects', 'پروژه‌های طراحی'],
+    ['/try-on/item/upload', 'بارگذاری محصول'],
+    ['/try-on/item/progress', 'پردازش محصول'],
+    ['/try-on/item/result', 'نتیجه محصول'],
+    ['/s/shared-token', 'طرح اشتراکی'],
+    ['/basket', 'سبد خرید'],
+  ])('keeps canonical route %s', async (path, title) => {
+    auth.isLoggedIn = true;
+    await open(path);
+    expect(window.location.pathname).toBe(path);
     expect(heading()).toBe(title);
   });
 
-  it('does not render an active route or redirect an unknown URL', async () => {
-    await open('/not-a-homa-route');
-    expect(container.querySelector('main')).toBeNull();
-    expect(signIn()).toBeNull();
-    expect(window.location.pathname).toBe('/not-a-homa-route');
+  it.each(['/not-a-homa-route', '/upload', '/precheck', '/processing', '/confirmation', '/result', '/error', '/product-not-found', '/studio/upload', '/studio/progress', '/studio/result/old-job', '/studio/project/old-project', '/redesign', '/redesign/old', '/gallery', '/shop', '/studio/start', '/try-on', '/try-on/upload', '/try-on/progress', '/try-on/result', '/store/shop', '/store/shop/product/item'])('does not mount or redirect %s', async path => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const url = `${path}?tag=one&tag=two#details`;
+    try {
+      await open(url);
+      expect(container.querySelector('main')).toBeNull();
+      expect(signIn()).toBeNull();
+      expect(window.location.pathname + window.location.search + window.location.hash).toBe(url);
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

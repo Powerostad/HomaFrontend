@@ -1,8 +1,10 @@
+import { Button } from '@/components/ui/button';
+import { StatePanel } from '@/components/ui/state-panel';
 import { useSiteTranslation } from '@/i18n/siteCopy';
-import { AlertCircle, RefreshCw } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AuthModal } from '../../components/AuthModal';
 import { Header } from '../../components/Header';
@@ -136,37 +138,20 @@ export function TryOnProgressPage() {
 
         <Header theme="light" disableNavigation={true} />
 
-        {/* Error Content */}
-        <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-md px-6 text-center">
-          <div className="w-20 h-20 rounded-full bg-red-50 flex items-center justify-center mb-6">
-            <AlertCircle size={40} className="text-red-500" />
-          </div>
-
-          <h1 className="text-[24px] font-bold text-black mb-3">
-            {t('tryOn.errors.processingFailed')}
-          </h1>
-
-          <p className="text-[15px] text-black/60 mb-8 leading-relaxed">
-            {siteValue(processingError || t('errors.tryAgain'))}
-          </p>
-
-          <div className="flex flex-col gap-3 w-full max-w-[280px]">
-            <button
-              onClick={flow.retry}
-              className="h-14 bg-black text-white text-[14px] font-bold uppercase tracking-[0.1em] hover:bg-black/90 transition-all flex items-center justify-center gap-3"
-            >
-              <RefreshCw size={18} />
-              <span>{t('common.retry')}</span>
-            </button>
-
-            <button
-              onClick={() => navigate(taskId ? '/explore' : `/try-on/${encodeURIComponent(productId ?? '')}/upload`)}
-              className="h-14 bg-white border border-black/10 text-black text-[14px] font-medium hover:bg-black/[0.02] transition-all"
-            >
-              {t(taskId ? 'nav.explore' : 'tryOn.tryAnother')}
-            </button>
-          </div>
-        </div>
+        <main className="relative z-10 w-full max-w-md overflow-y-auto">
+          <StatePanel heading="h1" tone="error" icon={AlertCircle}
+            title={t('tryOn.errors.processingFailed')}
+            description={siteValue(processingError || t('errors.tryAgain'))}
+            actions={<>
+              <Button type="button" onClick={flow.retry}>{t('common.retry')}</Button>
+              <Button asChild variant="outline">
+                <Link to={taskId ? '/explore' : `/try-on/${encodeURIComponent(productId ?? '')}/upload`}>
+                  {t(taskId ? 'nav.explore' : 'tryOn.tryAnother')}
+                </Link>
+              </Button>
+            </>}
+          />
+        </main>
       </div>
     );
   }

@@ -51,6 +51,6 @@ try {
   await page.getByRole('tab').first().click(); await capture('workspace-mobile-fa');
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${origin}/studio/chat/visual-fixture?lang=en`, { waitUntil: 'domcontentloaded' }); await page.locator('#studio-message').waitFor(); await capture('workspace-desktop-en');
-  await page.goto(`${origin}/studio/upload?lang=fa`, { waitUntil: 'domcontentloaded' }); await page.locator('main').waitFor(); await capture('nonchat-studio-reference');
+  await page.goto(`${origin}/studio?lang=fa`, { waitUntil: 'domcontentloaded' }); await page.locator('main').waitFor(); await capture('nonchat-studio-reference');
   await context.close();
 } finally { await browser.close(); }

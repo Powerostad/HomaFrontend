@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { legacyLoadingState, loadingDecisions, loadingMoment } from './loadingState';
+import { loadingDecisions, loadingMoment } from './loadingState';
 import type { ExecutionPlan } from '@/pages/RoomRedesign/services/redesignChatService';
 
 describe('real job to V5 moment mapping', () => {
@@ -13,10 +13,6 @@ describe('real job to V5 moment mapping', () => {
     expect(loadingMoment({ introduction: 'complete', analysisReady: true, photoAvailable: true, hasPlan: false })).toBe('room');
     expect(loadingMoment({ introduction: 'complete', analysisReady: true, photoAvailable: true, hasPlan: true })).toBe('decisions');
     expect(loadingMoment({ introduction: 'complete', analysisReady: true, photoAvailable: true, hasPlan: true, stageKey: 'render' })).toBe('finishing');
-  });
-  it('only treats verified legacy lifecycle boundaries as analysis readiness', () => {
-    for (const status of ['pending', 'analyzing', 'retrying', 'failed'] as const) expect(legacyLoadingState(status).analysisReady).toBe(false);
-    for (const status of ['generating', 'matching', 'ready'] as const) expect(legacyLoadingState(status).analysisReady).toBe(true);
   });
   it('retains keep, move, remove and replace decisions from the actual mother document', () => {
     const plan = { studio_documents: { room: { existing_items_decision: [

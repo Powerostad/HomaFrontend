@@ -50,12 +50,9 @@ export async function startServer({ port = Number(process.env.PORT || 8081), hos
   const entry = () => import('./dist/server/entry-server.mjs');
   const initial = await entry();
   const read = initial.createCatalogReader(apiBase);
-  const sitemap = initial.createSitemap(read, origin);
+  const sitemap = initial.sitemapXml(origin);
   const cached = createResponseCache();
   const verification = { google: process.env.GOOGLE_SITE_VERIFICATION, bing: process.env.BING_SITE_VERIFICATION };
-  const refreshTimer = setInterval(() => void sitemap.refresh().then(() => { if (sitemap.health().stale) console.error('[seo] sitemap unavailable or stale'); }), 3600000);
-  refreshTimer.unref();
-  void sitemap.refresh();
 
   async function handler(req, res) {
     const headers = { 'X-Content-Type-Options': 'nosniff' };
@@ -66,13 +63,11 @@ export async function startServer({ port = Number(process.env.PORT || 8081), hos
     try { url = new URL(req.url, origin); } catch { return send(400, 'Bad request'); }
     if (url.href.length > 8192) return send(414, 'URI too long');
     if (url.pathname === '/health/seo' || url.pathname === '/health') {
-      const health = sitemap.health();
-      return send(url.pathname === '/health/seo' && health.stale ? 503 : 200, JSON.stringify({ renderer: 'ok', indexable, sitemap: health }), { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      return send(200, JSON.stringify({ renderer: 'ok', indexable, sitemap: { stale: false, available: true } }), { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     }
     if (url.pathname === '/robots.txt') return send(200, `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
     if (url.pathname === '/sitemap.xml') {
-      const snapshot = sitemap.get();
-      return snapshot ? send(200, snapshot.xml, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' }) : send(503, 'Sitemap temporarily unavailable', { 'Content-Type': 'text/plain', 'Retry-After': '60', 'Cache-Control': 'no-store' });
+      return send(200, sitemap, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
     }
     if (url.pathname === '/config.js') {
       const keys = ['VITE_API_BASE_URL', 'VITE_API_TIMEOUT', 'VITE_API_IMAGE_PROCESSING_TIMEOUT', 'VITE_UMAMI_SRC', 'VITE_UMAMI_WEBSITE_ID', 'VITE_AUTH_MODE', 'VITE_ENABLE_REALTIME'];
@@ -106,7 +101,6 @@ export async function startServer({ port = Number(process.env.PORT || 8081), hos
   }
   const server = createServer((req, res) => void handler(req, res));
   await new Promise((resolveListen) => server.listen(port, host, resolveListen));
-  server.on('close', () => { clearInterval(refreshTimer); });
   console.log(`[seo] listening on http://${host}:${server.address().port}; indexable=${indexable}`);
   return server;
 }

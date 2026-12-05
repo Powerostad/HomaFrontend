@@ -75,9 +75,16 @@ try {
     if (homepage) assert.equal(body, homepage, agent + ' must get the browser document');
     homepage = body;
   }
-  const studio = await request('/studio/upload');
-  assert.equal(studio.response.status, 200);
-  assert.match(studio.response.headers.get('x-robots-tag'), /noindex/);
+  for (const path of ['/studio', '/studio/hosts', '/studio/chat/saved-room', '/studio/projects', '/try-on/item/upload', '/account/gallery', '/basket', '/s/share-token']) {
+    const { response } = await request(path);
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get('x-robots-tag'), /noindex/, path);
+  }
+  for (const path of ['/upload', '/precheck', '/processing', '/confirmation', '/result', '/error', '/product-not-found', '/studio/upload', '/studio/progress', '/studio/result/job', '/studio/project/id', '/redesign', '/redesign/saved-room', '/studio/start', '/gallery', '/shop', '/try-on', '/try-on/upload', '/try-on/progress', '/try-on/result']) {
+    const { response } = await request(`${path}/?lang=en`);
+    assert.equal(response.status, 404, path);
+    assert.equal(response.headers.get('location'), null, path);
+  }
   assert.equal((await request('/hosts')).response.status, 200);
   const explore = await request('/explore');
   assert.equal(explore.response.status, 200);

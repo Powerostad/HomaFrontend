@@ -6,8 +6,8 @@ test('unknown, retired catalogue, and development-only routes are real 404s', ()
     assert.deepEqual(documentRoute(path), { status: 404 }, path);
   }
 });
-test('existing Studio, account, basket and legacy URLs remain valid and private', () => {
-  for (const path of ['/studio', '/studio/upload', '/studio/progress', '/studio/chat/a', '/studio/result/one', '/studio/project/two', '/studio/projects', '/studio/hosts', '/redesign/old', '/basket', '/account/gallery/5', '/s/shared', '/try-on/item/upload']) {
+test('current Studio, account, basket and try-on URLs remain valid and private', () => {
+  for (const path of ['/studio', '/studio/hosts', '/studio/projects', '/studio/chat/saved-room', '/basket', '/account/gallery/photo', '/s/share-token', '/try-on/item/upload', '/try-on/item/progress', '/try-on/item/result']) {
     assert.deepEqual(documentRoute(path), { status: 200, path, public: false });
   }
   assert.deepEqual(documentRoute('/studio/chat/old/'), { status: 200, path: '/studio/chat/old', public: false });
@@ -17,11 +17,12 @@ test('public pages remain indexable documents', () => {
     assert.deepEqual(documentRoute(path), { status: 200, path, public: true });
   }
 });
-test('public and workflow aliases retain their HTTP 308 destinations', () => {
-  for (const alias of ['/gallery', '/shop', '/try-on', '/try-on/upload', '/try-on/progress', '/try-on/result']) {
-    assert.deepEqual(documentRoute(alias), { status: 308, location: '/explore' });
+test('removed flows and aliases return 404 without a redirect', () => {
+  for (const path of ['/upload', '/precheck', '/processing', '/confirmation', '/result', '/error', '/product-not-found', '/studio/upload', '/studio/progress', '/studio/result/old-job', '/studio/project/old-project', '/redesign', '/redesign/old', '/gallery', '/shop', '/studio/start', '/try-on', '/try-on/upload', '/try-on/progress', '/try-on/result', '/store/shop', '/store/shop/product/item']) {
+    for (const variant of [path, path + '/', path.toUpperCase()]) {
+      assert.deepEqual(documentRoute(variant), { status: 404 }, variant);
+    }
   }
-  assert.deepEqual(documentRoute('/studio/start/'), { status: 308, location: '/studio' });
 });
 test('accommodation test retains a private HTTP shell independently of the SPA flag', () => {
   const path = '/studio/accommodation-test';

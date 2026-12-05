@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import * as SheetPrimitive from "@radix-ui/react-dialog";
-import { XIcon } from "lucide-react";
 
+import { OverlayDismissButton, overlayBackdropClass, useOverlayDirection } from "./overlay";
 import { cn } from "./utils";
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
@@ -36,7 +36,7 @@ function SheetOverlay({
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50",
+        overlayBackdropClass,
         className,
       )}
       {...props}
@@ -44,25 +44,25 @@ function SheetOverlay({
   );
 }
 
-function SheetContent({
-  className,
-  overlayClassName,
-  children,
-  side = "right",
-  closeLabel = "Close",
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Content> & {
-  side?: "top" | "right" | "bottom" | "left";
-  overlayClassName?: string;
-  closeLabel?: string;
-}) {
+const SheetContent = React.forwardRef<
+  React.ElementRef<typeof SheetPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content> & {
+    /** Physical edge, independent of the content's writing direction. */
+    side?: "top" | "right" | "bottom" | "left";
+    overlayClassName?: string;
+    closeLabel?: string | null;
+  }
+>(function SheetContent({ className, overlayClassName, children, side = "right", closeLabel, dir, ...props }, ref) {
+  const direction = useOverlayDirection();
   return (
     <SheetPortal>
       <SheetOverlay className={overlayClassName} />
       <SheetPrimitive.Content
+        ref={ref}
         data-slot="sheet-content"
+        dir={dir ?? direction}
         className={cn(
-          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500",
+          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-modal flex flex-col gap-4 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500",
           side === "right" &&
             "data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm",
           side === "left" &&
@@ -76,14 +76,13 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
-          <XIcon className="size-4" />
-          <span className="sr-only">{closeLabel}</span>
-        </SheetPrimitive.Close>
+        {closeLabel !== null && (
+          <SheetClose asChild><OverlayDismissButton label={closeLabel} /></SheetClose>
+        )}
       </SheetPrimitive.Content>
     </SheetPortal>
   );
-}
+});
 
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (

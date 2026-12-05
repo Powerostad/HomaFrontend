@@ -43,7 +43,7 @@ export default defineConfig(async ({ isSsrBuild, command, mode }) => {
     const devApiTarget = loadEnv(mode, process.cwd(), 'HOMA_DEV_').HOMA_DEV_API_TARGET;
     const plugins = [react()];
     // The PWA virtual modules (virtual:pwa-register) must also resolve in dev,
-    // because src/seo/hydratePublic.tsx imports them on public pages.
+    // for the registration entry used by the app.
     // With devOptions disabled no service worker is registered in dev; the
     // plugin is skipped only for the SSR build, which never registers a SW.
     if ((command === 'build' && !isSsrBuild) || command === 'serve') {

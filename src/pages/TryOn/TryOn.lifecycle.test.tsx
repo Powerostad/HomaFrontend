@@ -12,6 +12,7 @@ import { TryOnUploadPage } from './UploadPage';
 import { resolveTryOnResult, useTryOnFlow } from './tryOnFlow';
 
 const io = vi.hoisted(() => ({
+  cachedProduct: null as Record<string, unknown> | null,
   owner: '', loggedIn: true, initialized: true, upload: vi.fn(), get: vi.fn(), wake: vi.fn(), convert: vi.fn(), login: vi.fn(), fetchProduct: vi.fn(), setProduct: vi.fn(), authSuccess: vi.fn(),
 }));
 vi.mock('@/config/appConfig', () => ({ appConfig: { apiBaseUrl: 'https://api.example', apiTimeout: 30_000 } }));
@@ -41,7 +42,7 @@ vi.mock('@/context/BasketContext', () => ({ BasketProvider: passProvider, useBas
 vi.mock('@/context/RealtimeContext', () => ({ RealtimeProvider: passProvider, useRealtime: vi.fn() }));
 vi.mock('@/context/AppProviders', async (importOriginal) => ({
   ...await importOriginal<typeof import('@/context/AppProviders')>(),
-  useProduct: () => ({ product: null, setProduct: io.setProduct }),
+  useProduct: () => ({ product: io.cachedProduct, setProduct: io.setProduct }),
   useSession: () => ({ trackKPI: vi.fn() }),
 }));
 vi.mock('@/components/AuthModal', () => ({ AuthModal: ({ isOpen, onSuccess }: { isOpen: boolean; onSuccess: () => void }) => {
@@ -52,7 +53,9 @@ vi.mock('@/components/AuthModal', () => ({ AuthModal: ({ isOpen, onSuccess }: { 
 vi.mock('@/components/ContextBar', () => ({ ContextBar: ({ items }: { items: { label: string; href?: string }[] }) =>
   <>{items.map((item) => item.href && <a key={item.href} href={item.href}>{item.label}</a>)}</>,
 }));
-vi.mock('@/components/SizeSelectionModal', () => ({ SizeSelectionModal: () => null }));
+vi.mock('@/components/SizeSelectionModal', () => ({ SizeSelectionModal: ({ isOpen, sizes, onSelect }: {
+  isOpen: boolean; sizes: { code: string; display: string }[]; onSelect: (code: string) => void;
+}) => isOpen ? sizes.map(({ code, display }) => <button key={code} onClick={() => onSelect(code)}>{display}</button>) : null }));
 vi.mock('@/services/productService', () => ({ fetchProduct: io.fetchProduct }));
 vi.mock('@/components/Header', () => ({ Header: () => null }));
 vi.mock('@/components/ProgressScreen', () => ({
@@ -135,6 +138,7 @@ beforeEach(() => {
   io.owner = `account-${++serial}`;
   io.loggedIn = true;
   io.initialized = true;
+  io.cachedProduct = null;
   io.upload.mockReset();
   io.login.mockReset();
   io.authSuccess.mockReset();
@@ -334,6 +338,25 @@ describe('product-scoped Try-On lifecycle', () => {
     await act(async () => conversion.resolve(new File(['converted'], 'converted.jpg', { type: 'image/jpeg' })));
     expect(io.upload).not.toHaveBeenCalled();
     expect(location()).toBe('/explore');
+  });
+
+  it.each([
+    ['transformed variants', { variants: [{ id: 7, labelFa: 'کوچک' }, { id: 9, labelFa: 'بزرگ' }] }],
+    ['raw variants', { variants: [{ id: 7, label_fa: 'کوچک' }, { id: 9, label_fa: 'بزرگ' }] }],
+    ['transformed size fields', { availableSizes: ['7', '9'], availableSizesDisplay: ['کوچک', 'بزرگ'] }],
+    ['raw size fields', { available_sizes: ['7', '9'], available_sizes_display: ['کوچک', 'بزرگ'] }],
+  ] as const)('shows labels and submits the selected ID from %s', async (_format, fields) => {
+    io.cachedProduct = { id: 'a', name: 'Test product', ...fields };
+    io.upload.mockReturnValue(new Promise(() => {}));
+    await act(async () => render('/try-on/a/upload'));
+    const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
+    Object.defineProperty(input, 'files', { value: [new File(['fixture'], 'room.jpg', { type: 'image/jpeg' })] });
+    await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
+    const options = [...container.querySelectorAll('button')].filter(button => ['کوچک', 'بزرگ'].includes(button.textContent ?? ''));
+    expect(options.map(button => button.textContent)).toEqual(['کوچک', 'بزرگ']);
+    await act(async () => { options[1].click(); });
+    expect(location()).toBe(progress());
+    expect(io.upload.mock.calls[0][3]).toEqual({ variant_id: '9' });
   });
 
   it('shows upload authentication and ignores an auth callback after leaving', async () => {

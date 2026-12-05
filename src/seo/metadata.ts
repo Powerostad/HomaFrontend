@@ -1,9 +1,5 @@
 import type { PublicPageData, SeoMetadata } from './types';
 
-export function safeHttpUrl(value: string | undefined | null, origin?: string) {
-  if (!value) return '';
-  try { const url = new URL(value, origin); return /^https?:$/.test(url.protocol) ? url.href : ''; } catch { return ''; }
-}
 export function escapeHtml(value: unknown) { return String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!)); }
 export function serializeJson(value: unknown) { return JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); }
 export function structuredData(data: PublicPageData, origin: string): Record<string, unknown>[] {
@@ -14,14 +10,6 @@ export function structuredData(data: PublicPageData, origin: string): Record<str
     { '@context': 'https://schema.org', '@type': 'WebSite', name: 'HOMA | هما', url: origin, inLanguage: 'fa', publisher: { '@id': `${origin}/#organization` } },
   );
   if (data.breadcrumbs.length > 1) graph.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: data.breadcrumbs.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, item: origin + b.path })) });
-  if (data.product) {
-    const p = data.product;
-    const product: Record<string, unknown> = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, url: data.seo.canonical, description: p.description || data.seo.description };
-    const image = safeHttpUrl(p.image_urls?.detail || p.image_url, origin);
-    if (image) product.image = [image];
-    if (Number.isFinite(p.price) && p.price > 0) product.offers = { '@type': 'Offer', price: p.price, priceCurrency: 'IRR', url: data.seo.canonical, seller: { '@type': 'Organization', name: p.shop_name } };
-    graph.push(product);
-  }
   return graph;
 }
 export function renderHead(meta: SeoMetadata, verification: { google?: string; bing?: string } = {}) {

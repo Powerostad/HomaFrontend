@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { Button } from '@/components/ui/button';
-import { StudioResultView } from '../ResultPage';
+import { StudioResultView } from '../result/StudioResultView';
 import { StudioConversationDrawer } from '../../RoomRedesign/components/StudioConversationDrawer';
 import { useConversationStudioResult } from '../../RoomRedesign/hooks/useConversationStudioResult';
 import { useMediaQuery } from '../../RoomRedesign/hooks/useMediaQuery';

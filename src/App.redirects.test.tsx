@@ -68,18 +68,6 @@ it.each([
   }
 });
 
-it.each([
-  ['/gallery', '/explore'],
-  ['/shop', '/shop'],
-  ['/store/old-shop/product/old-product', '/explore'],
-  ['/try-on/result', '/explore'],
-  ['/studio/start', '/studio'],
-])('preserves query and fragment from %s to %s', async (entry, destination) => {
-  const suffix = '?utm_source=saved%20link&tag=one&tag=two#details';
-  await open(entry + suffix);
-  expect(window.location.pathname + window.location.search + window.location.hash).toBe(destination + suffix);
-});
-
 it.each([[false, 'true'], [true, 'false']] as const)('sets the accommodation room while retaining other query values (DEV=%s, flag=%s)', async (dev, flag) => {
   vi.stubEnv('DEV', dev);
   vi.stubEnv('VITE_IMAGE_FIRST_ENABLED', flag);

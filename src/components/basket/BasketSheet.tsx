@@ -8,150 +8,41 @@ import { useSiteTranslation } from '@/i18n/siteCopy';
  * shop and for the whole basket.
  */
 import {
-  AlertTriangle,
-  Loader2,
-  Minus,
-  Plus,
   ShoppingBag,
   Store,
-  Trash2,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import { useBasket } from '../../context/AppProviders';
-import type { BasketItem } from '../../types/basket';
 import { formatPriceFromRial, toLocalizedDigits } from '../../utils/formatters';
 import { Button } from '../ui/button';
+import { useOverlayFocusReturn } from '../ui/overlay';
+import { LoadingAnnouncement, Spinner } from '../ui/loading';
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
 } from '../ui/sheet';
+import { BasketLine } from './BasketLine';
 import { useBasketCheckout } from './useBasketCheckout';
 
-function BasketLine({
-  item,
-}: {
-  item: BasketItem;
-}) {
-  const { siteValue } = useSiteTranslation();
-  const { t } = useTranslation();
-  const { updateQuantity, removeItem, acceptPrice } = useBasket();
-  const unavailable = item.status === 'unavailable';
-
-  return (
-    <div
-      className={`flex gap-3 py-3 ${unavailable ? 'opacity-60' : ''}`}
-    >
-      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-md bg-surface-default">
-        {siteValue(item.product_image_url && (
-          <img
-            src={item.product_image_url}
-            alt={siteValue(item.product_name)}
-            className="h-full w-full object-cover"
-            loading="lazy"
-          />
-        ))}
-      </div>
-
-      <div className="flex-1 min-w-0">
-        <p
-          className={`text-sm text-content-primary line-clamp-2 ${
-            unavailable ? 'line-through' : ''
-          }`}
-        >
-          {siteValue(item.product_name)}
-        </p>
-        {siteValue(item.variant_label && (
-          <p className="text-xs text-content-muted mt-0.5">
-            {siteValue(item.variant_label)}
-          </p>
-        ))}
-
-        {siteValue(unavailable ? (
-          <p className="text-xs text-brand-primary mt-1">
-            {t('basket.unavailable', 'این محصول دیگر موجود نیست')}
-          </p>
-        ) : (
-          <div className="flex items-center justify-between mt-2">
-            {/* qty stepper */}
-            <div
-              className="inline-flex items-center gap-1 rounded-md border border-subtle"
-              dir="ltr"
-            >
-              <button
-                type="button"
-                onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                disabled={item.quantity >= 99}
-                className="h-7 w-7 flex items-center justify-center text-content-secondary hover:text-content-primary disabled:opacity-40"
-                aria-label={t('basket.increase', 'افزایش')}
-              >
-                <Plus size={13} />
-              </button>
-              <span className="min-w-[24px] text-center text-xs font-medium tabular-nums">
-                {siteValue(toLocalizedDigits(item.quantity))}
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  updateQuantity(item.id, Math.max(1, item.quantity - 1))
-                }
-                disabled={item.quantity <= 1}
-                className="h-7 w-7 flex items-center justify-center text-content-secondary hover:text-content-primary disabled:opacity-40"
-                aria-label={t('basket.decrease', 'کاهش')}
-              >
-                <Minus size={13} />
-              </button>
-            </div>
-
-            <span className="text-sm font-medium text-content-primary">
-              {siteValue(formatPriceFromRial(item.line_total_rial))}
-            </span>
-          </div>
-        ))}
-
-        {/* price drift banner */}
-        {siteValue(item.price_changed && !unavailable && (
-          <div className="mt-2 flex items-center gap-2 rounded-md bg-surface-default p-2">
-            <AlertTriangle size={13} className="text-brand-primary shrink-0" />
-            <span className="text-xs text-content-secondary flex-1">
-              {t('basket.priceChanged', 'قیمت تغییر کرده است')}
-            </span>
-            <button
-              type="button"
-              onClick={() => acceptPrice(item.id)}
-              className="text-xs text-brand-primary font-medium"
-            >
-              {t('basket.acceptNewPrice', 'تأیید قیمت جدید')}
-            </button>
-          </div>
-        ))}
-      </div>
-
-      <button
-        type="button"
-        onClick={() => removeItem(item.id)}
-        className="self-start p-1 text-content-muted hover:text-brand-primary"
-        aria-label={t('basket.remove', 'حذف')}
-      >
-        <Trash2 size={15} />
-      </button>
-    </div>
-  );
-}
-
 export function BasketSheet() {
-  const { siteValue, siteDirection, siteText } = useSiteTranslation();
+  const { siteValue, siteText } = useSiteTranslation();
+  const { rememberOpener, restoreOpener } = useOverlayFocusReturn();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const {
     basket,
     isOpen,
+    isLoading,
     closeBasket,
     itemCount,
     totalRial,
+    updateQuantity,
+    removeItem,
+    acceptPrice,
   } = useBasket();
   const { start, cancel, busy, dialogs, fallbackFocus } = useBasketCheckout();
 
@@ -166,12 +57,12 @@ export function BasketSheet() {
       <Sheet open={isOpen} onOpenChange={(o) => !o && close()}>
         <SheetContent
           side="left"
-          className="w-full sm:max-w-md flex flex-col p-0 z-modal"
-          overlayClassName="z-modal-backdrop"
-          dir={siteDirection()}
-          closeLabel={siteText('بستن')}
+          className="w-full sm:max-w-md p-0"
+          aria-describedby={undefined}
+          onOpenAutoFocus={() => rememberOpener()}
+          onCloseAutoFocus={restoreOpener}
         >
-          <SheetHeader className="px-5 py-4 border-b border-subtle">
+          <SheetHeader className="py-4 ps-5 pe-14 border-b border-subtle">
             <SheetTitle asChild className="flex items-center gap-2">
               <h2 ref={fallbackFocus} tabIndex={-1}>
                 <ShoppingBag size={18} />
@@ -185,7 +76,12 @@ export function BasketSheet() {
             </SheetTitle>
           </SheetHeader>
 
-          {siteValue(isEmpty ? (
+          <LoadingAnnouncement>{(isLoading || busy) && t('common.loading')}</LoadingAnnouncement>
+          {siteValue(isEmpty && isLoading ? (
+            <div className="flex flex-1 items-center justify-center">
+              <Spinner className="h-6 w-6 text-content-muted" />
+            </div>
+          ) : isEmpty ? (
             <div className="flex-1 flex flex-col items-center justify-center gap-3 px-6 text-center">
               <ShoppingBag size={40} className="text-content-muted" strokeWidth={1} />
               <p className="text-content-secondary">
@@ -219,7 +115,7 @@ export function BasketSheet() {
                   </div>
                   <div className="divide-y divide-subtle">
                     {siteValue(group.items.map((item) => (
-                      <BasketLine key={item.id} item={item} />
+                      <BasketLine key={item.id} item={item} {...{ updateQuantity, removeItem, acceptPrice }} />
                     )))}
                   </div>
                   <div className="flex justify-between pt-2 text-xs text-content-muted">
@@ -248,7 +144,7 @@ export function BasketSheet() {
                 onClick={(event) => start(event.currentTarget)}
               >
                 {siteValue(busy ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Spinner className="h-4 w-4" />
                 ) : null)}
                 {t('basket.checkout', 'تکمیل خرید')}
               </Button>

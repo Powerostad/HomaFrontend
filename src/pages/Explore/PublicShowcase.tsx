@@ -9,6 +9,7 @@ import { Footer } from '@/components/Footer';
 import { useSeo } from '@/hooks/useSeo';
 import { ImageWithFallback } from '@/components/figma/ImageWithFallback';
 import { Button } from '@/components/ui/button';
+import { LoadingStatus } from '@/components/ui/loading';
 
 export const showcaseSeo = {
   title: 'ایده‌های دکوراسیون و انتخاب وسایل خانه',
@@ -93,7 +94,7 @@ function ShowcaseContent({ staticDocument = false, category = '', categoryHref =
       {[{ code: '', label: t('publicShowcase.all', 'همه دسته‌ها'), children: [] }, ...categories].map(node => <a key={node.code} href={categoryHref(node.code)} aria-current={node.code === activeRoot ? 'page' : undefined} onClick={event => clickCategory(event, node.code)} className={`inline-flex shrink-0 whitespace-nowrap min-h-11 items-center px-4 py-2 border rounded-full text-sm transition-colors ${node.code === activeRoot ? 'bg-content-primary text-content-inverse border-content-primary' : 'border-border-subtle text-content-primary'}`}>{node.label}</a>)}
     </nav>
     {selectedRoot && selectedRoot.children.length > 0 && <label className="flex flex-wrap items-center gap-3 mb-8 text-sm">{t('publicShowcase.subcategory', 'زیردسته')}<select aria-label={t('publicShowcase.subcategory', 'زیردسته')} value={category} onChange={event => choose?.(event.target.value)} className="min-h-11 max-w-full border border-border-subtle rounded-lg bg-surface-default px-4 py-2 text-content-primary">{flatten([selectedRoot]).map(({ node, depth }) => <option key={node.code} value={node.code}>{depth === 0 ? `${t('publicShowcase.all', 'همه دسته‌ها')} · ${node.label}` : `${'— '.repeat(depth - 1)}${node.label}`}</option>)}</select></label>}
-    {!staticDocument && !current && <p role="status">{t('publicShowcase.loading', 'در حال دریافت تصاویر…')}</p>}
+    {!staticDocument && <LoadingStatus as="p" className="empty:sr-only">{!current && t('publicShowcase.loading', 'در حال دریافت تصاویر…')}</LoadingStatus>}
     {current?.status === 'error' && <div role="status"><p>{t('publicShowcase.error', 'تصاویر فعلاً بارگذاری نشدند.')}</p><Button variant="outline" className="mt-4" onClick={() => setAttempt(x => x + 1)}>{t('publicShowcase.retry', 'تلاش دوباره')}</Button></div>}
     {current?.status === 'ready' && current.rows.length === 0 && current.groups.length === 0 && <p role="status">{t('publicShowcase.empty', 'در این دسته فعلاً تصویری برای نمایش نداریم.')}</p>}
     {current?.status === 'ready' && !category && <div className="space-y-14 md:space-y-20">{current.groups.map(group => <section key={group.category.code} aria-labelledby={`category-${group.category.code}`}>

@@ -14,6 +14,8 @@ import { useSiteTranslation } from '@/i18n/siteCopy';
 
 import { appConfig } from "@/config/appConfig";
 import { GoogleSignIn } from '@/components/GoogleSignIn';
+import { Field } from '@/components/ui/field';
+import { LoadingAnnouncement, SpinnerRing } from '@/components/ui/loading';
 import {
   checkUser,
   isValidPhoneNumber,
@@ -48,6 +50,19 @@ import { useTranslation } from "react-i18next";
 
 type AuthStep = "phone" | "otp" | "password" | "login" | "set-password" | "register" | "reset-otp" | "reset-password";
 
+type AuthFieldName = 'phone' | 'otp' | 'password' | 'newPassword' | 'confirmPassword' | 'name';
+
+const authLabelClass = "text-[10px] font-bold text-black/70 uppercase tracking-[0.2em] px-1";
+const authErrorClass = "flex items-center gap-2 text-[11px] font-bold text-feedback-error text-center py-3 px-4 bg-destructive/10 rounded-[var(--radius-sm)]";
+const authInputClass = "w-full h-14 bg-white/20 border border-white/40 rounded-[var(--radius-sm)] focus:outline-none focus:bg-white/40 focus:border-white/60 transition-all duration-300 text-center";
+const authIconClass = "absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30";
+const visibilityLabels: Record<string, string> = {
+  fa: 'تغییر نمایش رمز عبور',
+  ar: 'تبديل إظهار كلمة المرور',
+  en: 'Toggle password visibility',
+  tr: 'Parola görünürlüğünü değiştir',
+};
+
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -61,7 +76,7 @@ interface AuthModalProps {
 
 export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthModalProps) {
   const { siteText, siteValue, siteDirection } = useSiteTranslation();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   // Auth mode from environment variable
   const authMode = appConfig.authMode;
@@ -95,7 +110,10 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
 
   // UI state
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, updateError] = useState<{ message: string; field?: AuthFieldName } | null>(null);
+  const setError = (message: string | null, field?: AuthFieldName) => {
+    updateError(message === null ? null : { message, field });
+  };
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(0);
   const [remainingAttempts, setRemainingAttempts] = useState<number | null>(null);
@@ -220,7 +238,7 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
 
     const normalizedPhone = normalizePhoneNumber(phone);
     if (!isValidPhoneNumber(normalizedPhone)) {
-      setError(t('auth.validation.phoneInvalid'));
+      setError(t('auth.validation.phoneInvalid'), 'phone');
       return;
     }
 
@@ -269,7 +287,7 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
 
   const verifyOtpCore = async () => {
     if (otp.length !== 6) {
-      setError(t('auth.validation.otpInvalid'));
+      setError(t('auth.validation.otpInvalid'), 'otp');
       return;
     }
 
@@ -344,12 +362,12 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
 
     const normalizedPhone = normalizePhoneNumber(phone);
     if (!isValidPhoneNumber(normalizedPhone)) {
-      setError(t('auth.validation.phoneInvalid'));
+      setError(t('auth.validation.phoneInvalid'), step === "password" ? 'phone' : undefined);
       return;
     }
 
     if (password.length < 6) {
-      setError(t('auth.validation.passwordTooShort'));
+      setError(t('auth.validation.passwordTooShort'), 'password');
       return;
     }
 
@@ -380,12 +398,12 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
     e.preventDefault();
 
     if (newPassword.length < 8) {
-      setError(t('auth.validation.passwordMin8', { defaultValue: siteText("رمز عبور باید حداقل ۸ کاراکتر باشد") }));
+      setError(t('auth.validation.passwordMin8', { defaultValue: siteText("رمز عبور باید حداقل ۸ کاراکتر باشد") }), 'newPassword');
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError(t('auth.validation.passwordMismatch'));
+      setError(t('auth.validation.passwordMismatch'), 'confirmPassword');
       return;
     }
 
@@ -417,17 +435,17 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
     e.preventDefault();
 
     if (!name.trim()) {
-      setError(t('auth.validation.nameRequired', { defaultValue: siteText("نام و نام خانوادگی الزامی است") }));
+      setError(t('auth.validation.nameRequired', { defaultValue: siteText("نام و نام خانوادگی الزامی است") }), 'name');
       return;
     }
 
     if (newPassword.length < 8) {
-      setError(t('auth.validation.passwordMin8', { defaultValue: siteText("رمز عبور باید حداقل ۸ کاراکتر باشد") }));
+      setError(t('auth.validation.passwordMin8', { defaultValue: siteText("رمز عبور باید حداقل ۸ کاراکتر باشد") }), 'newPassword');
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError(t('auth.validation.passwordMismatch'));
+      setError(t('auth.validation.passwordMismatch'), 'confirmPassword');
       return;
     }
 
@@ -479,7 +497,7 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
 
     const normalizedPhone = normalizePhoneNumber(phone);
     if (!isValidPhoneNumber(normalizedPhone)) {
-      setError(t('auth.validation.phoneInvalid'));
+      setError(t('auth.validation.phoneInvalid'), 'phone');
       return;
     }
 
@@ -511,17 +529,17 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
     e.preventDefault();
 
     if (otp.length !== 6) {
-      setError(t('auth.validation.otpInvalid'));
+      setError(t('auth.validation.otpInvalid'), 'otp');
       return;
     }
 
     if (newPassword.length < 6) {
-      setError(t('auth.validation.passwordTooShort'));
+      setError(t('auth.validation.passwordTooShort'), 'newPassword');
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError(t('auth.validation.passwordMismatch'));
+      setError(t('auth.validation.passwordMismatch'), 'confirmPassword');
       return;
     }
 
@@ -704,6 +722,160 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
     </div>
   );
 
+  const errorContent = error && <>
+    <AlertCircle size={14} aria-hidden="true" />
+    <span>{siteValue(error.message)}</span>
+  </>;
+
+  const formError = error && !error.field && (
+    <motion.div
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      role="alert"
+      className={authErrorClass}
+    >
+      {errorContent}
+    </motion.div>
+  );
+
+  const attemptsWarning = remainingAttempts !== null && remainingAttempts <= 2 && remainingAttempts > 0 && (
+    <div className="pt-3">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="text-[11px] font-medium text-amber-600 text-center py-2 px-4 bg-amber-50 rounded-[var(--radius-sm)]"
+      >
+        {siteValue(remainingAttempts)} {t('common.retry')}
+      </motion.div>
+    </div>
+  );
+
+  const renderField = (field: AuthFieldName, label: string, children: React.ComponentProps<typeof Field>['children'], description?: React.ReactNode) => (
+    <Field
+      label={label}
+      labelClassName={authLabelClass}
+      description={description}
+      error={error?.field === field && errorContent}
+      errorClassName={authErrorClass}
+    >
+      {children}
+    </Field>
+  );
+
+  const renderPhoneField = () => renderField('phone', t('auth.phoneNumber'), (controlProps) => (
+    <div className="relative">
+      <Phone className={authIconClass} aria-hidden="true" />
+      <input
+        {...controlProps}
+        type="tel"
+        autoComplete="tel"
+        placeholder="09123456789"
+        value={phone}
+        onChange={(e) => {
+          setPhone(e.target.value);
+          setError(null);
+        }}
+        required
+        disabled={isLoading}
+        className={`${authInputClass} pr-12 pl-4 text-[18px] font-bold tracking-widest`}
+        dir="ltr"
+      />
+    </div>
+  ));
+
+  const renderOtpField = (resend: () => void, description?: React.ReactNode) => renderField('otp', t('auth.otp'), (controlProps) => (
+    <>
+      <div className="relative">
+        <ShieldCheck className={authIconClass} aria-hidden="true" />
+        <input
+          {...controlProps}
+          ref={step === 'otp' ? otpInputRef : undefined}
+          type="text"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          placeholder="• • • • • •"
+          value={otp}
+          onChange={(e) => {
+            const value = e.target.value.replace(/[^0-9۰-۹٠-٩]/g, "");
+            const normalized = normalizePhoneNumber(value);
+            setOtp(normalized.slice(0, 6));
+            setError(null);
+          }}
+          required
+          disabled={isLoading}
+          className={`${authInputClass} pr-12 pl-4 text-[24px] font-bold tracking-[0.5em]`}
+          dir="ltr"
+        />
+      </div>
+      <div className="flex justify-between px-1">
+        <button
+          type="button"
+          onClick={handleChangePhone}
+          disabled={isLoading}
+          className="text-[11px] font-bold text-black/40 hover:text-black transition-colors disabled:opacity-50"
+        >
+          {t('common.edit')}
+        </button>
+        <span className="text-[11px] font-bold text-black/40">
+          {siteValue(countdown > 0 ? (
+            `${Math.floor(countdown / 60)}:${(countdown % 60).toString().padStart(2, "0")}`
+          ) : (
+            <button
+              type="button"
+              onClick={resend}
+              disabled={isLoading}
+              className="text-black hover:underline disabled:opacity-50"
+            >
+              {t('auth.resendOtp')}
+            </button>
+          ))}
+        </span>
+      </div>
+    </>
+  ), description);
+
+  const renderPasswordField = (field: 'password' | 'newPassword' | 'confirmPassword', label: string, actions?: React.ReactNode) => {
+    const [value, setValue, visible, setVisible] = ({
+      password: [password, setPassword, showPassword, setShowPassword],
+      newPassword: [newPassword, setNewPassword, showNewPassword, setShowNewPassword],
+      confirmPassword: [confirmPassword, setConfirmPassword, showConfirmPassword, setShowConfirmPassword],
+    } as const)[field];
+    return renderField(field, label, (controlProps) => (
+      <>
+        <div className="relative">
+          <Lock className={authIconClass} aria-hidden="true" />
+          <input
+            {...controlProps}
+            ref={field === 'password' ? passwordInputRef : undefined}
+            type={visible ? "text" : "password"}
+            autoComplete={field === 'password' ? 'current-password' : 'new-password'}
+            placeholder="••••••••"
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setError(null);
+            }}
+            required
+            disabled={isLoading}
+            className={`${authInputClass} pr-12 pl-12 text-[18px] font-bold tracking-widest`}
+            dir="ltr"
+          />
+          <button
+            type="button"
+            onClick={() => setVisible((current) => !current)}
+            aria-label={`${label}: ${visibilityLabels[i18n.language?.split('-')[0]] ?? visibilityLabels.fa}`}
+            aria-controls={controlProps.id}
+            aria-pressed={visible}
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30 hover:text-black/60 transition-colors"
+          >
+            {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+          </button>
+        </div>
+        {actions}
+      </>
+    ));
+  };
+
   return (
     <AnimatePresence>
       <motion.div
@@ -727,6 +899,7 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
           <div className="absolute inset-0 bg-gradient-to-br from-white/40 to-transparent pointer-events-none" />
 
           <div className="p-10 relative z-10">
+            <LoadingAnnouncement>{isLoading && t('common.wait')}</LoadingAnnouncement>
             {/* Back Button */}
             {siteValue(showBackButton && (
               <button
@@ -774,39 +947,9 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
               {/* ============================================================ */}
               {siteValue(step === "phone" && (
                 <form onSubmit={handleSendOtp} className="space-y-5">
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
-                      {t('auth.phoneNumber')}
-                    </label>
-                    <div className="relative">
-                      <Phone className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
-                      <input
-                        type="tel"
-                        placeholder="09123456789"
-                        value={phone}
-                        onChange={(e) => {
-                          setPhone(e.target.value);
-                          setError(null);
-                        }}
-                        required
-                        disabled={isLoading}
-                        className="w-full h-14 pr-12 pl-4 bg-white/20 border border-white/40 rounded-[var(--radius-sm)] focus:outline-none focus:bg-white/40 focus:border-white/60 transition-all duration-300 text-[18px] font-bold tracking-widest text-center"
-                        dir="ltr"
-                      />
-                    </div>
-                  </div>
+                  {renderPhoneField()}
 
-                  {/* Error Message */}
-                  {siteValue(error && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex items-center gap-2 text-[11px] font-bold text-destructive text-center py-3 px-4 bg-destructive/10 rounded-[var(--radius-sm)]"
-                    >
-                      <AlertCircle size={14} />
-                      <span>{siteValue(error)}</span>
-                    </motion.div>
-                  ))}
+                  {formError}
 
                   <button
                     type="submit"
@@ -814,7 +957,10 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
                     className="w-full h-14 bg-black text-white hover:bg-black/90 rounded-[var(--radius-sm)] text-[15px] font-bold transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3 shadow-2xl shadow-black/20"
                   >
                     {siteValue(isLoading ? (
-                      <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                      <>
+                        <SpinnerRing />
+                        <span className="sr-only">{t('common.wait')}</span>
+                      </>
                     ) : (
                       <>
                         <span>{usesPasswordByDefault ? siteText('ادامه') : t('auth.getOtp')}</span>
@@ -842,83 +988,9 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
               {/* ============================================================ */}
               {siteValue(step === "otp" && (
                 <form onSubmit={handleVerifyOtp} className="space-y-5">
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
-                      {t('auth.otp')}
-                    </label>
-                    <div className="relative">
-                      <ShieldCheck className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
-                      <input
-                        ref={otpInputRef}
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        placeholder="• • • • • •"
-                        value={otp}
-                        onChange={(e) => {
-                          const value = e.target.value.replace(/[^0-9۰-۹٠-٩]/g, "");
-                          const normalized = normalizePhoneNumber(value);
-                          setOtp(normalized.slice(0, 6));
-                          setError(null);
-                        }}
-                        required
-                        disabled={isLoading}
-                        className="w-full h-14 pr-12 pl-4 bg-white/20 border border-white/40 rounded-[var(--radius-sm)] focus:outline-none focus:bg-white/40 focus:border-white/60 transition-all duration-300 text-[24px] font-bold tracking-[0.5em] text-center"
-                        dir="ltr"
-                      />
-                    </div>
+                  {renderOtpField(handleResendOtp, attemptsWarning)}
 
-                    {/* Phone change & Countdown/Resend */}
-                    <div className="flex justify-between px-1">
-                      <button
-                        type="button"
-                        onClick={handleChangePhone}
-                        disabled={isLoading}
-                        className="text-[11px] font-bold text-black/40 hover:text-black transition-colors disabled:opacity-50"
-                      >
-                        {t('common.edit')}
-                      </button>
-                      <span className="text-[11px] font-bold text-black/40">
-                        {siteValue(countdown > 0 ? (
-                          `${Math.floor(countdown / 60)}:${(countdown % 60)
-                            .toString()
-                            .padStart(2, "0")}`
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={handleResendOtp}
-                            disabled={isLoading}
-                            className="text-black hover:underline disabled:opacity-50"
-                          >
-                            {t('auth.resendOtp')}
-                          </button>
-                        ))}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Remaining attempts warning */}
-                  {siteValue(remainingAttempts !== null && remainingAttempts <= 2 && remainingAttempts > 0 && (
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="text-[11px] font-medium text-amber-600 text-center py-2 px-4 bg-amber-50 rounded-[var(--radius-sm)]"
-                    >
-                      {siteValue(remainingAttempts)} {t('common.retry')}
-                    </motion.div>
-                  ))}
-
-                  {/* Error Message */}
-                  {siteValue(error && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex items-center gap-2 text-[11px] font-bold text-destructive text-center py-3 px-4 bg-destructive/10 rounded-[var(--radius-sm)]"
-                    >
-                      <AlertCircle size={14} />
-                      <span>{siteValue(error)}</span>
-                    </motion.div>
-                  ))}
+                  {formError}
 
                   <button
                     type="submit"
@@ -926,7 +998,10 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
                     className="w-full h-14 bg-black text-white hover:bg-black/90 rounded-[var(--radius-sm)] text-[15px] font-bold transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3 shadow-2xl shadow-black/20"
                   >
                     {siteValue(isLoading ? (
-                      <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                      <>
+                        <SpinnerRing />
+                        <span className="sr-only">{t('common.wait')}</span>
+                      </>
                     ) : (
                       <>
                         <span>{t('common.confirm')}</span>
@@ -943,58 +1018,10 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
               {siteValue(step === "password" && (
                 <form onSubmit={handlePasswordLogin} className="space-y-5">
                   {/* Phone Input */}
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
-                      {t('auth.phoneNumber')}
-                    </label>
-                    <div className="relative">
-                      <Phone className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
-                      <input
-                        type="tel"
-                        placeholder="09123456789"
-                        value={phone}
-                        onChange={(e) => {
-                          setPhone(e.target.value);
-                          setError(null);
-                        }}
-                        required
-                        disabled={isLoading}
-                        className="w-full h-14 pr-12 pl-4 bg-white/20 border border-white/40 rounded-[var(--radius-sm)] focus:outline-none focus:bg-white/40 focus:border-white/60 transition-all duration-300 text-[18px] font-bold tracking-widest text-center"
-                        dir="ltr"
-                      />
-                    </div>
-                  </div>
+                  {renderPhoneField()}
 
                   {/* Password Input */}
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
-                      {t('auth.password')}
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
-                      <input
-                        ref={passwordInputRef}
-                        type={showPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => {
-                          setPassword(e.target.value);
-                          setError(null);
-                        }}
-                        required
-                        disabled={isLoading}
-                        className="w-full h-14 pr-12 pl-12 bg-white/20 border border-white/40 rounded-[var(--radius-sm)] focus:outline-none focus:bg-white/40 focus:border-white/60 transition-all duration-300 text-[18px] font-bold tracking-widest text-center"
-                        dir="ltr"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30 hover:text-black/60 transition-colors"
-                      >
-                        {siteValue(showPassword ? <EyeOff size={18} /> : <Eye size={18} />)}
-                      </button>
-                    </div>
-
+                  {renderPasswordField('password', t('auth.password'), <>
                     {/* Links below password field */}
                     <div className="flex justify-between px-1">
                       <button
@@ -1015,19 +1042,9 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
                       </button>
                     </div>
                     {recoveryHelp}
-                  </div>
+                  </>)}
 
-                  {/* Error Message */}
-                  {siteValue(error && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex items-center gap-2 text-[11px] font-bold text-destructive text-center py-3 px-4 bg-destructive/10 rounded-[var(--radius-sm)]"
-                    >
-                      <AlertCircle size={14} />
-                      <span>{siteValue(error)}</span>
-                    </motion.div>
-                  ))}
+                  {formError}
 
                   <button
                     type="submit"
@@ -1035,7 +1052,10 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
                     className="w-full h-14 bg-black text-white hover:bg-black/90 rounded-[var(--radius-sm)] text-[15px] font-bold transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3 shadow-2xl shadow-black/20"
                   >
                     {siteValue(isLoading ? (
-                      <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                      <>
+                        <SpinnerRing />
+                        <span className="sr-only">{t('common.wait')}</span>
+                      </>
                     ) : (
                       <>
                         <span>{t('auth.login')}</span>
@@ -1084,35 +1104,7 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
                   </div>
 
                   {/* Password Input */}
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
-                      {t('auth.password')}
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
-                      <input
-                        ref={passwordInputRef}
-                        type={showPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => {
-                          setPassword(e.target.value);
-                          setError(null);
-                        }}
-                        required
-                        disabled={isLoading}
-                        className="w-full h-14 pr-12 pl-12 bg-white/20 border border-white/40 rounded-[var(--radius-sm)] focus:outline-none focus:bg-white/40 focus:border-white/60 transition-all duration-300 text-[18px] font-bold tracking-widest text-center"
-                        dir="ltr"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30 hover:text-black/60 transition-colors"
-                      >
-                        {siteValue(showPassword ? <EyeOff size={18} /> : <Eye size={18} />)}
-                      </button>
-                    </div>
-
+                  {renderPasswordField('password', t('auth.password'), <>
                     {/* Forgot password link */}
                     <div className="flex justify-end px-1">
                       <button
@@ -1125,19 +1117,9 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
                       </button>
                     </div>
                     {recoveryHelp}
-                  </div>
+                  </>)}
 
-                  {/* Error Message */}
-                  {siteValue(error && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex items-center gap-2 text-[11px] font-bold text-destructive text-center py-3 px-4 bg-destructive/10 rounded-[var(--radius-sm)]"
-                    >
-                      <AlertCircle size={14} />
-                      <span>{siteValue(error)}</span>
-                    </motion.div>
-                  ))}
+                  {formError}
 
                   <button
                     type="submit"
@@ -1145,7 +1127,10 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
                     className="w-full h-14 bg-black text-white hover:bg-black/90 rounded-[var(--radius-sm)] text-[15px] font-bold transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3 shadow-2xl shadow-black/20"
                   >
                     {siteValue(isLoading ? (
-                      <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                      <>
+                        <SpinnerRing />
+                        <span className="sr-only">{t('common.wait')}</span>
+                      </>
                     ) : (
                       <>
                         <span>{t('auth.login')}</span>
@@ -1190,76 +1175,12 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
                   </div>
 
                   {/* New Password Input */}
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
-                      {t('auth.password')}
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
-                      <input
-                        type={showNewPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={newPassword}
-                        onChange={(e) => {
-                          setNewPassword(e.target.value);
-                          setError(null);
-                        }}
-                        required
-                        disabled={isLoading}
-                        className="w-full h-14 pr-12 pl-12 bg-white/20 border border-white/40 rounded-[var(--radius-sm)] focus:outline-none focus:bg-white/40 focus:border-white/60 transition-all duration-300 text-[18px] font-bold tracking-widest text-center"
-                        dir="ltr"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowNewPassword(!showNewPassword)}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30 hover:text-black/60 transition-colors"
-                      >
-                        {siteValue(showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />)}
-                      </button>
-                    </div>
-                  </div>
+                  {renderPasswordField('newPassword', t('auth.password'))}
 
                   {/* Confirm Password Input */}
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
-                      {t('auth.confirmPassword')}
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
-                      <input
-                        type={showConfirmPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={confirmPassword}
-                        onChange={(e) => {
-                          setConfirmPassword(e.target.value);
-                          setError(null);
-                        }}
-                        required
-                        disabled={isLoading}
-                        className="w-full h-14 pr-12 pl-12 bg-white/20 border border-white/40 rounded-[var(--radius-sm)] focus:outline-none focus:bg-white/40 focus:border-white/60 transition-all duration-300 text-[18px] font-bold tracking-widest text-center"
-                        dir="ltr"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30 hover:text-black/60 transition-colors"
-                      >
-                        {siteValue(showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />)}
-                      </button>
-                    </div>
-                  </div>
+                  {renderPasswordField('confirmPassword', t('auth.confirmPassword'))}
 
-                  {/* Error Message */}
-                  {siteValue(error && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex items-center gap-2 text-[11px] font-bold text-destructive text-center py-3 px-4 bg-destructive/10 rounded-[var(--radius-sm)]"
-                    >
-                      <AlertCircle size={14} />
-                      <span>{siteValue(error)}</span>
-                    </motion.div>
-                  ))}
+                  {formError}
 
                   <button
                     type="submit"
@@ -1267,7 +1188,10 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
                     className="w-full h-14 bg-black text-white hover:bg-black/90 rounded-[var(--radius-sm)] text-[15px] font-bold transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3 shadow-2xl shadow-black/20"
                   >
                     {siteValue(isLoading ? (
-                      <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                      <>
+                        <SpinnerRing />
+                        <span className="sr-only">{t('common.wait')}</span>
+                      </>
                     ) : (
                       <>
                         <span>{t('auth.setPasswordButton', { defaultValue: siteText("تنظیم رمز عبور و ورود") })}</span>
@@ -1298,13 +1222,12 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
                   </div>
 
                   {/* Name Input */}
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
-                      {t('auth.name', { defaultValue: siteText("نام و نام خانوادگی") })}
-                    </label>
+                  {renderField('name', t('auth.name', { defaultValue: siteText("نام و نام خانوادگی") }), (controlProps) => (
                     <div className="relative">
                       <input
+                        {...controlProps}
                         type="text"
+                        autoComplete="name"
                         placeholder={t('auth.namePlaceholder', { defaultValue: siteText("نام خود را وارد کنید") })}
                         value={name}
                         onChange={(e) => {
@@ -1313,83 +1236,19 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
                         }}
                         required
                         disabled={isLoading}
-                        className="w-full h-14 px-4 bg-white/20 border border-white/40 rounded-[var(--radius-sm)] focus:outline-none focus:bg-white/40 focus:border-white/60 transition-all duration-300 text-[16px] font-medium text-center"
+                        className={`${authInputClass} px-4 text-[16px] font-medium`}
                         dir={siteDirection()}
                       />
                     </div>
-                  </div>
+                  ))}
 
                   {/* Password Input */}
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
-                      {t('auth.password')}
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
-                      <input
-                        type={showNewPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={newPassword}
-                        onChange={(e) => {
-                          setNewPassword(e.target.value);
-                          setError(null);
-                        }}
-                        required
-                        disabled={isLoading}
-                        className="w-full h-14 pr-12 pl-12 bg-white/20 border border-white/40 rounded-[var(--radius-sm)] focus:outline-none focus:bg-white/40 focus:border-white/60 transition-all duration-300 text-[18px] font-bold tracking-widest text-center"
-                        dir="ltr"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowNewPassword(!showNewPassword)}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30 hover:text-black/60 transition-colors"
-                      >
-                        {siteValue(showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />)}
-                      </button>
-                    </div>
-                  </div>
+                  {renderPasswordField('newPassword', t('auth.password'))}
 
                   {/* Confirm Password Input */}
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
-                      {t('auth.confirmPassword')}
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
-                      <input
-                        type={showConfirmPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={confirmPassword}
-                        onChange={(e) => {
-                          setConfirmPassword(e.target.value);
-                          setError(null);
-                        }}
-                        required
-                        disabled={isLoading}
-                        className="w-full h-14 pr-12 pl-12 bg-white/20 border border-white/40 rounded-[var(--radius-sm)] focus:outline-none focus:bg-white/40 focus:border-white/60 transition-all duration-300 text-[18px] font-bold tracking-widest text-center"
-                        dir="ltr"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30 hover:text-black/60 transition-colors"
-                      >
-                        {siteValue(showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />)}
-                      </button>
-                    </div>
-                  </div>
+                  {renderPasswordField('confirmPassword', t('auth.confirmPassword'))}
 
-                  {/* Error Message */}
-                  {siteValue(error && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex items-center gap-2 text-[11px] font-bold text-destructive text-center py-3 px-4 bg-destructive/10 rounded-[var(--radius-sm)]"
-                    >
-                      <AlertCircle size={14} />
-                      <span>{siteValue(error)}</span>
-                    </motion.div>
-                  ))}
+                  {formError}
 
                   <button
                     type="submit"
@@ -1397,7 +1256,10 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
                     className="w-full h-14 bg-black text-white hover:bg-black/90 rounded-[var(--radius-sm)] text-[15px] font-bold transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3 shadow-2xl shadow-black/20"
                   >
                     {siteValue(isLoading ? (
-                      <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                      <>
+                        <SpinnerRing />
+                        <span className="sr-only">{t('common.wait')}</span>
+                      </>
                     ) : (
                       <>
                         <span>{t('auth.registerButton', { defaultValue: siteText("ثبت‌نام") })}</span>
@@ -1413,39 +1275,9 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
               {/* ============================================================ */}
               {siteValue(step === "reset-otp" && (
                 <form onSubmit={handleSendResetOtp} className="space-y-5">
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
-                      {t('auth.phoneNumber')}
-                    </label>
-                    <div className="relative">
-                      <Phone className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
-                      <input
-                        type="tel"
-                        placeholder="09123456789"
-                        value={phone}
-                        onChange={(e) => {
-                          setPhone(e.target.value);
-                          setError(null);
-                        }}
-                        required
-                        disabled={isLoading}
-                        className="w-full h-14 pr-12 pl-4 bg-white/20 border border-white/40 rounded-[var(--radius-sm)] focus:outline-none focus:bg-white/40 focus:border-white/60 transition-all duration-300 text-[18px] font-bold tracking-widest text-center"
-                        dir="ltr"
-                      />
-                    </div>
-                  </div>
+                  {renderPhoneField()}
 
-                  {/* Error Message */}
-                  {siteValue(error && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex items-center gap-2 text-[11px] font-bold text-destructive text-center py-3 px-4 bg-destructive/10 rounded-[var(--radius-sm)]"
-                    >
-                      <AlertCircle size={14} />
-                      <span>{siteValue(error)}</span>
-                    </motion.div>
-                  ))}
+                  {formError}
 
                   <button
                     type="submit"
@@ -1453,7 +1285,10 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
                     className="w-full h-14 bg-black text-white hover:bg-black/90 rounded-[var(--radius-sm)] text-[15px] font-bold transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3 shadow-2xl shadow-black/20"
                   >
                     {siteValue(isLoading ? (
-                      <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                      <>
+                        <SpinnerRing />
+                        <span className="sr-only">{t('common.wait')}</span>
+                      </>
                     ) : (
                       <>
                         <span>{t('auth.getOtp')}</span>
@@ -1470,131 +1305,15 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
               {siteValue(step === "reset-password" && (
                 <form onSubmit={handleResetPassword} className="space-y-5">
                   {/* OTP Input */}
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
-                      {t('auth.otp')}
-                    </label>
-                    <div className="relative">
-                      <ShieldCheck className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        placeholder="• • • • • •"
-                        value={otp}
-                        onChange={(e) => {
-                          const value = e.target.value.replace(/[^0-9۰-۹٠-٩]/g, "");
-                          const normalized = normalizePhoneNumber(value);
-                          setOtp(normalized.slice(0, 6));
-                          setError(null);
-                        }}
-                        required
-                        disabled={isLoading}
-                        className="w-full h-14 pr-12 pl-4 bg-white/20 border border-white/40 rounded-[var(--radius-sm)] focus:outline-none focus:bg-white/40 focus:border-white/60 transition-all duration-300 text-[24px] font-bold tracking-[0.5em] text-center"
-                        dir="ltr"
-                      />
-                    </div>
-
-                    {/* Countdown/Resend */}
-                    <div className="flex justify-between px-1">
-                      <button
-                        type="button"
-                        onClick={handleChangePhone}
-                        disabled={isLoading}
-                        className="text-[11px] font-bold text-black/40 hover:text-black transition-colors disabled:opacity-50"
-                      >
-                        {t('common.edit')}
-                      </button>
-                      <span className="text-[11px] font-bold text-black/40">
-                        {siteValue(countdown > 0 ? (
-                          `${Math.floor(countdown / 60)}:${(countdown % 60)
-                            .toString()
-                            .padStart(2, "0")}`
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={handleResendResetOtp}
-                            disabled={isLoading}
-                            className="text-black hover:underline disabled:opacity-50"
-                          >
-                            {t('auth.resendOtp')}
-                          </button>
-                        ))}
-                      </span>
-                    </div>
-                  </div>
+                  {renderOtpField(handleResendResetOtp)}
 
                   {/* New Password Input */}
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
-                      {t('auth.newPassword')}
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
-                      <input
-                        type={showNewPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={newPassword}
-                        onChange={(e) => {
-                          setNewPassword(e.target.value);
-                          setError(null);
-                        }}
-                        required
-                        disabled={isLoading}
-                        className="w-full h-14 pr-12 pl-12 bg-white/20 border border-white/40 rounded-[var(--radius-sm)] focus:outline-none focus:bg-white/40 focus:border-white/60 transition-all duration-300 text-[18px] font-bold tracking-widest text-center"
-                        dir="ltr"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowNewPassword(!showNewPassword)}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30 hover:text-black/60 transition-colors"
-                      >
-                        {siteValue(showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />)}
-                      </button>
-                    </div>
-                  </div>
+                  {renderPasswordField('newPassword', t('auth.newPassword'))}
 
                   {/* Confirm Password Input */}
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
-                      {t('auth.confirmPassword')}
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
-                      <input
-                        type={showConfirmPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={confirmPassword}
-                        onChange={(e) => {
-                          setConfirmPassword(e.target.value);
-                          setError(null);
-                        }}
-                        required
-                        disabled={isLoading}
-                        className="w-full h-14 pr-12 pl-12 bg-white/20 border border-white/40 rounded-[var(--radius-sm)] focus:outline-none focus:bg-white/40 focus:border-white/60 transition-all duration-300 text-[18px] font-bold tracking-widest text-center"
-                        dir="ltr"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30 hover:text-black/60 transition-colors"
-                      >
-                        {siteValue(showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />)}
-                      </button>
-                    </div>
-                  </div>
+                  {renderPasswordField('confirmPassword', t('auth.confirmPassword'))}
 
-                  {/* Error Message */}
-                  {siteValue(error && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex items-center gap-2 text-[11px] font-bold text-destructive text-center py-3 px-4 bg-destructive/10 rounded-[var(--radius-sm)]"
-                    >
-                      <AlertCircle size={14} />
-                      <span>{siteValue(error)}</span>
-                    </motion.div>
-                  ))}
+                  {formError}
 
                   <button
                     type="submit"
@@ -1602,7 +1321,10 @@ export function AuthModal({ isOpen, onClose, onSuccess, signInContext }: AuthMod
                     className="w-full h-14 bg-black text-white hover:bg-black/90 rounded-[var(--radius-sm)] text-[15px] font-bold transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3 shadow-2xl shadow-black/20"
                   >
                     {siteValue(isLoading ? (
-                      <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                      <>
+                        <SpinnerRing />
+                        <span className="sr-only">{t('common.wait')}</span>
+                      </>
                     ) : (
                       <>
                         <span>{t('auth.changePassword')}</span>

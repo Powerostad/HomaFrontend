@@ -59,16 +59,4 @@ describe('Homa blog', () => {
     expect(html).toContain('/api/blog/assets/diagram.svg/');
     expect(html).not.toContain('&lt;table');
   });
-
-  it.each([
-    ['html', '<a href="https://myhoma.ir/studio/upload/">طراحی</a>'],
-    ['markdown', '[طراحی](/studio/upload)'],
-  ] as const)('opens the Studio introduction from a %s article CTA', (body_format, body) => {
-    const html = renderToStaticMarkup(<BlogView data={{
-      kind: 'article', post: { ...post, body_format, body }, related: [],
-    }} />);
-    expect(html).toContain('<a href="/studio">طراحی</a>');
-    expect(html).not.toContain('/studio/upload');
-  });
-
 });

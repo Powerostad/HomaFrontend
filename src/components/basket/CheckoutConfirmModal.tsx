@@ -45,7 +45,7 @@ export function CheckoutConfirmModal({
   onCloseAutoFocus,
   onConfirmHandoff,
 }: CheckoutConfirmModalProps) {
-  const { siteText, siteValue, siteDirection } = useSiteTranslation();
+  const { siteText, siteValue } = useSiteTranslation();
   const { t } = useTranslation();
   const [attempted, setAttempted] = useState(false);
   const trackedRef = useRef<Set<string>>(new Set());
@@ -73,7 +73,7 @@ export function CheckoutConfirmModal({
 
   return (
     <Dialog open onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent className="max-w-md" dir={siteDirection()} onCloseAutoFocus={onCloseAutoFocus}>
+      <DialogContent className="max-w-md" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>{t('basket.checkoutTitle', 'تکمیل خرید')}</DialogTitle>
           <DialogDescription>

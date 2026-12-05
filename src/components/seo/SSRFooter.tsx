@@ -87,7 +87,7 @@ export function SSRFooter({ translations = {} }: SSRFooterProps) {
                   </SSRSafeLink>
                 </li>
                 <li>
-                  <SSRSafeLink to="/gallery" className="hover:text-content-primary transition-colors text-p font-light">
+                  <SSRSafeLink to="/explore" className="hover:text-content-primary transition-colors text-p font-light">
                     {siteValue(t.gallery)}
                   </SSRSafeLink>
                 </li>

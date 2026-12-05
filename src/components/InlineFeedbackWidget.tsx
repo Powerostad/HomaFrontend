@@ -1,11 +1,12 @@
 import { useSiteTranslation } from '@/i18n/siteCopy';
-import { Check, Loader2, Minus, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Check, Minus, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { trackFeedbackSubmitted } from '../analytics/events';
 import { apiPost } from '../utils/apiClient';
+import { LoadingAnnouncement, Spinner } from './ui/loading';
 
 interface InlineFeedbackWidgetProps {
   flow: 'tryon' | 'studio';
@@ -90,6 +91,7 @@ export function InlineFeedbackWidget({ flow, imageId, sessionId }: InlineFeedbac
 
   return (
     <div className="studio-v9-feedback flex flex-col gap-4 py-6 border-t border-black/[0.08]">
+      <LoadingAnnouncement>{state === 'submitting' && t('common.wait')}</LoadingAnnouncement>
       <AnimatePresence mode="wait">
         {siteValue(state === 'submitted' ? (
           <motion.div
@@ -137,7 +139,7 @@ export function InlineFeedbackWidget({ flow, imageId, sessionId }: InlineFeedbac
                     `}
                   >
                     {siteValue(isSubmitting ? (
-                      <Loader2 size={14} className="animate-spin" />
+                      <Spinner size={14} />
                     ) : (
                       <Icon size={14} strokeWidth={1.5} />
                     ))}

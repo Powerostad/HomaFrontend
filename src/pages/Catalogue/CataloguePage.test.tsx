@@ -53,11 +53,21 @@ describe('catalogue panel', () => {
       const calls = vi.mocked(catalogueProducts).mock.calls;
       expect(calls[calls.length - 1]?.[0]).toMatchObject({ category: 'window_coverings' });
       await act(async () => (container.querySelector('input[aria-label="انتخاب پرده تست"]') as HTMLInputElement).click());
-      await click('انتقال به سطل بازیافت');
+      const opener = [...container.querySelectorAll<HTMLButtonElement>('.catalogue-bulk button')].find(button => button.textContent === 'انتقال به سطل بازیافت')!;
+      await act(async () => opener.click());
       expect(catalogueAction).not.toHaveBeenCalled();
+      const confirmation = document.querySelector<HTMLElement>('[role="dialog"]')!;
+      expect(document.getElementById(confirmation.getAttribute('aria-labelledby')!)?.textContent).toBe('انتقال به سطل بازیافت');
       expect(document.body.textContent).toContain('تصاویر و مشخصات برای بازگردانی حفظ می‌شوند.');
+      await act(async () => confirmation.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+      await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
+      expect(document.activeElement).toBe(opener);
+      expect(catalogueAction).not.toHaveBeenCalled();
+      await act(async () => opener.click());
       await act(async () => [...document.querySelectorAll('[role="dialog"] button')].find(button => button.textContent === 'انتقال به سطل بازیافت')!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
       expect(catalogueAction).toHaveBeenCalledWith([12], 'trash', undefined);
+      await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
+      expect(document.activeElement).toBe(container.querySelector('button[aria-label="به‌روزرسانی"]'));
       await click('بازگردانی حذف اخیر');
       expect(catalogueAction).toHaveBeenLastCalledWith([12], 'restore', undefined);
     } finally { await act(async () => root.unmount()); container.remove(); }

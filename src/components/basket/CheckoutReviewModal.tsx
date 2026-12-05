@@ -40,14 +40,14 @@ export function CheckoutReviewModal({
   onCloseAutoFocus,
   onConfirm,
 }: CheckoutReviewModalProps) {
-  const { siteValue, siteDirection } = useSiteTranslation();
+  const { siteValue } = useSiteTranslation();
   const { t } = useTranslation();
 
   const hasUnavailable = changes.some((c) => c.change_type === 'unavailable');
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-md" dir={siteDirection()} onCloseAutoFocus={onCloseAutoFocus}>
+      <DialogContent className="max-w-md" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <AlertTriangle size={18} className="text-brand-primary" />

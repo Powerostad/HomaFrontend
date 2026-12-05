@@ -132,6 +132,34 @@ components:
 
 # HOMA Design System
 
+## Build with the system
+
+Run `npm run dev -- --host 127.0.0.1 --port 4174 --strictPort --open false`, then open `http://127.0.0.1:4174/design-preview.html`. Use the separate port to keep the catalog language preference isolated from app development. This dev-only entry uses the real components, fonts, and CSS with fixture data, without app providers, API calls, or service-worker registration.
+
+| Need | Start here | Keep with the caller |
+| --- | --- | --- |
+| Basic action, text input, or card | `src/components/ui/` | Copy, page layout, routing, and task behavior |
+| Label, hint, or validation for a single control | `src/components/ui/field.tsx` | Validation and the native input, textarea, or select |
+| Collaboration inquiry in the SPA or a public document | `src/pages/Collaboration/PartnershipFields.tsx` | Submission state, page shell, and success view |
+| Modal decision or contextual panel | `src/components/ui/dialog.tsx`, `sheet.tsx`, or `drawer.tsx` | Explicit title and description, safe dismissal, and a fallback focus target if the opener disappears |
+| Fullscreen image or before/after comparison | `src/components/ui/image-comparison-dialog.tsx` | Image resolution and authorization, selected view, opener, and analytics |
+| Pending work without known progress | `src/components/ui/loading.tsx` and `skeleton.tsx` | Localized status, request lifecycle, and a shape that matches the real content |
+| Measured upload or operation progress | `src/components/ui/progress.tsx` | Accessible name, actual value and maximum; omit the value when indeterminate |
+| Full content area is empty or failed to load | `src/components/ui/state-panel.tsx` | Localized text, heading level, retry, and navigation |
+| One basket item on the page or in the drawer | `src/components/basket/BasketLine.tsx` | Basket state, API mutations, grouping, and checkout |
+| Partial background failure or field error | Inline feedback near the affected control | Existing content, focus, and retry scope |
+
+Search the catalog and existing imports before adding UI. Compose a primitive for one-off layouts; extract a pattern when two real callers share intent and behavior, not just appearance. Add a variant only for a named, supported difference (for example, drawer vs. full-page density). Replace the duplicates in the same change. A shared UI module must not depend on feature state or data fetching.
+
+When changing shared UI, add a catalog example for affected states and a behavioral test for meaningful keyboard, accessibility, or state changes. Verify Persian RTL and English LTR, responsive wrapping at 320px, full labels, visible keyboard focus, and reduced motion where relevant. Catalog examples exercise components; they do not prove every screen meets these checks.
+
+### Migration boundaries
+
+- Use the content-width token where the shared 1440px cap is intended. Keep landmarks, gutters, and spacing local when they serve different layouts.
+- Homepage editorial scroll, the Studio workspace and its photo/AI journey, and local Studio comparison tools have distinct interaction contracts. They use shared primitives where appropriate; keep their layout, motion, and domain controls local instead of adding variants to the component library.
+- Public HTML remains readable without JavaScript. Share styles, content, and fields when both renderers need them; don’t force an authenticated shell or a portal into the static document.
+- Layout and status are separate. A skeleton is decorative; announce pending work through a localized `LoadingStatus` or a persistent `LoadingAnnouncement`. Keep request handlers and focus management at the call site when content replacement changes where the user should land.
+
 ## Homepage redesign — 2026-11-16
 
 ### Second-section photographic narrative — 2026-11-17
@@ -168,15 +196,13 @@ can select examples without pinning. Keep routes,
 tracking and translated labels intact. Generated room/product examples are
 illustrative and do not represent a live model run or real catalogue offer.
 
-This file is the single source of truth for HOMA's visual language. It follows
-the [DESIGN.md format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md).
-The YAML tokens are normative; the prose explains how to apply them.
-
-`src/styles/tokens.css` is the runtime implementation of this document. A change
-to a canonical value or rule must update both files in the same commit. If they
-conflict, treat the mismatch as a defect and use this document to resolve the
-design intent. Page-specific specs may extend these rules but must not silently
-override them.
+This document defines design intent and usage. Its frontmatter is a portable
+snapshot in the [DESIGN.md format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md),
+not a second runtime theme. For exact values use `src/styles/tokens.css`, and for
+actual component variants use the source in `src/components/ui/`. Update affected
+frontmatter when changing tokens. Page-specific visual contracts may extend the
+shared system, such as the approved Studio workspace and homepage narrative;
+they do not define new defaults for the rest of the app.
 
 ## Overview
 
@@ -287,7 +313,10 @@ Use semantic roles rather than choosing colors by appearance.
   color. Its hover and active tokens provide state changes.
 - **Warm neutrals** form the page, card, modal, and muted surface hierarchy.
 - **Content colors** distinguish primary, supporting, disabled, and inverse
-  text. Do not simulate this hierarchy with arbitrary opacity.
+  text. Use `content-secondary` for readable supporting copy. Reserve
+  `content-muted` for non-essential decoration or inactive controls: its light
+  value is only 2.54:1 on white. Do not reduce opacity on an entire state panel
+  or row when it contains readable text or controls.
 - **Feedback colors** communicate success, warning, error, and information.
   Always pair color with text or an icon.
 - **Editorial colors** are reserved for the Studio result experience and other

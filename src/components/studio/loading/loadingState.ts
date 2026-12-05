@@ -1,5 +1,4 @@
 import type { ExecutionPlan } from '@/pages/RoomRedesign/services/redesignChatService';
-import type { SessionStatus } from '@/services/studioService';
 import type { DiscoveryReview } from '@/pages/RoomRedesign/services/discoveryReview';
 
 export type LoadingMoment = 'comparison' | 'moodboard' | 'room' | 'decisions' | 'finishing';
@@ -35,14 +34,6 @@ export function loadingMoment(input: {
   if (!input.analysisReady || !input.photoAvailable) return 'moodboard';
   if (['render', 'finalize'].includes(input.stageKey || '')) return 'finishing';
   return input.hasPlan ? 'decisions' : 'room';
-}
-
-export function legacyLoadingState(status: SessionStatus | null) {
-  return {
-    analysisReady: ['generating', 'matching', 'ready'].includes(status || ''),
-    stageKey: status === 'generating' || status === 'retrying' ? 'render'
-      : status === 'matching' ? 'search' : 'analyze',
-  };
 }
 
 const labels: Record<string, string> = {

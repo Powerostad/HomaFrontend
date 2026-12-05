@@ -7,14 +7,11 @@ import { SSRFooter } from "../components/seo/SSRFooter";
 import { isRTL } from "../i18n/config";
 import {
   SeoExplorePage,
-  SeoGalleryPage,
   SeoHome,
   SeoInformationPage,
-  SeoProductDetailsPage,
-  SeoStorePage,
 } from "../pages/PublicSeoPages";
 import "./public.css";
-import type { PublicPageData, PublicProduct } from "./types";
+import type { PublicPageData } from "./types";
 
 type AppProvidersComponent = ComponentType<{ children: ReactNode }>;
 
@@ -37,8 +34,7 @@ function SeoHeader() {
         HOMA<span>{siteText("هُما")}</span>
       </a>
       <nav aria-label={t("seo.header.label", "راهبری اصلی")}>
-        <a href="/explore">{t("seo.header.explore", "فروشگاه‌ها")}</a>
-        <a href="/gallery">{t("seo.header.gallery", "محصولات")}</a>
+        <a href="/explore">{t("seo.header.gallery", "محصولات")}</a>
         <a href="/account/gallery">{t("seo.header.account", "حساب کاربری")}</a>
         <a href="/basket">{t("seo.header.basket", "سبد خرید")}</a>
         <BilingualSwitch />
@@ -50,17 +46,11 @@ function SeoHeader() {
 /**
  * Route dispatcher. It selects the crawler-safe public components that render
  * complete content from server data (no router hooks, no browser globals).
- * After hydration, AppProviders enables the commerce slots on product pages
- * and the full interactive chrome takes over client-side.
  */
 export function PublicPage({
   data,
-  renderBasketCommerce,
-  renderBuyCommerce,
 }: {
   data: PublicPageData;
-  renderBasketCommerce?: (product: PublicProduct, variantId: number | null) => ReactNode;
-  renderBuyCommerce?: (product: PublicProduct) => ReactNode;
 }) {
   const { siteText, siteValue, siteDirection } = useSiteTranslation();
   const { i18n } = useTranslation();
@@ -79,18 +69,6 @@ export function PublicPage({
     content = data.path === '/hosts' ? <HostsLandingContent /> : <SeoHome />;
   } else if (data.kind === "explore") {
     content = <SeoExplorePage data={data} />;
-  } else if (data.kind === "gallery") {
-    content = <SeoGalleryPage data={data} />;
-  } else if (data.kind === "store") {
-    content = <SeoStorePage data={data} />;
-  } else if (data.kind === "product") {
-    content = (
-      <SeoProductDetailsPage
-        data={data}
-        renderBasketCommerce={renderBasketCommerce}
-        renderBuyCommerce={renderBuyCommerce}
-      />
-    );
   } else if (data.kind === "article") {
     content = <SeoInformationPage data={data} />;
   } else {

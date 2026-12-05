@@ -2,26 +2,13 @@
  * Storage Utilities for HOMA
  *
  * Provides centralized helpers for sessionStorage with file serialization.
- * Used to persist state across page reloads in Try-On and Studio flows.
+ * Used to persist state across page reloads in Try-On.
  *
  * Key features:
  * - File serialization to/from base64 (handles File objects)
  * - Type-safe storage with generics
  * - Graceful error handling
  */
-
-// Storage keys used across the application
-export const STORAGE_KEYS = {
-  // Try-On flow
-  TRYON_FILE: 'homa_tryon_file',
-  TRYON_PRODUCT_ID: 'homa_tryon_product_id',
-  TRYON_SIZE: 'homa_tryon_size',
-  TRYON_RESULT: 'homa_tryon_result',
-  TRYON_TASK_ID: 'homa_tryon_task_id',  // For async processing recovery
-
-  // Studio flow
-  STUDIO_SESSION_ID: 'homa_studio_session_id',
-} as const;
 
 // Type for stored file metadata
 interface StoredFileData {
@@ -30,12 +17,6 @@ interface StoredFileData {
   type: string;
   lastModified: number;
   dataUrl: string;
-}
-
-// Type for stored try-on result
-export interface StoredTryOnResult {
-  id: number;
-  path: string;
 }
 
 /**
@@ -104,20 +85,6 @@ export async function loadFileFromStorage(key: string): Promise<File | null> {
 }
 
 /**
- * Clear a file from sessionStorage
- *
- * @param key - Storage key to clear
- */
-export function clearFileFromStorage(key: string): void {
-  try {
-    sessionStorage.removeItem(key);
-    console.log(`[Storage] Cleared: ${key}`);
-  } catch (error) {
-    console.error('[Storage] Failed to clear:', error);
-  }
-}
-
-/**
  * Save any JSON-serializable data to sessionStorage
  *
  * @param key - Storage key
@@ -161,25 +128,4 @@ export function clearStorage(keys: string[]): void {
       console.error(`[Storage] Failed to clear ${key}:`, error);
     }
   });
-}
-
-/**
- * Clear all Try-On related storage
- */
-export function clearTryOnStorage(): void {
-  clearStorage([
-    STORAGE_KEYS.TRYON_FILE,
-    STORAGE_KEYS.TRYON_PRODUCT_ID,
-    STORAGE_KEYS.TRYON_SIZE,
-    STORAGE_KEYS.TRYON_RESULT,
-  ]);
-}
-
-/**
- * Clear all Studio related storage
- */
-export function clearStudioStorage(): void {
-  clearStorage([
-    STORAGE_KEYS.STUDIO_SESSION_ID,
-  ]);
 }

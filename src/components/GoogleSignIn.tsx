@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { loginWithGoogle, startGoogleLogin } from '@/services/googleAuthService';
 import type { AuthTokens, User } from '@/types/auth';
+import { LoadingStatus } from './ui/loading';
 
 interface GoogleIdentity {
   initialize(options: {
@@ -131,7 +132,7 @@ export function GoogleSignIn(props: GoogleSignInProps) {
         ref={container}
         className={`${status === 'ready' ? 'flex' : 'hidden'} min-h-11 justify-center ${props.disabled ? 'pointer-events-none opacity-50' : ''}`}
       />
-      {status === 'loading' && <p role="status" className="text-center text-sm text-content-secondary">{t('auth.googleLoading')}</p>}
+      {status === 'loading' && <LoadingStatus as="p" className="text-center text-sm text-content-secondary">{t('auth.googleLoading')}</LoadingStatus>}
       {status === 'error' && (
         <div className="space-y-2 text-center text-sm">
           <p role="alert" className="text-destructive">{t('auth.googleError')}</p>

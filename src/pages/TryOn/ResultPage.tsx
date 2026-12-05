@@ -1,3 +1,7 @@
+import { LoadingAnnouncement, Spinner } from '@/components/ui/loading';
+import { Button } from '@/components/ui/button';
+import { StatePanel } from '@/components/ui/state-panel';
+import { ImageComparisonDialog } from '@/components/ui/image-comparison-dialog';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import {
   AlertCircle,
@@ -5,13 +9,11 @@ import {
   CheckCircle2,
   Download,
   Heart,
-  Loader2,
   Maximize2,
   Menu,
   Share2,
   ShoppingBag,
   Users,
-  X
 } from "lucide-react";
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -182,9 +184,16 @@ function ScopedResultPage({ productId, searchParams }: { productId: string; sear
    }, [flow, product, productId]);
 
    const [originalImage, setOriginalImage] = useState<string | null>(null);
-   const [showOriginal, setShowOriginal] = useState(false);
    const [isSaved, setIsSaved] = useState(false);
    const [isFullScreen, setIsFullScreen] = useState(false);
+   const comparisonOpener = useRef<HTMLButtonElement | null>(null);
+   const comparisonFallback = useRef<HTMLDivElement>(null);
+   const [showFullscreenOriginal, setShowFullscreenOriginal] = useState(false);
+   const openComparison = (opener: HTMLButtonElement) => {
+     comparisonOpener.current = opener;
+     setShowFullscreenOriginal(false);
+     setIsFullScreen(true);
+   };
    const [_showDownloadMenu, setShowDownloadMenu] = useState(false);
    const [isMenuOpen, setIsMenuOpen] = useState(false);
    const [showExitConfirm, setShowExitConfirm] = useState(false);
@@ -552,39 +561,25 @@ function ScopedResultPage({ productId, searchParams }: { productId: string; sear
       return (
          <div className="h-screen w-full bg-background flex flex-col font-vazirmatn" dir={siteDirection()}>
             <Header />
-            <div className="flex-1 flex flex-col items-center justify-center px-6">
-               <div className="w-20 h-20 rounded-full bg-black/5 flex items-center justify-center mb-6">
-                  <AlertCircle size={40} className="text-black/30" />
-               </div>
-               <h1 className="text-[24px] font-bold text-black mb-3 text-center">
-                  {t('tryOn.result.notFoundTitle')}
-               </h1>
-               <p className="text-[14px] text-black/50 mb-8 text-center max-w-[300px] leading-relaxed">
-                  {t('tryOn.result.notFoundDescription')}
-               </p>
-               <div className="flex flex-col gap-3 w-full max-w-[280px]">
-                  {siteValue(isLoggedIn && (
-                     <button
-                        onClick={() => navigate('/account/gallery')}
-                        className="h-14 bg-black text-white text-[14px] font-bold uppercase tracking-[0.1em] hover:bg-black/90 transition-all flex items-center justify-center"
-                     >
-                        {t('tryOn.result.viewGallery')}
-                     </button>
-                  ))}
-                  <button
-                     onClick={() => navigate(`/try-on/${productId}/upload`)}
-                     className="h-14 bg-white border border-black/10 text-black text-[14px] font-medium hover:bg-black/[0.02] transition-all"
-                  >
-                     {t('tryOn.result.tryAgain')}
-                  </button>
-               </div>
-            </div>
+            <main className="grid flex-1 place-items-center overflow-y-auto">
+               <StatePanel heading="h1" icon={AlertCircle}
+                  title={t('tryOn.result.notFoundTitle')}
+                  description={t('tryOn.result.notFoundDescription')}
+                  actions={<>
+                     {isLoggedIn && <Button asChild><Link to="/account/gallery">{t('tryOn.result.viewGallery')}</Link></Button>}
+                     <Button asChild variant={isLoggedIn ? 'outline' : 'default'}>
+                        <Link to={`/try-on/${encodeURIComponent(productId ?? '')}/upload`}>{t('tryOn.result.tryAgain')}</Link>
+                     </Button>
+                  </>}
+               />
+            </main>
          </div>
       );
    }
 
    return (
-      <div className="h-screen w-full bg-background relative overflow-hidden flex flex-col font-vazirmatn select-none" dir={siteDirection()}>
+      <div ref={comparisonFallback} tabIndex={-1} className="h-screen w-full bg-background relative overflow-hidden flex flex-col font-vazirmatn select-none" dir={siteDirection()}>
+         <LoadingAnnouncement>{displaySrc === undefined && !isFullScreen ? t('common.loading') : ''}</LoadingAnnouncement>
          {/* 1. Mobile-only Global Header */}
          {siteValue(!isFullScreen && (
             <div className="md:hidden">
@@ -640,17 +635,10 @@ function ScopedResultPage({ productId, searchParams }: { productId: string; sear
                   <AuthenticatedImage
                      src={displaySrc}
                      alt="Try-On Result"
-                     className={`w-full h-full object-cover transition-opacity duration-700 ${showOriginal ? 'opacity-0' : 'opacity-100'}`}
+                     className="w-full h-full object-cover"
                   />
                ) : (
-                  <div className="w-full h-full image-loading" />
-               ))}
-               {siteValue(originalImage && (
-                  <img
-                     src={originalImage}
-                     className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${showOriginal ? 'opacity-100' : 'opacity-0'}`}
-                     alt="Original"
-                  />
+                  <div className="w-full h-full image-loading" aria-hidden="true" />
                ))}
 
                {/* Desktop Gallery Controls Overlay */}
@@ -674,7 +662,7 @@ function ScopedResultPage({ productId, searchParams }: { productId: string; sear
                            className={`w-12 h-12 rounded-full backdrop-blur-xl flex items-center justify-center border transition-all active:scale-90 ${isSubmittedToGallery ? 'bg-white border-white text-green-600 shadow-lg' : 'bg-black/10 border-white/20 text-white hover:bg-black/20'} ${isSubmittingToGallery ? 'opacity-50 cursor-not-allowed' : ''}`}
                            title={siteText("اشتراک در گالری عمومی")}
                         >
-                           {siteValue(isSubmittingToGallery ? <Loader2 size={20} className="animate-spin" /> : isSubmittedToGallery ? <CheckCircle2 size={20} /> : <Users size={20} />)}
+                           {siteValue(isSubmittingToGallery ? <Spinner size={20} /> : isSubmittedToGallery ? <CheckCircle2 size={20} /> : <Users size={20} />)}
                         </button>
                         <button
                            onClick={() => setIsSaved(!isSaved)}
@@ -688,7 +676,7 @@ function ScopedResultPage({ productId, searchParams }: { productId: string; sear
                            disabled={isDownloading}
                            className={`w-12 h-12 rounded-full bg-black/10 backdrop-blur-xl border border-white/20 text-white hover:bg-black/20 flex items-center justify-center transition-all active:scale-90 ${isDownloading ? 'opacity-50 cursor-not-allowed' : ''}`}
                         >
-                           {siteValue(isDownloading ? <Loader2 size={20} className="animate-spin" /> : <Download size={20} />)}
+                           {siteValue(isDownloading ? <Spinner size={20} /> : <Download size={20} />)}
                         </button>
                      </div>
                   </div>
@@ -696,7 +684,7 @@ function ScopedResultPage({ productId, searchParams }: { productId: string; sear
                   {/* Bottom Controls: Expand Toggle */}
                   <div className="absolute bottom-10 left-1/2 -translate-x-1/2 pointer-events-auto">
                      <button
-                        onClick={() => { trackResultAction({ action: 'fullscreen', product_id: productId || '' }); setIsFullScreen(true); }}
+                        onClick={(event) => { trackResultAction({ action: 'fullscreen', product_id: productId || '' }); openComparison(event.currentTarget); }}
                         className="flex items-center gap-3 px-8 h-[56px] bg-black/40 hover:bg-black/60 backdrop-blur-2xl rounded-full border border-white/20 text-white shadow-2xl transition-all active:scale-95 group/btn"
                      >
                         <Maximize2 size={18} className="transition-transform group-hover/btn:scale-110" />
@@ -719,16 +707,17 @@ function ScopedResultPage({ productId, searchParams }: { productId: string; sear
                         <AuthenticatedImage
                            src={displaySrc}
                            alt="Try-On Result"
-                           className={`w-full h-full object-cover transition-opacity duration-500 ${showOriginal ? 'opacity-0' : 'opacity-100'}`}
+                           className="w-full h-full object-cover"
                         />
                      ) : (
-                        <div className="w-full h-full image-loading" />
+                        <div className="w-full h-full image-loading" aria-hidden="true" />
                      ))}
 
                      {/* Full Screen Trigger Overlay (Invisible button over image) */}
                      <button
                         className="absolute inset-0 z-[10]"
-                        onClick={() => setIsFullScreen(true)}
+                        aria-label={t('tryOn.result.viewFullscreen')}
+                        onClick={(event) => openComparison(event.currentTarget)}
                      />
 
                      {/* Top Gallery Controls */}
@@ -753,7 +742,7 @@ function ScopedResultPage({ productId, searchParams }: { productId: string; sear
                               disabled={isSubmittingToGallery || isSubmittedToGallery}
                               className={`w-10 h-10 rounded-full backdrop-blur-xl flex items-center justify-center border border-white/10 transition-all active:scale-90 ${isSubmittedToGallery ? 'text-green-600 bg-white' : 'text-white bg-black/20'} ${isSubmittingToGallery ? 'opacity-50' : ''}`}
                            >
-                              {siteValue(isSubmittingToGallery ? <Loader2 size={16} className="animate-spin" /> : isSubmittedToGallery ? <CheckCircle2 size={16} /> : <Users size={16} />)}
+                              {siteValue(isSubmittingToGallery ? <Spinner size={16} /> : isSubmittedToGallery ? <CheckCircle2 size={16} /> : <Users size={16} />)}
                            </button>
                            <button
                               onClick={(e) => { e.stopPropagation(); setIsSaved(!isSaved); }}
@@ -767,7 +756,7 @@ function ScopedResultPage({ productId, searchParams }: { productId: string; sear
                               disabled={isDownloading}
                               className={`w-10 h-10 rounded-full bg-black/20 backdrop-blur-xl flex items-center justify-center text-white border border-white/10 active:scale-90 ${isDownloading ? 'opacity-50' : ''}`}
                            >
-                              {siteValue(isDownloading ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />)}
+                              {siteValue(isDownloading ? <Spinner size={18} /> : <Download size={18} />)}
                            </button>
                         </div>
                      </div>
@@ -777,7 +766,7 @@ function ScopedResultPage({ productId, searchParams }: { productId: string; sear
                         <button
                            onClick={(e) => {
                               e.stopPropagation();
-                              setIsFullScreen(true);
+                              openComparison(e.currentTarget);
                            }}
                            className="flex items-center gap-2 px-6 h-[40px] bg-black/40 backdrop-blur-2xl rounded-full border border-white/10 text-white shadow-lg active:scale-95 transition-all pointer-events-auto"
                         >
@@ -809,7 +798,7 @@ function ScopedResultPage({ productId, searchParams }: { productId: string; sear
                         disabled={isSubmittingToGallery || isSubmittedToGallery}
                         className={`w-14 h-14 flex items-center justify-center border-l border-black/10 transition-colors ${isSubmittedToGallery ? 'bg-green-50 text-green-600' : 'bg-white hover:bg-black/[0.02]'} ${isSubmittingToGallery ? 'opacity-50' : ''}`}
                      >
-                        {siteValue(isSubmittingToGallery ? <Loader2 size={18} strokeWidth={1.2} className="animate-spin" /> : isSubmittedToGallery ? <CheckCircle2 size={18} strokeWidth={1.2} /> : <Users size={18} strokeWidth={1.2} />)}
+                        {siteValue(isSubmittingToGallery ? <Spinner size={18} strokeWidth={1.2} /> : isSubmittedToGallery ? <CheckCircle2 size={18} strokeWidth={1.2} /> : <Users size={18} strokeWidth={1.2} />)}
                      </button>
                      <button
                         onClick={() => setIsSaved(!isSaved)}
@@ -828,71 +817,30 @@ function ScopedResultPage({ productId, searchParams }: { productId: string; sear
             </div>
          </div>
 
-         {/* 5. FULL SCREEN OVERLAY - Shared Logic */}
-         <AnimatePresence>
-            {siteValue(isFullScreen && (
-               <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="fixed inset-0 z-[1000] bg-black/95 backdrop-blur-2xl flex flex-col items-center justify-center p-4 md:p-12"
-               >
-                  {/* Close Button */}
-                  <button
-                     onClick={() => setIsFullScreen(false)}
-                     className="absolute top-8 right-8 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-all z-[1100]"
-                  >
-                     <X size={24} />
-                  </button>
-
-                  {/* Full Screen Image Container (Maintains Aspect Ratio) */}
-                  <div className="relative max-w-full max-h-[80vh] aspect-[4/5] overflow-hidden rounded-[20px] shadow-2xl border border-white/10">
-                     {/* Show result image only when available */}
-                     {siteValue(displaySrc !== undefined ? (
-                        <AuthenticatedImage
-                           src={displaySrc}
-                           alt="Try-On Result"
-                           className={`w-full h-full object-contain transition-opacity duration-500 ${showOriginal ? 'opacity-0' : 'opacity-100'}`}
-                        />
-                     ) : (
-                        <div className="w-full h-full image-loading" />
-                     ))}
-                     {siteValue(originalImage && (
-                        <img
-                           src={originalImage}
-                           alt="Original"
-                           className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-500 ${showOriginal ? 'opacity-100' : 'opacity-0'}`}
-                        />
-                     ))}
-                  </div>
-
-                  {/* Before/After Toggle - Only in Full Screen */}
-                  <div className="mt-12">
-                     <div className="flex items-center p-[4px] bg-white/10 backdrop-blur-3xl rounded-full border border-white/20 shadow-2xl">
-                        <button
-                           onClick={() => setShowOriginal(false)}
-                           className={`px-10 h-[48px] rounded-full text-[14px] font-bold transition-all ${!showOriginal ? 'bg-white text-black shadow-xl' : 'text-white/70 hover:text-white'}`}
-                        >
-                           {t('tryOn.result.after')}
-                        </button>
-                        <button
-                           onClick={() => setShowOriginal(true)}
-                           disabled={!originalImage}
-                           className={`px-10 h-[48px] rounded-full text-[14px] font-bold transition-all disabled:opacity-40 ${showOriginal ? 'bg-white text-black shadow-xl' : 'text-white/70 hover:text-white'}`}
-                        >
-                           {t('tryOn.result.before')}
-                        </button>
-                     </div>
-                  </div>
-
-                  {/* Quick Info Overlay (Bottom Left) */}
-                  <div className="absolute bottom-12 left-12 hidden md:flex flex-col gap-1 text-white/40">
-                     <span className="text-[10px] font-bold uppercase tracking-widest">{t('tryOn.result.instantPreview')}</span>
-                     <span className="text-[10px]">{t('tryOn.result.renderEngine')}</span>
-                  </div>
-               </motion.div>
-            ))}
-         </AnimatePresence>
+         <ImageComparisonDialog
+           open={isFullScreen}
+           onClose={() => setIsFullScreen(false)}
+           opener={comparisonOpener}
+           fallbackFocus={comparisonFallback}
+           dir={siteDirection()}
+           title={t('tryOn.result.viewFullscreen')}
+           closeLabel={t('common.close')}
+           renderResult={(className) => displaySrc !== undefined ? (
+             <AuthenticatedImage src={displaySrc} alt={t('tryOn.result.after')} className={className} />
+           ) : <div className="size-full image-loading" aria-hidden="true" />}
+           comparison={{
+             afterLabel: t('tryOn.result.after'),
+             beforeLabel: t('tryOn.result.before'),
+             originalSelected: showFullscreenOriginal,
+             onSelectOriginal: setShowFullscreenOriginal,
+             showUnavailableOriginal: true,
+             renderOriginal: originalImage ? (className) => <img src={originalImage} alt={t('tryOn.result.before')} className={className} /> : undefined,
+           }}
+           details={<div className="absolute bottom-8 start-8 hidden flex-col gap-1 text-white/70 lg:flex">
+             <span className="text-xs font-bold">{t('tryOn.result.instantPreview')}</span>
+             <span className="text-xs">{t('tryOn.result.renderEngine')}</span>
+           </div>}
+         />
 
          {/* 7. AUTO-SAVE GLASS NOTICE */}
          <AnimatePresence>

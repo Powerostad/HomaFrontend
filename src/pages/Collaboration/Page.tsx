@@ -1,31 +1,26 @@
 import { PublicChromeHeader } from '../../seo/PublicChrome';
 import { useSeo } from '@/hooks/useSeo';
 import { useSiteTranslation } from '@/i18n/siteCopy';
-import { ArrowLeft, CheckCircle2, ChevronDown, LayoutTemplate } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, LayoutTemplate } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Header } from '../../components/Header';
 import { ImageWithFallback } from '../../components/figma/ImageWithFallback';
+import { LoadingAnnouncement, SpinnerRing } from '../../components/ui/loading';
 import { apiPost } from '../../utils/apiClient';
+import { PartnershipFields, partnershipPayload } from './PartnershipFields';
 
 export function CollaborationPage({ staticDocument = false }: { staticDocument?: boolean } = {}) {
   const { siteValue, siteText, siteDirection } = useSiteTranslation();
+  const { t } = useTranslation();
   useSeo({
     title: siteText("همکاری با ما"),
     description: siteText("فرم همکاری فروشگاه‌ها و برندها با HOMA."),
   });
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    name: '',
-    shopName: '',
-    phone: '',
-    instagramId: '',
-    website: '',
-    productType: '',
-    description: ''
-  });
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -33,20 +28,12 @@ export function CollaborationPage({ staticDocument = false }: { staticDocument?:
     window.scrollTo(0, 0);
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
 
     try {
-      const response = await apiPost('/partnerships/requests/', {
-        name: formData.name,
-        shop_name: formData.shopName,
-        phone: formData.phone,
-        product_type: formData.productType,
-        instagram_id: formData.instagramId,
-        website: formData.website,
-        description: formData.description,
-      }, { skipAuth: true });
+      const response = await apiPost('/partnerships/requests/', partnershipPayload(e.currentTarget), { skipAuth: true });
 
       if (response.success) {
         setIsSubmitted(true);
@@ -60,11 +47,6 @@ export function CollaborationPage({ staticDocument = false }: { staticDocument?:
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
   return (
@@ -129,161 +111,20 @@ export function CollaborationPage({ staticDocument = false }: { staticDocument?:
 
               <form onSubmit={handleSubmit} className="space-y-8">
                 <fieldset disabled={staticDocument} className="contents">
-                <div className="space-y-6">
-                  {/* Two Column Layout for Name and Shop */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {/* Name */}
-                    <div className="space-y-2">
-                      <label 
-                        className="text-[11px] font-bold text-[#212121] uppercase tracking-[0.1em] block pr-2"
-                        style={{ fontFamily: 'var(--font-family-vazirmatn)' }}
-                      >
-                        {siteText("نام و نام خانوادگی")}</label>
-                      <input
-                        required
-                        type="text"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        placeholder={siteText("مثلاً علی علوی")}
-                        className="w-full bg-white border border-[#E0E0E0] rounded-[12px] px-6 py-4 text-[16px] font-medium text-[#292b2d] focus:outline-none focus:border-[#292b2d] transition-all placeholder:text-[#757575]"
-                        style={{ fontFamily: 'var(--font-family-vazirmatn)' }}
-                      />
-                    </div>
-
-                    {/* Shop Name */}
-                    <div className="space-y-2">
-                      <label 
-                        className="text-[11px] font-bold text-[#212121] uppercase tracking-[0.1em] block pr-2"
-                        style={{ fontFamily: 'var(--font-family-vazirmatn)' }}
-                      >
-                        {siteText("نام فروشگاه / برند")}</label>
-                      <input
-                        required
-                        type="text"
-                        name="shopName"
-                        value={formData.shopName}
-                        onChange={handleChange}
-                        placeholder={siteText("مثلاً مبلمان آریا")}
-                        className="w-full bg-white border border-[#E0E0E0] rounded-[12px] px-6 py-4 text-[16px] font-medium text-[#292b2d] focus:outline-none focus:border-[#292b2d] transition-all placeholder:text-[#757575]"
-                        style={{ fontFamily: 'var(--font-family-vazirmatn)' }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {/* Phone */}
-                    <div className="space-y-2">
-                      <label 
-                        className="text-[11px] font-bold text-[#212121] uppercase tracking-[0.1em] block pr-2"
-                        style={{ fontFamily: 'var(--font-family-vazirmatn)' }}
-                      >
-                        {siteText("شماره تماس")}</label>
-                      <input
-                        required
-                        type="tel"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleChange}
-                        placeholder="۰۹۱۲۰۰۰۰۰۰۰"
-                        className="w-full bg-white border border-[#E0E0E0] rounded-[12px] px-6 py-4 text-[16px] font-medium text-[#292b2d] focus:outline-none focus:border-[#292b2d] transition-all text-left dir-ltr placeholder:text-[#757575]"
-                        style={{ fontFamily: 'var(--font-family-vazirmatn)' }}
-                      />
-                    </div>
-
-                    {/* Instagram ID */}
-                    <div className="space-y-2">
-                      <label 
-                        className="text-[11px] font-bold text-[#212121] uppercase tracking-[0.1em] block pr-2"
-                        style={{ fontFamily: 'var(--font-family-vazirmatn)' }}
-                      >
-                        {siteText("آیدی اینستاگرام (اختیاری)")}</label>
-                      <input
-                        type="text"
-                        name="instagramId"
-                        value={formData.instagramId}
-                        onChange={handleChange}
-                        placeholder="@homa_platform"
-                        className="w-full bg-white border border-[#E0E0E0] rounded-[12px] px-6 py-4 text-[16px] font-medium text-[#292b2d] focus:outline-none focus:border-[#292b2d] transition-all text-left dir-ltr placeholder:text-[#757575]"
-                        style={{ fontFamily: 'var(--font-family-vazirmatn)' }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Website Address */}
-                  <div className="space-y-2">
-                    <label 
-                      className="text-[11px] font-bold text-[#212121] uppercase tracking-[0.1em] block pr-2"
-                      style={{ fontFamily: 'var(--font-family-vazirmatn)' }}
-                    >
-                      {siteText("آدرس وب‌سایت (اختیاری)")}</label>
-                    <input
-                      type="url"
-                      name="website"
-                      value={formData.website}
-                      onChange={handleChange}
-                      placeholder="www.yourbrand.com"
-                      className="w-full bg-white border border-[#E0E0E0] rounded-[12px] px-6 py-4 text-[16px] font-medium text-[#292b2d] focus:outline-none focus:border-[#292b2d] transition-all text-left dir-ltr placeholder:text-[#757575]"
-                      style={{ fontFamily: 'var(--font-family-vazirmatn)' }}
-                    />
-                  </div>
-
-                  {/* Product Type */}
-                  <div className="space-y-2 relative">
-                    <label 
-                      className="text-[11px] font-bold text-[#212121] uppercase tracking-[0.1em] block pr-2"
-                      style={{ fontFamily: 'var(--font-family-vazirmatn)' }}
-                    >
-                      {siteText("نوع محصولات")}</label>
-                    <div className="relative">
-                      <select
-                        required
-                        name="productType"
-                        value={formData.productType}
-                        onChange={handleChange}
-                        className="w-full bg-white border border-[#E0E0E0] rounded-[12px] px-6 py-4 text-[16px] font-medium text-[#292b2d] focus:outline-none focus:border-[#292b2d] transition-all appearance-none cursor-pointer"
-                        style={{ fontFamily: 'var(--font-family-vazirmatn)' }}
-                      >
-                        <option value="">{siteText("انتخاب نوع محصولات...")}</option>
-                        <option value="furniture">{siteText("مبلمان و راحتی")}</option>
-                        <option value="lighting">{siteText("روشنایی و لوستر")}</option>
-                        <option value="rug">{siteText("فرش و کفپوش")}</option>
-                        <option value="decor">{siteText("اکسسوری و دکوراتیو")}</option>
-                        <option value="other">{siteText("سایر موارد")}</option>
-                      </select>
-                      <ChevronDown size={18} className="absolute left-6 top-1/2 -translate-y-1/2 text-[#292b2d]/30 pointer-events-none" />
-                    </div>
-                  </div>
-
-                  {/* Description */}
-                  <div className="space-y-2">
-                    <label 
-                      className="text-[11px] font-bold text-[#212121] uppercase tracking-[0.1em] block pr-2"
-                      style={{ fontFamily: 'var(--font-family-vazirmatn)' }}
-                    >
-                      {siteText("توضیحات تکمیلی")}</label>
-                    <textarea
-                      name="description"
-                      value={formData.description}
-                      onChange={handleChange}
-                      placeholder={siteText("درباره برند یا کاتالوگ محصولات خود توضیح دهید...")}
-                      rows={3}
-                      className="w-full bg-white border border-[#E0E0E0] rounded-[12px] px-6 py-4 text-[16px] font-medium text-[#292b2d] focus:outline-none focus:border-[#292b2d] transition-all resize-none placeholder:text-[#757575]"
-                      style={{ fontFamily: 'var(--font-family-vazirmatn)' }}
-                    />
-                  </div>
-                </div>
+                  <PartnershipFields />
 
                 <div className="pt-4 space-y-6">
                   <div className="relative group">
+                    <LoadingAnnouncement>{isSubmitting && t('common.wait')}</LoadingAnnouncement>
                     <button
                       disabled={isSubmitting}
+                      aria-label={siteText("شروع همکاری رایگان")}
                       type="submit"
                       className="w-full bg-[#292b2d] text-white h-[64px] rounded-[12px] text-[16px] font-medium tracking-[0.1em] hover:bg-black transition-all duration-300 flex items-center justify-center gap-4 disabled:opacity-50"
                       style={{ fontFamily: 'var(--font-family-vazirmatn)' }}
                     >
                       {siteValue(isSubmitting ? (
-                        <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                        <SpinnerRing />
                       ) : (
                         <>
                           <span>{siteText("شروع همکاری رایگان")}</span>

@@ -206,10 +206,6 @@
 .studio-archive-state { padding:var(--space-8); min-height:180px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-3); background:var(--color-surface-default); border:1px solid var(--color-border-subtle); border-radius:var(--radius-lg); text-align:center; line-height:1.8; }
 .studio-archive-state p { color:var(--color-content-secondary); font-size:var(--text-sm); }
 .studio-archive-state--error { color:var(--color-feedback-error); }
-.studio-legacy-section { margin-top:var(--space-10); padding-top:var(--space-6); border-top:1px solid var(--color-border-subtle); }
-.studio-legacy-section summary { min-height:44px; cursor:pointer; font-weight:600; }
-.studio-legacy-section .studio-session-grid { margin-top:var(--space-4); }
-.studio-legacy-thumbnail { height:180px; width:100%; object-fit:contain; background:var(--color-editorial-product-bg); border-radius:var(--radius-md); }
 .studio-archive-more { display:flex; justify-content:center; margin-top:var(--space-5); }
 @media(max-width:1023px) {
   .redesign-columns { grid-template-columns:minmax(0,1fr) minmax(360px,1fr); gap:var(--space-4); }

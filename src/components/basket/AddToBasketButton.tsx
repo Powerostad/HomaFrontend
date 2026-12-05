@@ -9,7 +9,7 @@ import { useSiteTranslation } from '@/i18n/siteCopy';
  * stepper bound live to BasketContext. The morph happens *optimistically* on
  * click so the tap feels instant; it reverts if the server rejects the add.
  */
-import { Loader2, Minus, Plus, ShoppingBag } from 'lucide-react';
+import { Minus, Plus, ShoppingBag } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -20,6 +20,7 @@ import type {
 } from '../../types/basket';
 import { toLocalizedDigits } from '../../utils/formatters';
 import { Button } from '../ui/button';
+import { Spinner } from '../ui/loading';
 
 interface AddToBasketButtonProps extends AddToBasketOriginRefs {
   /** Product.unique_link (UUID). */
@@ -133,11 +134,12 @@ export function AddToBasketButton({
       size={size}
       className={className}
       disabled={isAdding}
+      aria-busy={isAdding}
       onClick={handleAdd}
       data-ph-capture-attribute-action="add-to-basket"
     >
       {siteValue(isAdding ? (
-        <Loader2 className="h-4 w-4 animate-spin" />
+        <Spinner className="h-4 w-4" />
       ) : (
         <ShoppingBag className="h-4 w-4" />
       ))}

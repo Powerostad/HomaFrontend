@@ -19,39 +19,28 @@ import { getAuthSessionId, getStoredTokens } from '../../utils/apiClient';
 import { acceptsTryOnLogin, matchesTryOnProduct, useTryOnFlow } from './tryOnFlow';
 
 /**
- * Extract available sizes from a product (handles backend variants, legacy sizes, and mock formats)
+ * Extract available sizes from backend variants or legacy backend size fields.
  *
  * The code in SizeOption is the variant ID (as string) which is sent as variant_id to the backend.
  *
- * @param product - Product from context (could be API or mock format)
+ * @param product - Product from context or the API
  * @returns Array of size options with code (variant ID) and display label
  */
 function getAvailableSizes(product: Product | APIProduct | null): SizeOption[] {
   if (!product) return [];
 
-  // Check for new variants format (from backend API with variants array)
   const apiProduct = product as APIProduct;
-  if (apiProduct.variants && apiProduct.variants.length > 0) {
-    return apiProduct.variants.map((v) => ({
+  const variants = product.variants;
+  if (Array.isArray(variants) && variants.length > 0) {
+    return (variants as Array<{ id: number } & ({ labelFa: string } | { label_fa: string })>).map((v) => ({
       code: String(v.id),
-      display: v.labelFa,
-    }));
-  }
-
-  // Check raw backend format with variants (snake_case, before transform)
-  const rawProduct = product as unknown as {
-    variants?: Array<{ id: number; label_fa: string }>;
-  };
-  if (rawProduct.variants && Array.isArray(rawProduct.variants) && rawProduct.variants.length > 0 && rawProduct.variants[0]?.label_fa) {
-    return rawProduct.variants.map((v) => ({
-      code: String(v.id),
-      display: v.label_fa,
+      display: 'labelFa' in v ? v.labelFa : v.label_fa,
     }));
   }
 
   // Legacy: Check availableSizes (derived from variants in transformBackendProduct)
   if (apiProduct.availableSizes && apiProduct.availableSizes.length > 0) {
-    const displayLabels = (apiProduct as unknown as { availableSizesDisplay?: string[] }).availableSizesDisplay;
+    const displayLabels = apiProduct.availableSizesDisplay;
     return apiProduct.availableSizes.map((code, index) => ({
       code,
       display: displayLabels?.[index] || code,
@@ -69,14 +58,6 @@ function getAvailableSizes(product: Product | APIProduct | null): SizeOption[] {
       code,
       display: displayLabels?.[index] || code,
     }));
-  }
-
-  // Check mock product format (variants.sizes)
-  const mockProduct = product as Product;
-  if (mockProduct.variants?.sizes && mockProduct.variants.sizes.length > 0) {
-    return mockProduct.variants.sizes
-      .filter((s) => s.available)
-      .map((s) => ({ code: s.name, display: s.name }));
   }
 
   return [];
@@ -255,7 +236,7 @@ function ScopedUploadPage({ productId }: { productId: string }) {
         />
       </div>
 
-      <main className="flex-1 flex flex-col w-full max-w-[1440px] mx-auto relative z-10 overflow-y-auto pb-32 scrollbar-hide bg-[#FDFDFB]">
+      <main className="flex-1 flex flex-col w-full max-w-(--max-width-content) mx-auto relative z-10 overflow-y-auto pb-32 scrollbar-hide bg-surface-elevated">
         
         {/* 2. HERO AREA - Editorial Title with Spacing */}
         <div className="px-6 md:px-16 pt-6 pb-2">
@@ -306,7 +287,7 @@ function ScopedUploadPage({ productId }: { productId: string }) {
       {/* 5. STICKY BOTTOM ACTION BAR - Zara Home Hierarchy */}
       {siteValue(!showAuthModal && (
         <div className="fixed bottom-0 left-0 right-0 py-6 px-6 md:px-16 bg-[#FDFDFB]/95 backdrop-blur-md border-t border-black/[0.03] z-[120]">
-          <div className="max-w-[1440px] mx-auto flex flex-col items-center gap-4">
+          <div className="max-w-(--max-width-content) mx-auto flex flex-col items-center gap-4">
 
             <div className="w-full max-w-[420px] flex flex-col items-center gap-4">
               {/* Primary Actions: Side by Side Grid */}
