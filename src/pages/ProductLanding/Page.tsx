@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useApp } from "../../context/AppContext";
+import { useProduct } from "../../context/ProductContext";
 import {
   fetchProduct,
   parseEntryParams,
@@ -18,7 +18,7 @@ import { useSeo } from "@/hooks/useSeo";
 
 export function ProductLandingPage() {
   useSeo(homepageMetadata);
-  const { setProduct, setProductVariant } = useApp();
+  const { setProduct, setProductVariant } = useProduct();
 
   useEffect(() => {
     trackHomepageOrganicLanding();

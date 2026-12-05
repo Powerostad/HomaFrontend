@@ -45,7 +45,7 @@ export interface StoredTryOnResult {
  * @param file - The File object to save
  * @param key - Storage key to use
  */
-export async function saveFileToStorage(file: File, key: string): Promise<void> {
+export async function saveFileToStorage(file: File, key: string, isCurrent = () => true): Promise<void> {
   try {
     const reader = new FileReader();
 
@@ -63,6 +63,7 @@ export async function saveFileToStorage(file: File, key: string): Promise<void> 
       dataUrl,
     };
 
+    if (!isCurrent()) return;
     sessionStorage.setItem(key, JSON.stringify(fileData));
     console.log(`[Storage] File saved: ${file.name} (${Math.round(file.size / 1024)}KB)`);
   } catch (error) {

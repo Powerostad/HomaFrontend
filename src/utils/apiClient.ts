@@ -12,7 +12,7 @@ import { siteText } from '@/i18n/siteCopy';
 
 import { appConfig } from '@/config/appConfig';
 import i18n from '@/i18n/config';
-import { AUTH_STORAGE_KEYS, type AuthTokens } from '@/types/auth';
+import { AUTH_STORAGE_KEYS, type AuthTokens, type StoredAuthState, type User } from '@/types/auth';
 
 // =============================================================================
 // Environment Configuration
@@ -58,269 +58,318 @@ function buildURL(endpoint: string): URL {
 }
 
 // =============================================================================
-// Token Refresh State (Module-level singleton)
+// Session ownership and token storage
 // =============================================================================
 
-/**
- * Flag to prevent multiple simultaneous refresh requests
- */
-let isRefreshing = false;
+// Only login and explicit logout select an identity. Refresh and profile work
+// can publish only to that identity's own keys, even if a different tab logs
+// in between a storage read and write (localStorage has no compare-and-set).
+export const AUTH_SESSION_KEY = 'homa_auth_session';
+const SESSION_PREFIX = `${AUTH_SESSION_KEY}:`;
+const LEGACY_SESSION_ID = 'legacy';
+const ACCESS_TOKEN_EXPIRY_MS = 30 * 60 * 1000;
+declare const authSessionIdBrand: unique symbol;
+export type AuthSessionId = string & { readonly [authSessionIdBrand]: true };
 
-/**
- * Queue of requests waiting for token refresh
- */
-let failedQueue: Array<{
-  resolve: (token: string | null) => void;
-  reject: (error: Error) => void;
-}> = [];
+type Credentials = { tokens: AuthTokens | null; expiresAt?: number };
+type AuthSession = Credentials & { id: string; user?: User };
 
-/**
- * Process queued requests after refresh completes
- */
-const processQueue = (error: Error | null, token: string | null = null) => {
-  failedQueue.forEach((promise) => {
-    if (error) {
-      promise.reject(error);
-    } else {
-      promise.resolve(token);
-    }
-  });
-  failedQueue = [];
-};
+const credentialsKey = (id: string) => `${SESSION_PREFIX}${id}:credentials`;
+const profileKey = (id: string) => `${SESSION_PREFIX}${id}:profile`;
 
-// =============================================================================
-// Token Storage Functions
-// =============================================================================
+export function isAuthStorageKey(key: string | null): boolean {
+  return key === null || key === AUTH_SESSION_KEY || key.startsWith(SESSION_PREFIX);
+}
 
-/**
- * Get stored auth tokens from localStorage
- */
-export function getStoredTokens(): AuthTokens | null {
+function readJSON<T>(key: string): T | null {
+  const raw = localStorage.getItem(key);
+  return raw ? JSON.parse(raw) as T : null;
+}
+
+function readAuthSession(includeUser = false): AuthSession | null {
   try {
+    const selected = readJSON<{ id: string }>(AUTH_SESSION_KEY);
+    const id = selected?.id ?? LEGACY_SESSION_ID;
+    const credentials = readJSON<Credentials>(credentialsKey(id));
+    if (selected) {
+      return { id, tokens: null, ...credentials, user: includeUser ? readJSON<User>(profileKey(id)) ?? undefined : undefined };
+    }
+
+    // Read pre-session storage without writing a shared migration record that
+    // could overwrite a concurrent login. Legacy data is retired on login/logout.
+    if (credentials?.tokens === null) return { id, tokens: null };
     const access = localStorage.getItem(AUTH_STORAGE_KEYS.ACCESS_TOKEN);
     const refresh = localStorage.getItem(AUTH_STORAGE_KEYS.REFRESH_TOKEN);
-
-    if (access && refresh) {
-      return { access, refresh };
-    }
-    return null;
+    if (!access || !refresh) return null;
+    const saved = includeUser ? readJSON<StoredAuthState>(AUTH_STORAGE_KEYS.AUTH_STATE) : null;
+    const legacyUser = saved?.tokens?.refresh === refresh ? saved.user : undefined;
+    return {
+      id, tokens: { access, refresh }, expiresAt: legacyUser ? saved?.expiresAt : undefined, ...credentials,
+      user: includeUser ? readJSON<User>(profileKey(id)) ?? legacyUser : undefined,
+    };
   } catch {
     return null;
   }
 }
 
-/**
- * Store auth tokens to localStorage
- */
-export function setStoredTokens(tokens: AuthTokens): void {
-  localStorage.setItem(AUTH_STORAGE_KEYS.ACCESS_TOKEN, tokens.access);
-  localStorage.setItem(AUTH_STORAGE_KEYS.REFRESH_TOKEN, tokens.refresh);
+function newSessionId(): string {
+  return Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(16).padStart(8, '0')).join('');
 }
 
-/**
- * Update only the access token
- */
-export function setAccessToken(token: string): void {
-  localStorage.setItem(AUTH_STORAGE_KEYS.ACCESS_TOKEN, token);
+function removeSessionRecords(id: string): void {
+  localStorage.removeItem(credentialsKey(id));
+  localStorage.removeItem(profileKey(id));
 }
 
-/**
- * Get only the refresh token
- */
-export function getRefreshToken(): string | null {
-  return localStorage.getItem(AUTH_STORAGE_KEYS.REFRESH_TOKEN);
-}
-
-/**
- * Custom event name for forced logout (token refresh failure)
- * AuthContext listens for this event to sync React state with localStorage
- */
-export const AUTH_LOGOUT_EVENT = 'auth:forced-logout';
-
-/**
- * Custom event dispatched on successful login.
- * BasketContext listens for this to merge the anonymous basket into the user's.
- */
-export const AUTH_LOGIN_EVENT = 'auth:login-success';
-
-/**
- * Clear all auth data from storage
- * @param dispatchEvent - If true, dispatches a custom event for AuthContext to sync state (default: false)
- */
-export function clearAuthData(dispatchEvent: boolean = false): void {
-  localStorage.removeItem(AUTH_STORAGE_KEYS.AUTH_STATE);
+function selectSession(previous: AuthSession | null, tokens: AuthTokens | null, user?: User): void {
+  const id = newSessionId();
+  if (tokens) localStorage.setItem(credentialsKey(id), JSON.stringify({ tokens, expiresAt: Date.now() + ACCESS_TOKEN_EXPIRY_MS }));
+  if (user) localStorage.setItem(profileKey(id), JSON.stringify(user));
+  localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ id }));
+  if (previous) removeSessionRecords(previous.id);
   localStorage.removeItem(AUTH_STORAGE_KEYS.ACCESS_TOKEN);
   localStorage.removeItem(AUTH_STORAGE_KEYS.REFRESH_TOKEN);
-  // Legacy cleanup
+  localStorage.removeItem(AUTH_STORAGE_KEYS.AUTH_STATE);
+}
+
+function publishSessionValue(id: string, key: string, value: Credentials | User): void {
+  localStorage.setItem(key, JSON.stringify(value));
+  const selected = readJSON<{ id: string }>(AUTH_SESSION_KEY);
+  // Clean up this write if another tab detached or rejected the session.
+  const active = key === profileKey(id) ? readAuthSession() : null;
+  if ((selected?.id ?? LEGACY_SESSION_ID) !== id
+    || (key === profileKey(id) && (active?.id !== id || !active.tokens))) localStorage.removeItem(key);
+}
+
+/** Opaque identity fence for async work; unchanged by same-session rotation. */
+export function getAuthSessionId(): AuthSessionId {
+  return sessionIdOf(readAuthSession(), readTrackingSession());
+}
+
+function readTrackingSession(): string | null {
+  try {
+    return localStorage.getItem('homa_session_id');
+  } catch {
+    return null;
+  }
+}
+
+function sessionIdOf(session: AuthSession | null, trackingSession: string | null): AuthSessionId {
+  return (session?.tokens ? session.id : `guest:${session?.id || ''}:${trackingSession || ''}`) as AuthSessionId;
+}
+
+export function getStoredTokens(): AuthTokens | null {
+  return readAuthSession()?.tokens ?? null;
+}
+
+/** Install login credentials. Re-storing the same pair during login is idempotent. */
+export function setStoredTokens(tokens: AuthTokens): void {
+  installAuthSession(tokens);
+}
+
+export function installAuthSession(tokens: AuthTokens, user?: User): void {
+  const current = readAuthSession();
+  if (current?.tokens?.access === tokens.access && current.tokens.refresh === tokens.refresh) {
+    if (user) publishSessionValue(current.id, profileKey(current.id), user);
+    return;
+  }
+  selectSession(current, tokens, user);
+}
+
+export function readStoredAuthState(): StoredAuthState | null {
+  const session = readAuthSession(true);
+  if (!session?.tokens || !session.user) return null;
+  return { user: session.user, tokens: session.tokens, expiresAt: session.expiresAt ?? 0 };
+}
+
+export function storeSessionUser(user: User, owner: string): void {
+  const session = readAuthSession(true);
+  if (session?.tokens && session.id === owner && session.user?.id === user.id) {
+    publishSessionValue(owner, profileKey(owner), user);
+  }
+}
+
+export function setAccessToken(access: string): void {
+  const session = readAuthSession(true);
+  if (session?.tokens) {
+    publishSessionValue(session.id, credentialsKey(session.id), { tokens: { ...session.tokens, access }, expiresAt: session.expiresAt });
+  }
+}
+
+export function getRefreshToken(): string | null {
+  return getStoredTokens()?.refresh ?? null;
+}
+
+export const AUTH_LOGOUT_EVENT = 'auth:forced-logout';
+export const AUTH_LOGIN_EVENT = 'auth:login-success';
+
+export function clearAuthData(dispatchEvent = false): void {
+  // Retain a fresh guest generation to invalidate both old account and guest work.
+  selectSession(readAuthSession(), null);
   localStorage.removeItem('authToken');
   localStorage.removeItem('user');
-
-  // Dispatch event so AuthContext can sync its React state
-  if (dispatchEvent) {
-    console.log('[Auth] Dispatching forced logout event');
-    window.dispatchEvent(new CustomEvent(AUTH_LOGOUT_EVENT));
-  }
+  if (dispatchEvent) window.dispatchEvent(new CustomEvent(AUTH_LOGOUT_EVENT));
 }
 
 // =============================================================================
 // Token Refresh Logic
 // =============================================================================
 
-/**
- * Access token lifetime (mirrors backend SIMPLE_JWT ACCESS_TOKEN_LIFETIME).
- * Used to keep AUTH_STATE.expiresAt in sync after a refresh so isTokenExpired()
- * doesn't immediately re-trigger another refresh.
- */
-const ACCESS_TOKEN_EXPIRY_MS = 30 * 60 * 1000;
+let refreshFlight: { sessionId: string; promise: Promise<string | null> } | undefined;
 
-/**
- * Single-flight guard: at most ONE refresh request is ever in flight app-wide.
- * Refresh tokens are single-use (backend rotates them), so concurrent callers
- * (a 401 retry + AuthContext init, etc.) MUST share the same refresh — otherwise
- * the second caller spends an already-consumed refresh token, fails, and clears
- * the auth that the first caller just refreshed.
- */
-let refreshPromise: Promise<string | null> | null = null;
+function refreshAccessToken(): Promise<string | null> {
+  return refreshForSession();
+}
 
-/**
- * Keep AUTH_STATE (used by AuthContext / isTokenExpired) in sync with the
- * freshly refreshed tokens stored under the individual token keys.
- */
-function syncAuthStateTokens(access: string, refresh?: string): void {
-  try {
-    const raw = localStorage.getItem(AUTH_STORAGE_KEYS.AUTH_STATE);
-    if (!raw) return;
-    const state = JSON.parse(raw);
-    if (state?.tokens) {
-      state.tokens.access = access;
-      if (refresh) state.tokens.refresh = refresh;
-      state.expiresAt = Date.now() + ACCESS_TOKEN_EXPIRY_MS;
-      localStorage.setItem(AUTH_STORAGE_KEYS.AUTH_STATE, JSON.stringify(state));
+async function refreshForSession(owner?: string): Promise<string | null> {
+  const session = readAuthSession();
+  if (!session?.tokens || (owner !== undefined && owner !== session.id)) return null;
+  if (refreshFlight?.sessionId === session.id) return refreshFlight.promise;
+
+  const { id, tokens } = session;
+  const refresh = async (signal: AbortSignal) => {
+    const current = readAuthSession();
+    if (current?.id !== id || !current.tokens) return null;
+    // The single-use token may already have rotated while waiting for the transaction.
+    if (current.tokens.refresh !== tokens.refresh || current.tokens.access !== tokens.access) {
+      return current.tokens.access;
     }
-  } catch {
-    // localStorage unavailable or malformed state — ignore
-  }
-}
-
-/**
- * Refresh access token using refresh token.
- * Single-flight: concurrent callers share one in-flight request and result.
- * Returns new access token or null if refresh failed.
- */
-async function refreshAccessToken(): Promise<string | null> {
-  if (refreshPromise) {
-    console.log('[Auth] Refresh already in flight, awaiting shared result');
-    return refreshPromise;
-  }
-  const initialRefresh = getRefreshToken();
-  const refresh = () => {
-    // Another tab may have rotated the single-use token while this tab waited.
-    if (initialRefresh && getRefreshToken() !== initialRefresh) return Promise.resolve(getStoredTokens()?.access || null);
-    return performTokenRefresh();
+    return performTokenRefresh(id, tokens, signal);
   };
-  // The in-module promise guards one tab; Web Locks guards the whole origin.
-  const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
-  refreshPromise = (async () => locks ? await locks.request('homa:token-refresh', refresh) : await refresh())().finally(() => {
-    refreshPromise = null;
-  });
-  return refreshPromise;
+  const promise = withRefreshTransaction(refresh)
+    .then((token) => getAuthSessionId() === id ? token : null, () => null)
+    .finally(() => {
+      if (refreshFlight?.promise === promise) refreshFlight = undefined;
+    });
+  refreshFlight = { sessionId: id, promise };
+  return promise;
 }
 
-/**
- * Actual refresh network call. Never call directly — go through
- * refreshAccessToken() so the single-flight guard applies.
- */
-async function performTokenRefresh(): Promise<string | null> {
-  const refreshToken = getRefreshToken();
+// All contexts use the same exclusive IndexedDB transaction. A Web Locks path
+// would not serialize with contexts that lack that API. Keep the transaction
+// alive until refresh settles. If IndexedDB is unavailable, do not rotate.
+function withRefreshTransaction(refresh: (signal: AbortSignal) => Promise<string | null>): Promise<string | null> {
+  return new Promise((resolve) => {
+    if (typeof indexedDB === 'undefined') return resolve(null);
+    const deadline = performance.now() + apiConfig.timeout;
+    const open = indexedDB.open('homa-auth-refresh', 1);
+    let abandoned = false;
+    let db: IDBDatabase | undefined;
+    let transaction: IDBTransaction | undefined;
+    const finish = (result: string | null) => {
+      clearTimeout(acquisitionTimer);
+      db?.close();
+      db = undefined;
+      resolve(result);
+    };
+    const abandon = () => {
+      if (abandoned) return;
+      abandoned = true;
+      try { transaction?.abort(); } catch { /* The transaction may have already finished. */ }
+      finish(null);
+    };
+    const acquisitionTimer = setTimeout(abandon, Math.max(0, deadline - performance.now()));
+    open.onupgradeneeded = () => open.result.createObjectStore('lock');
+    open.onerror = open.onblocked = abandon;
+    open.onsuccess = () => {
+      if (abandoned || performance.now() >= deadline) {
+        // Opening cannot be canceled; close a connection that arrives too late.
+        open.result.close();
+        abandon();
+        return;
+      }
+      db = open.result;
+      try {
+        const tx = transaction = db.transaction('lock', 'readwrite');
+        const controller = new AbortController();
+        let started = false;
+        let done = false;
+        let result: string | null = null;
+        const keepAlive = () => {
+          tx.objectStore('lock').get(0).onsuccess = () => {
+            if (abandoned || done) return;
+            // The first request runs only after the transaction acquires its slot.
+            // Check the deadline here too: IndexedDB can run before a due timer.
+            if (!started && performance.now() >= deadline) { abandon(); return; }
+            // Queue the next request while the transaction is active in this event.
+            keepAlive();
+            if (!started) {
+              started = true;
+              clearTimeout(acquisitionTimer);
+              void refresh(controller.signal).then(token => { result = token; }, () => {}).finally(() => { done = true; });
+            }
+          };
+        };
+        tx.oncomplete = () => finish(result);
+        tx.onabort = () => { done = true; controller.abort(); finish(null); };
+        keepAlive();
+      } catch {
+        abandon();
+      }
+    };
+  });
+}
 
-  if (!refreshToken) {
-    console.log('[Auth] No refresh token available');
-    // Clear any stale auth data and notify AuthContext
-    clearAuthData(true);
-    return null;
-  }
-
+async function performTokenRefresh(sessionId: string, previous: AuthTokens, lockSignal: AbortSignal): Promise<string | null> {
   const controller = new AbortController();
+  const abort = () => controller.abort();
+  lockSignal.addEventListener('abort', abort, { once: true });
   const timeoutId = setTimeout(() => controller.abort(), apiConfig.timeout);
+  const currentTokens = () => {
+    if (controller.signal.aborted) return null;
+    const current = readAuthSession();
+    return current?.id === sessionId ? current.tokens : null;
+  };
   try {
-    console.log('[Auth] Refreshing access token...');
-
     const url = buildURL('/users/refresh/');
     const response = await fetch(url.toString(), {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
-      body: JSON.stringify({ refresh: refreshToken }),
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ refresh: previous.refresh }),
       signal: controller.signal,
     });
-
-    // Never let a late refresh (success or failure) replace a newer login/refresh.
-    if (getRefreshToken() !== refreshToken) return getStoredTokens()?.access || null;
-
+    const current = currentTokens();
+    if (!current) return null;
+    if (current.refresh !== previous.refresh || current.access !== previous.access) return current.access;
     if (!response.ok) {
-      console.log('[Auth] Refresh failed with status:', response.status);
-      // Network/server outages are not revoked credentials. Keep the account
-      // state so online/focus recovery can retry without forcing a new login.
-      if ([400, 401].includes(response.status)) clearAuthData(true);
+      // Transient failures leave saved credentials available for recovery.
+      if ([400, 401].includes(response.status)) {
+        publishSessionValue(sessionId, credentialsKey(sessionId), { tokens: null });
+        localStorage.removeItem(profileKey(sessionId));
+        if (sessionId === LEGACY_SESSION_ID) {
+          localStorage.removeItem(AUTH_STORAGE_KEYS.ACCESS_TOKEN);
+          localStorage.removeItem(AUTH_STORAGE_KEYS.REFRESH_TOKEN);
+          localStorage.removeItem(AUTH_STORAGE_KEYS.AUTH_STATE);
+        }
+        const rejected = readAuthSession();
+        if (rejected?.id === sessionId && !rejected.tokens) {
+          window.dispatchEvent(new CustomEvent(AUTH_LOGOUT_EVENT));
+        }
+      }
       return null;
     }
 
     const data = await response.json();
-    if (getRefreshToken() !== refreshToken) return getStoredTokens()?.access || null;
-
-    if (data.access) {
-      // Token rotation: backend returns new refresh token along with access token
-      // Must store both to prevent blacklisted token issues on next refresh
-      if (data.refresh) {
-        setStoredTokens({ access: data.access, refresh: data.refresh });
-        syncAuthStateTokens(data.access, data.refresh);
-        console.log('[Auth] Token refreshed successfully (with new refresh token)');
-      } else {
-        // Fallback: only access token returned (non-rotating config)
-        setAccessToken(data.access);
-        syncAuthStateTokens(data.access);
-        console.log('[Auth] Token refreshed successfully');
-      }
-      return data.access;
-    }
-
+    const latest = currentTokens();
+    if (!latest) return null;
+    if (latest.refresh !== previous.refresh || latest.access !== previous.access) return latest.access;
+    if (!data.access) return null;
+    const tokens = { access: data.access, refresh: data.refresh || previous.refresh };
+    publishSessionValue(sessionId, credentialsKey(sessionId), { tokens, expiresAt: Date.now() + ACCESS_TOKEN_EXPIRY_MS });
+    return tokens.access;
+  } catch {
     return null;
-  } catch (error) {
-    console.error('[Auth] Token refresh error:', error);
-    return getRefreshToken() !== refreshToken ? getStoredTokens()?.access || null : null;
   } finally {
     clearTimeout(timeoutId);
+    lockSignal.removeEventListener('abort', abort);
   }
 }
 
-/**
- * Handle 401 Unauthorized response
- * Queues the request if refresh is in progress, otherwise initiates refresh
- */
-async function handleUnauthorized(): Promise<string | null> {
-  // If already refreshing, queue this request
-  if (isRefreshing) {
-    console.log('[Auth] Refresh in progress, queuing request...');
-    return new Promise((resolve, reject) => {
-      failedQueue.push({ resolve, reject });
-    });
-  }
-
-  isRefreshing = true;
-
-  try {
-    const newToken = await refreshAccessToken();
-    processQueue(null, newToken);
-    return newToken;
-  } catch (error) {
-    const err = error instanceof Error ? error : new Error('Token refresh failed');
-    processQueue(err, null);
-    throw err;
-  } finally {
-    isRefreshing = false;
-  }
+async function handleUnauthorized(sessionId: string, sentAccess: string | undefined): Promise<string | null> {
+  const current = readAuthSession();
+  if (!sentAccess || current?.id !== sessionId || !current.tokens) return null;
+  if (current.tokens.access !== sentAccess) return current.tokens.access;
+  return refreshForSession(sessionId);
 }
 
 // =============================================================================
@@ -331,8 +380,9 @@ async function handleUnauthorized(): Promise<string | null> {
  * Build request headers with optional auth token
  */
 function buildHeaders(
-  customHeaders?: Record<string, string>,
-  skipAuth: boolean = false
+  customHeaders: Record<string, string> | undefined,
+  access: string | undefined,
+  trackingSession: string | null
 ): Record<string, string> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -341,23 +391,10 @@ function buildHeaders(
     ...customHeaders,
   };
 
-  // Attach unified session ID for cross-system tracking
-  try {
-    const sessionId = localStorage.getItem('homa_session_id');
-    if (sessionId) {
-      headers['X-Homa-Session'] = sessionId;
-    }
-  } catch {
-    // localStorage unavailable
-  }
+  if (trackingSession) headers['X-Homa-Session'] = trackingSession;
 
   // Add Authorization header if token exists and not skipped
-  if (!skipAuth) {
-    const tokens = getStoredTokens();
-    if (tokens?.access) {
-      headers['Authorization'] = `Bearer ${tokens.access}`;
-    }
-  }
+  if (access) headers['Authorization'] = `Bearer ${access}`;
 
   return headers;
 }
@@ -457,6 +494,8 @@ export interface APIResponse<T = unknown> {
 // =============================================================================
 
 export interface RequestOptions extends Omit<RequestInit, 'headers' | 'signal'> {
+  /** Require the initiating identity before sending or retrying the request. */
+  authSessionId?: AuthSessionId;
   /**
    * Skip adding Authorization header (for public endpoints)
    */
@@ -477,6 +516,30 @@ export interface RequestOptions extends Omit<RequestInit, 'headers' | 'signal'> 
 }
 
 // =============================================================================
+// Keep the original tracking header across retries; obtain a fresh bearer only
+// from the original owner. Neither option is forwarded to the browser.
+const retryTrackingSession = Symbol('retryTrackingSession');
+type ScopedRequestOptions = RequestOptions & { [retryTrackingSession]?: string | null };
+
+function captureRequestSession(skipAuth: boolean, expectedOwner?: AuthSessionId, retryTracking?: string | null) {
+  const session = skipAuth ? null : readAuthSession();
+  const tracking = readTrackingSession();
+  const owner = skipAuth ? undefined : sessionIdOf(session, tracking);
+  return {
+    owner,
+    sentAccess: session?.tokens?.access,
+    trackingSession: retryTracking === undefined ? tracking : retryTracking,
+    isCurrent: () => (expectedOwner === undefined || expectedOwner === owner)
+      && (owner === undefined || getAuthSessionId() === owner),
+  };
+}
+
+const sessionEndMessage = () => siteText("نشست شما منقضی شده است. لطفا دوباره وارد شوید.");
+
+function sessionEnded(): APIResponse<never> {
+  return { success: false, error: sessionEndMessage(), statusCode: 401 };
+}
+
 // Core Request Functions
 // =============================================================================
 
@@ -488,7 +551,9 @@ export async function apiGet<T>(
   params?: Record<string, unknown>,
   options?: RequestOptions
 ): Promise<APIResponse<T>> {
-  const { skipAuth = false, headers: customHeaders, skipRetryOn401 = false, signal: externalSignal, ...fetchOptions } = options || {};
+  const { skipAuth = false, headers: customHeaders, skipRetryOn401 = false, authSessionId: expectedOwner, [retryTrackingSession]: retryTracking, signal: externalSignal, ...fetchOptions } = (options || {}) as ScopedRequestOptions;
+  const { owner, sentAccess, trackingSession, isCurrent } = captureRequestSession(skipAuth, expectedOwner, retryTracking);
+  if (!isCurrent()) return sessionEnded();
 
   try {
     // ساخت URL با query parameters
@@ -501,7 +566,6 @@ export async function apiGet<T>(
       });
     }
 
-    console.log('[API GET]', url.toString());
 
     // Use external signal if provided, otherwise create timeout-based controller
     let controller: AbortController | null = null;
@@ -516,34 +580,34 @@ export async function apiGet<T>(
       signal = controller.signal;
     }
 
-    const response = await fetch(url.toString(), {
+    const request = {
       method: 'GET',
-      headers: buildHeaders(customHeaders, skipAuth),
+      headers: buildHeaders(customHeaders, sentAccess, trackingSession),
       signal,
       ...fetchOptions,
-    });
+    };
+    if (!isCurrent()) {
+      if (timeoutId) clearTimeout(timeoutId);
+      return sessionEnded();
+    }
+    const response = await fetch(url.toString(), request);
 
     if (timeoutId) clearTimeout(timeoutId);
+    if (!isCurrent()) return sessionEnded();
 
     // Handle 401 with automatic retry
-    if (response.status === 401 && !skipRetryOn401) {
-      console.log('[API GET] Received 401, attempting token refresh...');
-      const newToken = await handleUnauthorized();
+    if (response.status === 401 && !skipRetryOn401 && owner !== undefined) {
+      const newToken = await handleUnauthorized(owner, sentAccess);
 
-      if (newToken) {
+      if (newToken && isCurrent()) {
         // Retry the request with new token
-        return apiGet<T>(endpoint, params, { ...options, skipRetryOn401: true });
-      } else {
-        // Refresh failed - return unauthorized error
-        return {
-          success: false,
-          error: siteText("نشست شما منقضی شده است. لطفا دوباره وارد شوید."),
-          statusCode: 401,
-        };
+        return apiGet<T>(endpoint, params, { ...options, skipRetryOn401: true, authSessionId: owner, [retryTrackingSession]: trackingSession } as ScopedRequestOptions);
       }
+      return sessionEnded();
     }
 
     const data = await response.json();
+    if (!isCurrent()) return sessionEnded();
 
     if (!response.ok) {
       throw new APIError(
@@ -560,7 +624,7 @@ export async function apiGet<T>(
       statusCode: response.status,
     };
   } catch (error) {
-    console.error('[API GET Error]', endpoint, error);
+    if (!isCurrent()) return sessionEnded();
 
     if (error instanceof APIError) {
       return {
@@ -594,44 +658,45 @@ export async function apiPost<T>(
   body?: unknown,
   options?: RequestOptions
 ): Promise<APIResponse<T>> {
-  const { skipAuth = false, headers: customHeaders, skipRetryOn401 = false, ...fetchOptions } = options || {};
+  const { skipAuth = false, headers: customHeaders, skipRetryOn401 = false, authSessionId: expectedOwner, [retryTrackingSession]: retryTracking, ...fetchOptions } = (options || {}) as ScopedRequestOptions;
+  const { owner, sentAccess, trackingSession, isCurrent } = captureRequestSession(skipAuth, expectedOwner, retryTracking);
+  if (!isCurrent()) return sessionEnded();
 
   try {
     const url = buildURL(endpoint);
-    // Authentication bodies can contain OTPs, passwords or Google ID tokens.
-    console.log('[API POST]', url.toString());
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), apiConfig.timeout);
 
-    const response = await fetch(url.toString(), {
+    const request = {
       method: 'POST',
-      headers: buildHeaders(customHeaders, skipAuth),
+      headers: buildHeaders(customHeaders, sentAccess, trackingSession),
       body: JSON.stringify(body),
       signal: controller.signal,
       ...fetchOptions,
-    });
+    };
+    if (!isCurrent()) {
+      if (timeoutId) clearTimeout(timeoutId);
+      return sessionEnded();
+    }
+    const response = await fetch(url.toString(), request);
 
     clearTimeout(timeoutId);
+    if (!isCurrent()) return sessionEnded();
 
     // Handle 401 with automatic retry
-    if (response.status === 401 && !skipRetryOn401) {
-      console.log('[API POST] Received 401, attempting token refresh...');
-      const newToken = await handleUnauthorized();
+    if (response.status === 401 && !skipRetryOn401 && owner !== undefined) {
+      const newToken = await handleUnauthorized(owner, sentAccess);
 
-      if (newToken) {
+      if (newToken && isCurrent()) {
         // Retry the request with new token
-        return apiPost<T>(endpoint, body, { ...options, skipRetryOn401: true });
-      } else {
-        return {
-          success: false,
-          error: siteText("نشست شما منقضی شده است. لطفا دوباره وارد شوید."),
-          statusCode: 401,
-        };
+        return apiPost<T>(endpoint, body, { ...options, skipRetryOn401: true, authSessionId: owner, [retryTrackingSession]: trackingSession } as ScopedRequestOptions);
       }
+      return sessionEnded();
     }
 
     const data = await response.json();
+    if (!isCurrent()) return sessionEnded();
 
     if (!response.ok) {
       throw new APIError(
@@ -648,7 +713,7 @@ export async function apiPost<T>(
       statusCode: response.status,
     };
   } catch (error) {
-    console.error('[API POST Error]', endpoint, error);
+    if (!isCurrent()) return sessionEnded();
 
     if (error instanceof APIError) {
       return {
@@ -692,11 +757,12 @@ export async function apiUpload<T>(
   onProgress?: (progress: number) => void,
   options?: RequestOptions
 ): Promise<APIResponse<T>> {
-  const { skipAuth = false, skipRetryOn401 = false } = options || {};
+  const { skipAuth = false, skipRetryOn401 = false, authSessionId: expectedOwner, [retryTrackingSession]: retryTracking } = (options || {}) as ScopedRequestOptions;
+  const { owner, sentAccess, trackingSession, isCurrent } = captureRequestSession(skipAuth, expectedOwner, retryTracking);
+  if (!isCurrent()) return sessionEnded();
 
   // Defensive null check - file must be a valid File object
   if (!file || !(file instanceof File)) {
-    console.error('[API Upload] Invalid file provided:', file);
     return {
       success: false,
       error: siteText("فایل انتخاب نشده است"),
@@ -706,12 +772,6 @@ export async function apiUpload<T>(
 
   try {
     const url = buildURL(endpoint);
-    console.log('[API Upload]', url.toString(), {
-      fileName: file.name,
-      fileSize: file.size,
-      fileType: file.type,
-      fieldName,
-    });
 
     const formData = new FormData();
     formData.append(fieldName, file);
@@ -725,9 +785,6 @@ export async function apiUpload<T>(
       });
     }
 
-    // Get auth token for XMLHttpRequest
-    const tokens = getStoredTokens();
-    console.log('[API Upload] Auth tokens available:', !!tokens?.access, 'skipAuth:', skipAuth);
 
     // استفاده از XMLHttpRequest برای tracking progress
     return new Promise((resolve) => {
@@ -735,7 +792,7 @@ export async function apiUpload<T>(
 
       // Progress tracking
       xhr.upload.addEventListener('progress', (e) => {
-        if (e.lengthComputable && onProgress) {
+        if (isCurrent() && e.lengthComputable && onProgress) {
           const progress = (e.loaded / e.total) * 100;
           onProgress(progress);
         }
@@ -743,17 +800,18 @@ export async function apiUpload<T>(
 
       // Success/Error handling
       xhr.addEventListener('load', async () => {
+        if (!isCurrent()) return resolve(sessionEnded());
         // Handle 401 with retry
-        if (xhr.status === 401 && !skipRetryOn401) {
-          console.log('[API Upload] Received 401, attempting token refresh...');
-          const newToken = await handleUnauthorized();
+        if (xhr.status === 401 && !skipRetryOn401 && owner !== undefined) {
+          const newToken = await handleUnauthorized(owner, sentAccess);
 
-          if (newToken) {
+          if (newToken && isCurrent()) {
             // Retry the upload with new token
             const retryResult = await apiUpload<T>(endpoint, file, fieldName, additionalData, onProgress, {
               ...options,
-              skipRetryOn401: true
-            });
+              skipRetryOn401: true,
+              authSessionId: owner, [retryTrackingSession]: trackingSession,
+            } as ScopedRequestOptions);
             resolve(retryResult);
             return;
           } else {
@@ -794,6 +852,7 @@ export async function apiUpload<T>(
 
       // Error
       xhr.addEventListener('error', () => {
+        if (!isCurrent()) return resolve(sessionEnded());
         resolve({
           success: false,
           error: siteText("خطا در اتصال به سرور"),
@@ -803,6 +862,7 @@ export async function apiUpload<T>(
 
       // Timeout
       xhr.addEventListener('timeout', () => {
+        if (!isCurrent()) return resolve(sessionEnded());
         resolve({
           success: false,
           error: siteText("زمان آپلود به پایان رسید"),
@@ -815,24 +875,17 @@ export async function apiUpload<T>(
       xhr.timeout = apiConfig.uploadTimeout;
 
       // Add Authorization header if available and not skipped
-      if (!skipAuth && tokens?.access) {
-        xhr.setRequestHeader('Authorization', `Bearer ${tokens.access}`);
+      if (sentAccess) {
+        xhr.setRequestHeader('Authorization', `Bearer ${sentAccess}`);
       }
 
-      // Attach unified session ID
-      try {
-        const sessionId = localStorage.getItem('homa_session_id');
-        if (sessionId) {
-          xhr.setRequestHeader('X-Homa-Session', sessionId);
-        }
-      } catch {
-        // localStorage unavailable
-      }
+      if (trackingSession) xhr.setRequestHeader('X-Homa-Session', trackingSession);
 
+      if (!isCurrent()) return resolve(sessionEnded());
       xhr.send(formData);
     });
   } catch (error) {
-    console.error('[API Upload Error]', endpoint, error);
+    if (!isCurrent()) return sessionEnded();
     return {
       success: false,
       error: error instanceof Error ? translateErrorMessage(error) : siteText("خطای ناشناخته در آپلود"),
@@ -849,42 +902,44 @@ export async function apiPut<T>(
   body?: unknown,
   options?: RequestOptions
 ): Promise<APIResponse<T>> {
-  const { skipAuth = false, headers: customHeaders, skipRetryOn401 = false, ...fetchOptions } = options || {};
+  const { skipAuth = false, headers: customHeaders, skipRetryOn401 = false, authSessionId: expectedOwner, [retryTrackingSession]: retryTracking, ...fetchOptions } = (options || {}) as ScopedRequestOptions;
+  const { owner, sentAccess, trackingSession, isCurrent } = captureRequestSession(skipAuth, expectedOwner, retryTracking);
+  if (!isCurrent()) return sessionEnded();
 
   try {
     const url = buildURL(endpoint);
-    console.log('[API PUT]', url.toString(), body);
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), apiConfig.timeout);
 
-    const response = await fetch(url.toString(), {
+    const request = {
       method: 'PUT',
-      headers: buildHeaders(customHeaders, skipAuth),
+      headers: buildHeaders(customHeaders, sentAccess, trackingSession),
       body: JSON.stringify(body),
       signal: controller.signal,
       ...fetchOptions,
-    });
+    };
+    if (!isCurrent()) {
+      if (timeoutId) clearTimeout(timeoutId);
+      return sessionEnded();
+    }
+    const response = await fetch(url.toString(), request);
 
     clearTimeout(timeoutId);
+    if (!isCurrent()) return sessionEnded();
 
     // Handle 401 with automatic retry
-    if (response.status === 401 && !skipRetryOn401) {
-      console.log('[API PUT] Received 401, attempting token refresh...');
-      const newToken = await handleUnauthorized();
+    if (response.status === 401 && !skipRetryOn401 && owner !== undefined) {
+      const newToken = await handleUnauthorized(owner, sentAccess);
 
-      if (newToken) {
-        return apiPut<T>(endpoint, body, { ...options, skipRetryOn401: true });
-      } else {
-        return {
-          success: false,
-          error: siteText("نشست شما منقضی شده است. لطفا دوباره وارد شوید."),
-          statusCode: 401,
-        };
+      if (newToken && isCurrent()) {
+        return apiPut<T>(endpoint, body, { ...options, skipRetryOn401: true, authSessionId: owner, [retryTrackingSession]: trackingSession } as ScopedRequestOptions);
       }
+      return sessionEnded();
     }
 
     const data = await response.json();
+    if (!isCurrent()) return sessionEnded();
 
     if (!response.ok) {
       throw new APIError(
@@ -901,7 +956,7 @@ export async function apiPut<T>(
       statusCode: response.status,
     };
   } catch (error) {
-    console.error('[API PUT Error]', endpoint, error);
+    if (!isCurrent()) return sessionEnded();
 
     if (error instanceof APIError) {
       return {
@@ -927,38 +982,42 @@ export async function apiPatch<T>(
   body?: unknown,
   options?: RequestOptions
 ): Promise<APIResponse<T>> {
-  const { skipAuth = false, headers: customHeaders, skipRetryOn401 = false, ...fetchOptions } = options || {};
+  const { skipAuth = false, headers: customHeaders, skipRetryOn401 = false, authSessionId: expectedOwner, [retryTrackingSession]: retryTracking, ...fetchOptions } = (options || {}) as ScopedRequestOptions;
+  const { owner, sentAccess, trackingSession, isCurrent } = captureRequestSession(skipAuth, expectedOwner, retryTracking);
+  if (!isCurrent()) return sessionEnded();
 
   try {
     const url = buildURL(endpoint);
-    console.log('[API PATCH]', url.toString(), body);
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), apiConfig.timeout);
 
-    const response = await fetch(url.toString(), {
+    const request = {
       method: 'PATCH',
-      headers: buildHeaders(customHeaders, skipAuth),
+      headers: buildHeaders(customHeaders, sentAccess, trackingSession),
       body: JSON.stringify(body),
       signal: controller.signal,
       ...fetchOptions,
-    });
+    };
+    if (!isCurrent()) {
+      if (timeoutId) clearTimeout(timeoutId);
+      return sessionEnded();
+    }
+    const response = await fetch(url.toString(), request);
 
     clearTimeout(timeoutId);
+    if (!isCurrent()) return sessionEnded();
 
-    if (response.status === 401 && !skipRetryOn401) {
-      const newToken = await handleUnauthorized();
-      if (newToken) {
-        return apiPatch<T>(endpoint, body, { ...options, skipRetryOn401: true });
+    if (response.status === 401 && !skipRetryOn401 && owner !== undefined) {
+      const newToken = await handleUnauthorized(owner, sentAccess);
+      if (newToken && isCurrent()) {
+        return apiPatch<T>(endpoint, body, { ...options, skipRetryOn401: true, authSessionId: owner, [retryTrackingSession]: trackingSession } as ScopedRequestOptions);
       }
-      return {
-        success: false,
-        error: siteText("نشست شما منقضی شده است. لطفا دوباره وارد شوید."),
-        statusCode: 401,
-      };
+      return sessionEnded();
     }
 
     const data = await response.json();
+    if (!isCurrent()) return sessionEnded();
 
     if (!response.ok) {
       throw new APIError(
@@ -975,7 +1034,7 @@ export async function apiPatch<T>(
       statusCode: response.status,
     };
   } catch (error) {
-    console.error('[API PATCH Error]', endpoint, error);
+    if (!isCurrent()) return sessionEnded();
 
     if (error instanceof APIError) {
       return {
@@ -1000,41 +1059,43 @@ export async function apiDelete<T>(
   endpoint: string,
   options?: RequestOptions
 ): Promise<APIResponse<T>> {
-  const { skipAuth = false, headers: customHeaders, skipRetryOn401 = false, ...fetchOptions } = options || {};
+  const { skipAuth = false, headers: customHeaders, skipRetryOn401 = false, authSessionId: expectedOwner, [retryTrackingSession]: retryTracking, ...fetchOptions } = (options || {}) as ScopedRequestOptions;
+  const { owner, sentAccess, trackingSession, isCurrent } = captureRequestSession(skipAuth, expectedOwner, retryTracking);
+  if (!isCurrent()) return sessionEnded();
 
   try {
     const url = buildURL(endpoint);
-    console.log('[API DELETE]', url.toString());
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), apiConfig.timeout);
 
-    const response = await fetch(url.toString(), {
+    const request = {
       method: 'DELETE',
-      headers: buildHeaders(customHeaders, skipAuth),
+      headers: buildHeaders(customHeaders, sentAccess, trackingSession),
       signal: controller.signal,
       ...fetchOptions,
-    });
+    };
+    if (!isCurrent()) {
+      if (timeoutId) clearTimeout(timeoutId);
+      return sessionEnded();
+    }
+    const response = await fetch(url.toString(), request);
 
     clearTimeout(timeoutId);
+    if (!isCurrent()) return sessionEnded();
 
     // Handle 401 with automatic retry
-    if (response.status === 401 && !skipRetryOn401) {
-      console.log('[API DELETE] Received 401, attempting token refresh...');
-      const newToken = await handleUnauthorized();
+    if (response.status === 401 && !skipRetryOn401 && owner !== undefined) {
+      const newToken = await handleUnauthorized(owner, sentAccess);
 
-      if (newToken) {
-        return apiDelete<T>(endpoint, { ...options, skipRetryOn401: true });
-      } else {
-        return {
-          success: false,
-          error: siteText("نشست شما منقضی شده است. لطفا دوباره وارد شوید."),
-          statusCode: 401,
-        };
+      if (newToken && isCurrent()) {
+        return apiDelete<T>(endpoint, { ...options, skipRetryOn401: true, authSessionId: owner, [retryTrackingSession]: trackingSession } as ScopedRequestOptions);
       }
+      return sessionEnded();
     }
 
     const data = await response.json();
+    if (!isCurrent()) return sessionEnded();
 
     if (!response.ok) {
       throw new APIError(
@@ -1051,7 +1112,7 @@ export async function apiDelete<T>(
       statusCode: response.status,
     };
   } catch (error) {
-    console.error('[API DELETE Error]', endpoint, error);
+    if (!isCurrent()) return sessionEnded();
 
     if (error instanceof APIError) {
       return {
@@ -1089,28 +1150,53 @@ export async function apiDelete<T>(
  * @param imageUrl - A presigned/CDN image URL, or a deprecated API image URL.
  * @returns Object URL (blob:...) that can be used in <img src> or downloaded.
  */
-export async function fetchAuthenticatedImage(imageUrl: string): Promise<string> {
-  const headers: Record<string, string> = {};
+function resolveApiImageUrl(imageUrl: string): URL | null {
+  const imageTarget = new URL(imageUrl, document.baseURI);
+  const apiTarget = new URL(API_BASE_URL, document.baseURI);
+  return imageTarget.origin === apiTarget.origin && imageTarget.pathname.startsWith(`${apiTarget.pathname}/`)
+    ? imageTarget : null;
+}
 
+export function isApiImageUrl(imageUrl: string): boolean {
+  return resolveApiImageUrl(imageUrl) !== null;
+}
+
+export async function fetchAuthenticatedImage(imageUrl: string, signal?: AbortSignal): Promise<string> {
+  signal?.throwIfAborted();
   // Only our own API needs the JWT; presigned/CDN URLs are self-authenticating.
-  const imageTarget = new URL(imageUrl, appConfig.apiBaseUrl);
-  const apiTarget = new URL(appConfig.apiBaseUrl);
-  if (imageTarget.origin === apiTarget.origin && imageTarget.pathname.startsWith('/api/')) {
-    const tokens = getStoredTokens();
-    if (tokens?.access) {
-      headers['Authorization'] = `Bearer ${tokens.access}`;
-    }
-    try {
-      const sessionId = localStorage.getItem('homa_session_id');
-      if (sessionId) {
-        headers['X-Homa-Session'] = sessionId;
-      }
-    } catch {
-      // localStorage unavailable
+  const target = resolveApiImageUrl(imageUrl);
+  const { owner, sentAccess, trackingSession, isCurrent } = captureRequestSession(!target);
+  const checkCurrent = () => {
+    signal?.throwIfAborted();
+    if (!isCurrent()) throw new APIError(sessionEndMessage(), 401);
+  };
+  const fetchPrivate = (url: URL, access: string | undefined) => {
+    const headers: Record<string, string> = {};
+    if (access) headers.Authorization = `Bearer ${access}`;
+    if (trackingSession) headers['X-Homa-Session'] = trackingSession;
+    checkCurrent();
+    // Do not forward the private request (including tracking) to a redirect target.
+    return fetch(url.href, { headers, signal, cache: 'no-store', redirect: 'error' });
+  };
+  let response = await (target ? fetchPrivate(target, sentAccess) : fetch(imageUrl, signal ? { headers: {}, signal } : { headers: {} }));
+  checkCurrent();
+
+  if (response.status === 401 && target && owner !== undefined && sentAccess) {
+    const refresh = handleUnauthorized(owner, sentAccess);
+    // Cancel only this image's wait; the shared refresh may have other callers.
+    const access = signal ? await new Promise<string | null>((resolve, reject) => {
+      const abort = () => reject(signal.reason);
+      signal.addEventListener('abort', abort, { once: true });
+      void refresh.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
+      if (signal.aborted) abort();
+    }) : await refresh;
+    checkCurrent();
+    const session = access ? readAuthSession() : null;
+    if (session?.id === owner && session.tokens?.access) {
+      response = await fetchPrivate(target, session.tokens.access);
+      checkCurrent();
     }
   }
-
-  const response = await fetch(imageUrl, { headers });
 
   if (!response.ok) {
     throw new APIError(
@@ -1120,6 +1206,7 @@ export async function fetchAuthenticatedImage(imageUrl: string): Promise<string>
   }
 
   const blob = await response.blob();
+  checkCurrent();
   return URL.createObjectURL(blob);
 }
 

@@ -1,22 +1,18 @@
 import { useNavigate as useRouterNavigate } from "react-router-dom";
 import { StagedUpload } from "../../components/StagedUpload";
-import { useApp } from "../../context/AppContext";
+import { useFeedback } from "../../context/FeedbackContext";
+import { useProduct } from "../../context/ProductContext";
+import { useSession } from "../../context/SessionContext";
+import { useUpload } from "../../context/UploadContext";
 import { processImageWithAI, saveVisualization, trackEvent } from "../../utils/aiImageProcessor";
 import { parseEntryParams } from "../../utils/productLoader";
 
 export function ProcessingPage() {
   const navigate = useRouterNavigate();
-  const { 
-    selectedFile, 
-    product, 
-    sessionId, 
-    uploadStartTime, 
-    trackKPI,
-    setVisualizedImageUrl,
-    setPlacementSuccess,
-    setHasFeedbackForCurrentImage,
-    setErrorType
-  } = useApp();
+  const { product } = useProduct();
+  const { selectedFile, uploadStartTime, setVisualizedImageUrl } = useUpload();
+  const { sessionId, trackKPI, setPlacementSuccess, setErrorType } = useSession();
+  const { setHasFeedbackForCurrentImage } = useFeedback();
 
   if (!selectedFile || !product) {
     setTimeout(() => navigate("/"), 0);

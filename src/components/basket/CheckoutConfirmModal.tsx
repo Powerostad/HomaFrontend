@@ -2,14 +2,11 @@ import { useSiteTranslation } from '@/i18n/siteCopy';
 /**
  * CheckoutConfirmModal — final step of basket checkout.
  *
- * A basket can span several shops; checkout opens one UTM-tracked tracking URL
- * per item. Browsers block bulk window.open() calls, so we:
- *   1. warn the user how many shops they'll be sent to,
- *   2. open the tabs with a small stagger,
- *   3. always render the links as clickable cards as a popup-blocker fallback.
+ * Opening merchant links and confirming the whole-basket handoff are separate.
+ * Individual tracking URLs remain available even if a popup is blocked.
  */
 import { ExternalLink, Store } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { CheckoutLine, CheckoutResult } from '../../types/basket';
@@ -26,11 +23,12 @@ import {
 } from '../ui/dialog';
 
 interface CheckoutConfirmModalProps {
-  result: CheckoutResult | null;
-  open: boolean;
+  result: CheckoutResult;
+  isCurrent: () => boolean;
+  busy: boolean;
   onClose: () => void;
-  /** Called once the tabs have been opened, so the basket can be confirmed. */
-  onConfirmed: () => void;
+  onCloseAutoFocus: (event: Event) => void;
+  onConfirmHandoff?: () => void;
 }
 
 function resolveTrackingUrl(line: CheckoutLine): string {
@@ -41,25 +39,16 @@ function resolveTrackingUrl(line: CheckoutLine): string {
 
 export function CheckoutConfirmModal({
   result,
-  open,
+  isCurrent,
+  busy,
   onClose,
-  onConfirmed,
+  onCloseAutoFocus,
+  onConfirmHandoff,
 }: CheckoutConfirmModalProps) {
   const { siteText, siteValue, siteDirection } = useSiteTranslation();
   const { t } = useTranslation();
-  const [opened, setOpened] = useState(false);
-  // Each item's click-through is reported at most once, no matter how many
-  // paths reach it (Open-All stagger + the popup-blocker fallback link).
+  const [attempted, setAttempted] = useState(false);
   const trackedRef = useRef<Set<string>>(new Set());
-
-  // A fresh checkout result is a fresh set of items — start tracking clean.
-  useEffect(() => {
-    trackedRef.current = new Set();
-  }, [result]);
-
-  if (!result) return null;
-
-  const allLines = result.shops.flatMap((s) => s.items);
 
   const trackClickThrough = (basketItemId: string | undefined) => {
     if (!basketItemId || trackedRef.current.has(basketItemId)) return;
@@ -68,25 +57,23 @@ export function CheckoutConfirmModal({
   };
 
   const handleOpenAll = () => {
-    // Stagger the window.open calls to dodge popup blockers.
-    allLines.forEach((line, index) => {
-      window.setTimeout(() => {
-        window.open(resolveTrackingUrl(line), '_blank', 'noopener');
-        trackClickThrough(line.basket_item_id);
-      }, index * 150);
-    });
-    setOpened(true);
-    onConfirmed();
-  };
-
-  const handleClose = () => {
-    setOpened(false);
-    onClose();
+    if (!isCurrent()) return;
+    for (const { items } of result.shops) {
+      for (const line of items) {
+        if (!isCurrent()) return;
+        try {
+          window.open(resolveTrackingUrl(line), '_blank', 'noopener');
+        } catch {
+          // Individual links remain usable if a popup could not be opened.
+        }
+      }
+    }
+    setAttempted(true);
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
-      <DialogContent className="max-w-md" dir={siteDirection()}>
+    <Dialog open onOpenChange={(isOpen) => !isOpen && onClose()}>
+      <DialogContent className="max-w-md" dir={siteDirection()} onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>{t('basket.checkoutTitle', 'تکمیل خرید')}</DialogTitle>
           <DialogDescription>
@@ -110,7 +97,10 @@ export function CheckoutConfirmModal({
                   href={resolveTrackingUrl(line)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackClickThrough(line.basket_item_id)}
+                  onClick={(event) => {
+                    if (isCurrent()) trackClickThrough(line.basket_item_id);
+                    else event.preventDefault();
+                  }}
                   className="flex items-center justify-between gap-3 rounded-md border border-subtle p-3 hover:border-default transition-colors"
                 >
                   <span className="text-sm text-content-primary line-clamp-1">
@@ -133,13 +123,18 @@ export function CheckoutConfirmModal({
           )}
         </p>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button className="flex-1" onClick={handleOpenAll}>
-            {siteValue(opened
+            {siteValue(attempted
               ? t('basket.openAgain', 'باز کردن دوباره')
               : t('basket.openAllShops', 'رفتن به فروشگاه‌ها'))}
           </Button>
-          <Button variant="outline" onClick={handleClose}>
+          {onConfirmHandoff && (
+            <Button variant="outline" className="aria-disabled:opacity-50" onClick={onConfirmHandoff} aria-disabled={busy}>
+              {t('basket.clearAll', 'خالی کردن سبد')}
+            </Button>
+          )}
+          <Button variant="outline" onClick={onClose}>
             {t('common.close', 'بستن')}
           </Button>
         </div>

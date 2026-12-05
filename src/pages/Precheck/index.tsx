@@ -1,10 +1,12 @@
 import { useNavigate as useRouterNavigate } from "react-router-dom";
 import { FilePrecheck } from "../../components/FilePrecheck";
-import { useApp } from "../../context/AppContext";
+import { useSession } from "../../context/SessionContext";
+import { useUpload } from "../../context/UploadContext";
 
 export function PrecheckPage() {
   const navigate = useRouterNavigate();
-  const { selectedFile, setSelectedFile, trackKPI, uploadStartTime } = useApp();
+  const { selectedFile, setSelectedFile, uploadStartTime } = useUpload();
+  const { trackKPI } = useSession();
 
   if (!selectedFile) {
     setTimeout(() => navigate("/upload"), 0);

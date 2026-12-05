@@ -14,7 +14,7 @@ import {
   X
 } from "lucide-react";
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from "sonner";
@@ -27,15 +27,15 @@ import { ImageWithFallback } from '../../components/figma/ImageWithFallback';
 import { Header } from '../../components/Header';
 import { InlineFeedbackWidget } from '../../components/InlineFeedbackWidget';
 import { SidebarMenu } from '../../components/SidebarMenu';
-import { useAuth, useProduct, useUpload } from '../../context/AppProviders';
+import { useAuth, useProduct } from '../../context/AppProviders';
 import type { User } from '../../context/AuthContext';
 import { submitToGallery } from '../../services/socialGalleryService';
-import { getResultImageUrl } from '../../services/visualizationService';
 import type { Product } from '../../types/product';
 import { getDownloadErrorMessage, prepareDownload, triggerDownload, triggerShare, type PreparedDownload } from '../../utils/downloadUtils';
 import { formatPriceFromRial } from '../../utils/formatters';
 import { getProductById } from '../../utils/productLoader';
-import { loadFromStorage, STORAGE_KEYS, type StoredTryOnResult } from '../../utils/storageUtils';
+import { fetchAuthenticatedImage, getAuthSessionId, isApiImageUrl } from '../../utils/apiClient';
+import { acceptsTryOnLogin, matchesTryOnProduct, resolveTryOnResult, useTryOnFlow } from './tryOnFlow';
 
 // --- Helper to build specifications from product data ---
 function buildSpecifications(
@@ -107,104 +107,79 @@ function fallbackCopy(text: string, t: (key: string) => string) {
 }
 
 export function TryOnResultPage() {
-  const { siteValue, siteText, siteDirection } = useSiteTranslation();
-   const navigate = useNavigate();
+   const { productId = '' } = useParams<{ productId: string }>();
    const [searchParams] = useSearchParams();
-   const { productId } = useParams<{ productId: string }>();
+   const { isLoggedIn } = useAuth();
+   const key = JSON.stringify([getAuthSessionId(), isLoggedIn, productId, searchParams.toString()]);
+   return <ScopedResultPage key={key} productId={productId} searchParams={searchParams} />;
+}
+
+function ScopedResultPage({ productId, searchParams }: { productId: string; searchParams: URLSearchParams }) {
+   const { siteValue, siteText, siteDirection } = useSiteTranslation();
+   const navigate = useNavigate();
    const { t } = useTranslation();
-   const { isLoggedIn, login } = useAuth();
-   const {
-      selectedFile,
-      visualizedImageUrl,
-      setVisualizedImageUrl,
-      resultImageId,
-      setResultImageId,
-      setResultImagePath,
-      selectedSize
-   } = useUpload();
-   const { product, setProduct } = useProduct();
-
-   // URL params for recovery (productId now comes from URL path)
-   const urlResultId = searchParams.get('resultId');
-   const urlResultPath = searchParams.get('path');
-
-   // Recovery state
-   const [recoveryFailed, setRecoveryFailed] = useState(false);
-
-   /**
-    * Recovery effect - restore state from URL params or sessionStorage
-    * This enables page reload and bookmarking/sharing of result URLs
-    */
-   useEffect(() => {
-      const recoverState = async () => {
-         // Skip if we already have the visualized image
-         if (visualizedImageUrl) return;
-
-
-         // Try to recover from URL params first, then sessionStorage
-         let recoveredPath = urlResultPath ? decodeURIComponent(urlResultPath) : null;
-         let recoveredId = urlResultId ? parseInt(urlResultId, 10) : null;
-
-         // If no URL params, try sessionStorage
-         if (!recoveredPath || !recoveredId) {
-            const storedResult = loadFromStorage<StoredTryOnResult>(STORAGE_KEYS.TRYON_RESULT);
-            if (storedResult) {
-               recoveredPath = recoveredPath || storedResult.path;
-               recoveredId = recoveredId || storedResult.id;
-            }
-         }
-
-         // If we found recovery data, restore state
-         if (recoveredPath) {
-            const recoveredUrl = getResultImageUrl(recoveredPath);
-            setVisualizedImageUrl(recoveredUrl);
-            if (recoveredId) setResultImageId(recoveredId);
-            if (recoveredPath) setResultImagePath(recoveredPath);
-            console.log('[TryOnResult] Recovered from:', urlResultPath ? 'URL' : 'storage', { path: recoveredPath, id: recoveredId });
-         } else {
-            // No recovery possible
-            setRecoveryFailed(true);
-            console.warn('[TryOnResult] No recovery data found');
-         }
-
-
-         // Track result viewed if we have a URL
-         if (visualizedImageUrl || recoveredPath) {
-            trackResultViewed({ product_id: productId || '', result_image_id: recoveredId });
-         }
+   const { isLoggedIn, isInitialized, login } = useAuth();
+   const { flow, state } = useTryOnFlow(productId);
+   const result = resolveTryOnResult(searchParams, state.result);
+   const resultImageUrl = result?.imageUrl ?? '';
+   const resultImageId = result?.imageId ?? null;
+   const selectedFile = result && result === state.result ? state.file : null;
+   const selectedSize = result && result === state.result ? state.size : null;
+   const { product: cachedProduct } = useProduct();
+   const [loadedProduct, setLoadedProduct] = useState<Product | null>(null);
+   const product = loadedProduct ?? (matchesTryOnProduct(cachedProduct, productId) ? cachedProduct : null);
+   const mounted = useRef(false);
+   const exitTimer = useRef<ReturnType<typeof setTimeout>>();
+   const pendingDownload = useRef<PreparedDownload | null>(null);
+   useLayoutEffect(() => {
+      mounted.current = true;
+      return () => {
+         mounted.current = false;
+         clearTimeout(exitTimer.current);
+         pendingDownload.current?.cleanup();
+         pendingDownload.current = null;
       };
+   }, []);
+   const isCurrent = () => mounted.current && flow.isCurrent();
+   const privateImage = !!resultImageUrl && isApiImageUrl(resultImageUrl);
+   const [fetchedImage, setFetchedImage] = useState<{ source: string; url: string }>();
+   const privateSrc = fetchedImage?.source === resultImageUrl ? fetchedImage.url : undefined;
+   const displaySrc = privateImage ? privateSrc : resultImageUrl;
 
-      recoverState();
-   }, [visualizedImageUrl, urlResultPath, urlResultId, setVisualizedImageUrl, setResultImageId, setResultImagePath]);
-
-   /**
-    * Product recovery - restore product from URL path param
-    * productId is now always in URL: /try-on/:productId/result
-    */
    useEffect(() => {
-      const recoverProduct = async () => {
-         // Skip if we already have the product
-         if (product) return;
-
-         // productId comes from URL path (always available)
-         if (productId) {
-            console.log('[TryOnResult] Recovering product from URL path:', productId);
-            try {
-               const loadedProduct = await getProductById(productId);
-               if (loadedProduct) {
-                  setProduct(loadedProduct as Product);
-               }
-            } catch (error) {
-               console.error('[TryOnResult] Failed to recover product:', error);
-            }
+      if (!privateImage || !isInitialized) return;
+      const controller = new AbortController();
+      let blobUrl: string | undefined;
+      void fetchAuthenticatedImage(resultImageUrl, controller.signal).then((url) => {
+         if (controller.signal.aborted || !flow.isCurrent()) {
+            URL.revokeObjectURL(url);
+            return;
          }
+         blobUrl = url;
+         setFetchedImage({ source: resultImageUrl, url });
+      }).catch(() => {
+         if (!controller.signal.aborted && flow.isCurrent()) setFetchedImage({ source: resultImageUrl, url: '' });
+      });
+      return () => {
+         controller.abort();
+         if (blobUrl) URL.revokeObjectURL(blobUrl);
       };
+   }, [flow, isInitialized, privateImage, resultImageUrl]);
 
-      recoverProduct();
-   }, [product, productId, setProduct]);
+   useEffect(() => {
+      if (resultImageUrl) trackResultViewed({ product_id: productId, result_image_id: resultImageId });
+   }, [productId, resultImageId, resultImageUrl]);
 
-   // Use API result - no fallback, real data only
-   const resultImageUrl = visualizedImageUrl;
+   useEffect(() => {
+      if (product || !productId) return;
+      let active = true;
+      void getProductById(productId).then((loaded) => {
+         if (active && mounted.current && flow.isCurrent() && loaded) setLoadedProduct(loaded);
+      }).catch(() => {
+         // The direct result remains available without product metadata.
+      });
+      return () => { active = false; };
+   }, [flow, product, productId]);
 
    const [originalImage, setOriginalImage] = useState<string | null>(null);
    const [showOriginal, setShowOriginal] = useState(false);
@@ -215,7 +190,6 @@ export function TryOnResultPage() {
    const [showExitConfirm, setShowExitConfirm] = useState(false);
    const [showAutoSaveNotice, setShowAutoSaveNotice] = useState(false);
    const [isAuthModalOpen, setIsAuthModalOpen] = useState(false); // Changed: Default to false
-   const [pendingRedirect, setPendingRedirect] = useState(false);
    const [isSubmittingToGallery, setIsSubmittingToGallery] = useState(false);
    const [isSubmittedToGallery, setIsSubmittedToGallery] = useState(false);
    const [isDownloading, setIsDownloading] = useState(false);
@@ -247,8 +221,9 @@ export function TryOnResultPage() {
          sessionStorage.setItem('homa_has_seen_save_notice', 'true');
 
          // Auto-navigate after the notice animation finishes
-         setTimeout(() => {
-            executeStoreNavigation();
+         exitTimer.current = setTimeout(() => {
+            if (!isCurrent()) return;
+            navigate('/explore');
 
             // Show the non-blocking toast after navigation (or just before)
             toast(t('tryOn.result.saved'), {
@@ -261,7 +236,7 @@ export function TryOnResultPage() {
          }, 3000);
       } else {
          // If already seen in this session, still show a quick save effect or just go
-         executeStoreNavigation();
+         navigate('/explore');
       }
    };
 
@@ -269,27 +244,9 @@ export function TryOnResultPage() {
       userData: User,
       tokens: { access: string; refresh: string }
    ) => {
-      login(userData, tokens);
+      if (!mounted.current || !acceptsTryOnLogin(flow.isCurrent(), tokens)) return;
+      void login(userData, tokens);
       setIsAuthModalOpen(false);
-
-      if (pendingRedirect) {
-         setPendingRedirect(false);
-         proceedWithExit();
-      }
-   };
-
-   // Future use: const confirmExit = () => { setShowExitConfirm(false); handleStoreNavigation(); };
-   // Future use: const handleStoreNavigation = () => { setShowExitConfirm(true); };
-
-   const executeStoreNavigation = () => {
-      // Try shopSlug from API product first, then seller.slug
-      const shopSlug = product?.shopSlug || product?.seller?.slug;
-      if (shopSlug) {
-         navigate(`/store/${shopSlug}`);
-      } else {
-         // Fallback to explore if no shop slug available
-         navigate('/explore');
-      }
    };
 
    // --- Download Logic (two-phase for Chrome compatibility) ---
@@ -304,14 +261,20 @@ export function TryOnResultPage() {
       setIsDownloading(true);
 
       const result = await prepareDownload({
-         imageUrl: resultImageUrl,
+         imageUrl: privateSrc || resultImageUrl,
          filename: `homa-tryon-${Date.now()}`,
-         useAuth: true,
+         useAuth: privateImage && !privateSrc,
       });
 
+      if (!isCurrent()) {
+         if (result.success) result.data.cleanup();
+         return;
+      }
       setIsDownloading(false);
 
       if (result.success) {
+         pendingDownload.current?.cleanup();
+         pendingDownload.current = result.data;
          setPreparedDownloadData(result.data);
          setShowDownloadReady(true);
       } else {
@@ -327,6 +290,8 @@ export function TryOnResultPage() {
 
       // Try share first on mobile
       const shared = await triggerShare(preparedDownloadData);
+      if (!isCurrent()) return;
+      pendingDownload.current = null;
       if (shared) {
          toast.success(t('tryOn.result.downloadReady'));
       } else {
@@ -341,9 +306,8 @@ export function TryOnResultPage() {
 
    // Cancel download
    const handleCancelDownload = () => {
-      if (preparedDownloadData) {
-         preparedDownloadData.cleanup();
-      }
+      pendingDownload.current?.cleanup();
+      pendingDownload.current = null;
       setPreparedDownloadData(null);
       setShowDownloadReady(false);
    };
@@ -365,6 +329,7 @@ export function TryOnResultPage() {
 
       setIsSubmittingToGallery(true);
       const result = await submitToGallery({ image_id: resultImageId });
+      if (!isCurrent()) return;
       setIsSubmittingToGallery(false);
 
       if (result.success) {
@@ -380,12 +345,17 @@ export function TryOnResultPage() {
    // Future use: const handleAddToCart = () => { toast.success('به سبد خرید اضافه شد'); };
 
    useEffect(() => {
-      if (selectedFile) {
-         const reader = new FileReader();
-         reader.onload = (e) => setOriginalImage(e.target?.result as string);
-         reader.readAsDataURL(selectedFile);
-      }
-   }, [selectedFile]);
+      if (!selectedFile) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+         if (mounted.current && flow.isCurrent()) setOriginalImage(String(reader.result));
+      };
+      reader.readAsDataURL(selectedFile);
+      return () => {
+         reader.onload = null;
+         if (reader.readyState === FileReader.LOADING) reader.abort();
+      };
+   }, [flow, selectedFile]);
 
    // Extract content to avoid duplication
    interface ProductContentProps {
@@ -477,7 +447,7 @@ export function TryOnResultPage() {
                >
                   <div className="flex items-center gap-4">
                      <ShoppingBag size={16} strokeWidth={1} className="text-black/60 group-hover:text-black transition-colors" />
-                     <span className="text-[14px] font-light text-black/80 group-hover:text-black transition-colors tracking-tight">{t('tryOn.result.viewStoreProducts')}</span>
+                     <span className="text-[14px] font-light text-black/80 group-hover:text-black transition-colors tracking-tight">{t('nav.explore')}</span>
                   </div>
                   <ArrowRight size={18} className="rotate-180 opacity-20 group-hover:opacity-100 group-hover:-translate-x-1 transition-all text-black" />
                </button>
@@ -578,7 +548,7 @@ export function TryOnResultPage() {
    };
 
    // Recovery failed state - no result data found
-   if (recoveryFailed && !resultImageUrl) {
+   if (!resultImageUrl) {
       return (
          <div className="h-screen w-full bg-background flex flex-col font-vazirmatn" dir={siteDirection()}>
             <Header />
@@ -666,9 +636,9 @@ export function TryOnResultPage() {
             {/* 3. Left Hero (Image Area) - Desktop Only */}
             <div className="hidden md:block flex-1 h-full bg-secondary relative overflow-hidden group">
                {/* Show result image or shimmer during recovery */}
-               {siteValue(resultImageUrl ? (
+               {siteValue(displaySrc !== undefined ? (
                   <AuthenticatedImage
-                     src={resultImageUrl}
+                     src={displaySrc}
                      alt="Try-On Result"
                      className={`w-full h-full object-cover transition-opacity duration-700 ${showOriginal ? 'opacity-0' : 'opacity-100'}`}
                   />
@@ -714,6 +684,7 @@ export function TryOnResultPage() {
                         </button>
                         <button
                            onClick={() => handleDownload()}
+                           aria-label={t('tryOn.result.saveImage')}
                            disabled={isDownloading}
                            className={`w-12 h-12 rounded-full bg-black/10 backdrop-blur-xl border border-white/20 text-white hover:bg-black/20 flex items-center justify-center transition-all active:scale-90 ${isDownloading ? 'opacity-50 cursor-not-allowed' : ''}`}
                         >
@@ -744,9 +715,9 @@ export function TryOnResultPage() {
                      className={`relative w-full h-[65vh] z-0`}
                   >
                      {/* Show result image only when available */}
-                     {siteValue(resultImageUrl ? (
+                     {siteValue(displaySrc !== undefined ? (
                         <AuthenticatedImage
-                           src={resultImageUrl}
+                           src={displaySrc}
                            alt="Try-On Result"
                            className={`w-full h-full object-cover transition-opacity duration-500 ${showOriginal ? 'opacity-0' : 'opacity-100'}`}
                         />
@@ -792,6 +763,7 @@ export function TryOnResultPage() {
                            </button>
                            <button
                               onClick={(e) => { e.stopPropagation(); handleDownload(); }}
+                              aria-label={t('tryOn.result.saveImage')}
                               disabled={isDownloading}
                               className={`w-10 h-10 rounded-full bg-black/20 backdrop-blur-xl flex items-center justify-center text-white border border-white/10 active:scale-90 ${isDownloading ? 'opacity-50' : ''}`}
                            >
@@ -876,9 +848,9 @@ export function TryOnResultPage() {
                   {/* Full Screen Image Container (Maintains Aspect Ratio) */}
                   <div className="relative max-w-full max-h-[80vh] aspect-[4/5] overflow-hidden rounded-[20px] shadow-2xl border border-white/10">
                      {/* Show result image only when available */}
-                     {siteValue(resultImageUrl ? (
+                     {siteValue(displaySrc !== undefined ? (
                         <AuthenticatedImage
-                           src={resultImageUrl}
+                           src={displaySrc}
                            alt="Try-On Result"
                            className={`w-full h-full object-contain transition-opacity duration-500 ${showOriginal ? 'opacity-0' : 'opacity-100'}`}
                         />
@@ -905,7 +877,8 @@ export function TryOnResultPage() {
                         </button>
                         <button
                            onClick={() => setShowOriginal(true)}
-                           className={`px-10 h-[48px] rounded-full text-[14px] font-bold transition-all ${showOriginal ? 'bg-white text-black shadow-xl' : 'text-white/70 hover:text-white'}`}
+                           disabled={!originalImage}
+                           className={`px-10 h-[48px] rounded-full text-[14px] font-bold transition-all disabled:opacity-40 ${showOriginal ? 'bg-white text-black shadow-xl' : 'text-white/70 hover:text-white'}`}
                         >
                            {t('tryOn.result.before')}
                         </button>
@@ -955,7 +928,7 @@ export function TryOnResultPage() {
 
                      <div className="flex items-center gap-2 text-[11px] font-bold text-foreground/40 uppercase tracking-widest mt-2">
                         <div className="w-1.5 h-1.5 rounded-full bg-foreground/20 animate-pulse" />
-                        {t('tryOn.result.transferringToStore')}
+                        {t('nav.explore')}
                      </div>
                   </motion.div>
                </motion.div>
@@ -980,7 +953,7 @@ export function TryOnResultPage() {
                      <div className="flex flex-col gap-2">
                         <h3 className="text-[18px] font-bold text-foreground">{t('tryOn.result.saveAndExit')}</h3>
                         <p className="text-[14px] text-foreground/70 leading-relaxed font-medium">
-                           {t('tryOn.result.exitDescription')}
+                           {t('tryOn.result.saved')}
                         </p>
                      </div>
 
@@ -989,7 +962,7 @@ export function TryOnResultPage() {
                            onClick={proceedWithExit}
                            className="w-full h-[56px] bg-foreground text-background rounded-full font-bold text-[14px] hover:opacity-90 transition-all active:scale-95 shadow-lg"
                         >
-                           {t('tryOn.result.confirmAndTransfer')}
+                           {t('nav.explore')}
                         </button>
                         <button
                            onClick={() => setShowExitConfirm(false)}

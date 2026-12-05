@@ -19,13 +19,14 @@ import {
   refreshToken,
   storeAuthState,
 } from '@/services/authService';
-import type { AuthContextType, AuthTokens, User } from '@/types/auth';
-import { AUTH_LOGIN_EVENT, AUTH_LOGOUT_EVENT, getStoredTokens } from '@/utils/apiClient';
+import { type AuthContextType, type AuthTokens, type User } from '@/types/auth';
+import { AUTH_LOGIN_EVENT, AUTH_LOGOUT_EVENT, getAuthSessionId, getStoredTokens, isAuthStorageKey } from '@/utils/apiClient';
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -49,77 +50,63 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
+  const ownerRef = useRef(getAuthSessionId());
 
   // ==========================================================================
   // Initialize auth state on mount
   // ==========================================================================
   useEffect(() => {
+    const owner = getAuthSessionId();
+    let mounted = true;
+    const isCurrent = () => mounted && getAuthSessionId() === owner;
+    const restoreSavedUser = () => {
+      if (isCurrent()) setUser(getStoredAuthState()?.user ?? null);
+    };
     const initAuth = async () => {
       try {
-        const storedState = getStoredAuthState();
-
-        if (!storedState?.user || !storedState?.tokens) {
-          // No stored auth - user is logged out
-          setIsInitialized(true);
+        if (!getStoredAuthState()) return;
+        if (isTokenExpired() && !(await refreshToken())) {
+          // Transient failures leave saved credentials available for recovery.
+          restoreSavedUser();
           return;
         }
-
-        // Check if access token is expired
-        if (isTokenExpired()) {
-          console.log('[Auth] Token expired, attempting refresh...');
-
-          // Try to refresh the token
-          const newToken = await refreshToken();
-
-          if (!newToken) {
-            // The refresh helper clears only revoked credentials. A network
-            // outage must not erase the saved login or a newer tab's login.
-            const retained = getStoredAuthState();
-            if (retained?.user && retained.tokens) setUser(retained.user);
-            setIsInitialized(true);
-            return;
-          }
-
-          console.log('[Auth] Token refreshed successfully');
-        }
-
-        // Token is valid (or was just refreshed) - fetch fresh profile
-        console.log('[Auth] Fetching fresh profile...');
-        const profileResult = await authGetProfile();
-
-        if (profileResult.success && profileResult.user) {
-          setUser(profileResult.user);
-          console.log('[Auth] Session restored with fresh profile for:', profileResult.user.name || profileResult.user.phone);
-        } else {
-          // Profile fetch failed but we have stored data - use that
-          const retained = getStoredAuthState();
-          if (retained?.user && retained.tokens) {
-            setUser(retained.user);
-          }
-        }
-      } catch (error) {
-        console.error('[Auth] Init error:', error);
-        const retained = getStoredAuthState();
-        if (retained?.user && retained.tokens) setUser(retained.user);
+        if (!isCurrent()) return;
+        const result = await authGetProfile();
+        if (!isCurrent()) return;
+        if (result.success && result.user) setUser(result.user);
+        else restoreSavedUser();
+      } catch {
+        restoreSavedUser();
       } finally {
-        setIsInitialized(true);
+        if (mounted) setIsInitialized(true);
       }
     };
 
-    initAuth();
-  }, []);
-
-  // ==========================================================================
-  // Listen for forced logout events (e.g., token refresh failure)
-  // ==========================================================================
-  useEffect(() => {
     const handleForcedLogout = () => {
-      console.log('[Auth] Received forced logout event - clearing user state');
-      setUser(null);
+      ownerRef.current = getAuthSessionId();
+      // A replacement login may already be visible when the event is delivered.
+      setUser(getStoredTokens() ? getStoredAuthState()?.user ?? null : null);
+      setIsLoading(false);
+      setIsInitialized(true);
     };
-
+    const handleStorage = (event: StorageEvent) => {
+      if (!isAuthStorageKey(event.key)) return;
+      const nextOwner = getAuthSessionId();
+      if (ownerRef.current !== nextOwner) {
+        ownerRef.current = nextOwner;
+        setIsLoading(false);
+        setIsInitialized(true);
+      }
+      setUser(getStoredAuthState()?.user ?? null);
+    };
     window.addEventListener(AUTH_LOGOUT_EVENT, handleForcedLogout);
-    return () => window.removeEventListener(AUTH_LOGOUT_EVENT, handleForcedLogout);
+    window.addEventListener('storage', handleStorage);
+    void initAuth();
+    return () => {
+      mounted = false;
+      window.removeEventListener(AUTH_LOGOUT_EVENT, handleForcedLogout);
+      window.removeEventListener('storage', handleStorage);
+    };
   }, []);
 
   // ==========================================================================
@@ -131,76 +118,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * Optionally fetches fresh profile to ensure we have latest data
    */
   const login = useCallback(async (userData: User, tokens: AuthTokens) => {
-    // Store auth state and set user immediately for fast UI response
     storeAuthState(userData, tokens);
+    const owner = getAuthSessionId();
+    ownerRef.current = owner;
     setUser(userData);
+    setIsLoading(false);
+    setIsInitialized(true);
     trackAuthEvent({ step: 'login_success' });
-    console.log('[Auth] User logged in:', userData.name || userData.phone);
+    window.dispatchEvent(new CustomEvent(AUTH_LOGIN_EVENT));
 
-    // Notify BasketContext so it can merge the anonymous basket into the user's.
-    try {
-      window.dispatchEvent(new CustomEvent(AUTH_LOGIN_EVENT));
-    } catch {
-      // window unavailable
-    }
-
-    // Fetch fresh profile in background to ensure we have latest data
-    // This is non-blocking - we don't wait for it
-    authGetProfile()
-      .then((result) => {
-        if (result.success && result.user) {
-          setUser(result.user);
-          console.log('[Auth] Profile synced after login');
-        }
-      })
-      .catch(() => {
-        // Profile fetch failed - we already have user data from login
-        console.log('[Auth] Profile sync failed, using login data');
-      });
+    void authGetProfile().then((result) => {
+      if (getAuthSessionId() === owner && result.success && result.user) setUser(result.user);
+    }).catch(() => {
+      // Login data is already available if the profile request fails.
+    });
   }, []);
 
-  /**
-   * Logout user
-   */
   const logout = useCallback(async () => {
-    setIsLoading(true);
+    // authLogout invalidates storage and notifies listeners before yielding.
     try {
       await authLogout();
-    } catch (error) {
-      console.error('[Auth] Logout error:', error);
-    } finally {
-      setUser(null);
       trackAuthEvent({ step: 'logout' });
-      setIsLoading(false);
-      // Notify BasketContext (and other listeners) so user-scoped state is
-      // dropped and the anonymous-session basket is re-hydrated. The forced-
-      // logout path already dispatches this from apiClient; a user-initiated
-      // logout must do the same.
-      try {
-        window.dispatchEvent(new CustomEvent(AUTH_LOGOUT_EVENT));
-      } catch {
-        // window unavailable
-      }
-      console.log('[Auth] User logged out');
+    } catch {
+      console.error('[Auth] Logout failed');
     }
   }, []);
 
-  /**
-   * Update user profile
-   */
   const updateProfile = useCallback(async (name: string) => {
+    const owner = getAuthSessionId();
     setIsLoading(true);
     try {
       const result = await authUpdateProfile(name);
-      if (result.success && result.user) {
-        setUser(result.user);
-      } else {
-        throw new Error(result.error || siteText("خطا در به‌روزرسانی پروفایل"));
-      }
+      if (getAuthSessionId() !== owner) return;
+      if (result.success && result.user) setUser(result.user);
+      else throw new Error(result.error || siteText("خطا در به‌روزرسانی پروفایل"));
     } finally {
-      setIsLoading(false);
+      if (getAuthSessionId() === owner) setIsLoading(false);
     }
-  }, []);
+  }, [siteText]);
 
   /**
    * Get current access token (for manual use if needed)

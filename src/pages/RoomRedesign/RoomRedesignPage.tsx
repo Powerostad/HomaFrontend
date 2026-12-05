@@ -7,7 +7,7 @@ import { History, Loader2, Plus } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { StudioResultView } from '../Studio/ResultPage';
+import { StudioResultView } from '../Studio/result/StudioResultView';
 import { ExecutionPanel } from './components/ExecutionPanel';
 import { SessionDiagnostics } from './components/SessionDiagnostics';
 import { StudioImageExport } from './components/StudioImageExport';

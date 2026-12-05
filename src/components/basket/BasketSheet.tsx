@@ -16,12 +16,11 @@ import {
   Store,
   Trash2,
 } from 'lucide-react';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import { useBasket } from '../../context/AppProviders';
-import type { BasketItem, CheckoutChange, CheckoutResult } from '../../types/basket';
+import type { BasketItem } from '../../types/basket';
 import { formatPriceFromRial, toLocalizedDigits } from '../../utils/formatters';
 import { Button } from '../ui/button';
 import {
@@ -30,8 +29,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '../ui/sheet';
-import { CheckoutConfirmModal } from './CheckoutConfirmModal';
-import { CheckoutReviewModal } from './CheckoutReviewModal';
+import { useBasketCheckout } from './useBasketCheckout';
 
 function BasketLine({
   item,
@@ -154,46 +152,18 @@ export function BasketSheet() {
     closeBasket,
     itemCount,
     totalRial,
-    isMutating,
-    checkout,
-    confirmCheckout,
   } = useBasket();
-
-  const [checkoutResult, setCheckoutResult] = useState<CheckoutResult | null>(
-    null
-  );
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
-  // Review step (price/availability drift since add) — remembers which shop
-  // scope to re-run once the user confirms.
-  const [reviewChanges, setReviewChanges] = useState<CheckoutChange[]>([]);
-  const [reviewOpen, setReviewOpen] = useState(false);
-  const [reviewShopId, setReviewShopId] = useState<number | undefined>(undefined);
-
-  const runCheckout = async (shopId?: number, acceptChanges = false) => {
-    const result = await checkout(undefined, shopId, acceptChanges);
-    if (!result) return;
-    if (result.requires_review) {
-      setReviewChanges(result.changes);
-      setReviewShopId(shopId);
-      setReviewOpen(true);
-      return;
-    }
-    if (result.total_items > 0) {
-      setCheckoutResult(result);
-      setCheckoutOpen(true);
-    }
-  };
-
-  const handleConfirmReview = async () => {
-    setReviewOpen(false);
-    await runCheckout(reviewShopId, true);
-  };
+  const { start, cancel, busy, dialogs, fallbackFocus } = useBasketCheckout();
 
   const isEmpty = itemCount === 0;
+  const close = () => {
+    cancel();
+    closeBasket();
+  };
 
   return (
     <>
-      <Sheet open={isOpen} onOpenChange={(o) => !o && closeBasket()}>
+      <Sheet open={isOpen} onOpenChange={(o) => !o && close()}>
         <SheetContent
           side="left"
           className="w-full sm:max-w-md flex flex-col p-0 z-modal"
@@ -202,14 +172,16 @@ export function BasketSheet() {
           closeLabel={siteText('بستن')}
         >
           <SheetHeader className="px-5 py-4 border-b border-subtle">
-            <SheetTitle className="flex items-center gap-2">
-              <ShoppingBag size={18} />
-              {t('basket.title', 'سبد خرید')}
-              {siteValue(!isEmpty && (
-                <span className="text-sm text-content-muted font-normal">
-                  ({siteValue(toLocalizedDigits(itemCount))})
-                </span>
-              ))}
+            <SheetTitle asChild className="flex items-center gap-2">
+              <h2 ref={fallbackFocus} tabIndex={-1}>
+                <ShoppingBag size={18} />
+                {t('basket.title', 'سبد خرید')}
+                {siteValue(!isEmpty && (
+                  <span className="text-sm text-content-muted font-normal">
+                    ({siteValue(toLocalizedDigits(itemCount))})
+                  </span>
+                ))}
+              </h2>
             </SheetTitle>
           </SheetHeader>
 
@@ -221,7 +193,7 @@ export function BasketSheet() {
               </p>
               <a
                 href="/#how-it-works"
-                onClick={closeBasket}
+                onClick={close}
                 className="text-sm font-medium underline underline-offset-4"
               >
                 {siteText('دیدن نمونه‌های خرید')}
@@ -238,9 +210,9 @@ export function BasketSheet() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => runCheckout(group.shop_id)}
-                      disabled={isMutating}
-                      className="text-xs text-brand-primary font-medium disabled:opacity-50"
+                      onClick={(event) => start(event.currentTarget, { shopId: group.shop_id })}
+                      aria-disabled={busy}
+                      className="text-xs text-brand-primary font-medium aria-disabled:opacity-50"
                     >
                       {t('basket.checkoutShop', 'خرید از این فروشگاه')}
                     </button>
@@ -270,11 +242,12 @@ export function BasketSheet() {
                 </span>
               </div>
               <Button
-                className="w-full"
-                disabled={isMutating}
-                onClick={() => runCheckout()}
+                type="button"
+                className="w-full aria-disabled:opacity-50"
+                aria-disabled={busy}
+                onClick={(event) => start(event.currentTarget)}
               >
-                {siteValue(isMutating ? (
+                {siteValue(busy ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : null)}
                 {t('basket.checkout', 'تکمیل خرید')}
@@ -282,7 +255,7 @@ export function BasketSheet() {
               <button
                 type="button"
                 onClick={() => {
-                  closeBasket();
+                  close();
                   navigate('/basket');
                 }}
                 className="w-full text-center text-xs text-content-muted hover:text-content-secondary"
@@ -294,20 +267,7 @@ export function BasketSheet() {
         </SheetContent>
       </Sheet>
 
-      <CheckoutReviewModal
-        changes={reviewChanges}
-        open={reviewOpen}
-        busy={isMutating}
-        onClose={() => setReviewOpen(false)}
-        onConfirm={() => void handleConfirmReview()}
-      />
-
-      <CheckoutConfirmModal
-        result={checkoutResult}
-        open={checkoutOpen}
-        onClose={() => setCheckoutOpen(false)}
-        onConfirmed={() => void confirmCheckout()}
-      />
+      {dialogs}
     </>
   );
 }

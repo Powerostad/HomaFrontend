@@ -8,7 +8,7 @@ import { PublicChromeHeader } from './PublicChrome';
 import { Footer } from '../components/Footer';
 import { createPublicI18n } from './i18n';
 import { escapeHtml } from './metadata';
-import { AppProvider } from '../context/AppContext';
+import { AppProviders } from '../context/AppProviders';
 import { PublicShowcase, showcaseSeo } from '../pages/Explore/PublicShowcase';
 import { ContactPage } from '../pages/Contact/Page';
 import { FAQPage } from '../pages/FAQ/Page';
@@ -33,7 +33,7 @@ export function renderMarketingDocument(path: keyof typeof pages, template: stri
   const page = pages[path];
   const i18n = createPublicI18n();
   const content = path === '/' ? <SeoProductLandingPage /> : path === '/hosts' ? <><PublicChromeHeader /><div className="h-[64px] md:h-[80px]" /><main><HostsLandingContent /></main><Footer /></> : path === '/explore' ? <PublicShowcase staticDocument /> : path === '/contact' ? <ContactPage staticDocument /> : path === '/faq' ? <FAQPage staticDocument /> : <CollaborationPage staticDocument />;
-  const markup = renderToStaticMarkup(<StaticRouter location={path}><I18nextProvider i18n={i18n}><AppProvider>{content}</AppProvider></I18nextProvider></StaticRouter>);
+  const markup = renderToStaticMarkup(<StaticRouter location={path}><I18nextProvider i18n={i18n}><AppProviders>{content}</AppProviders></I18nextProvider></StaticRouter>);
   const canonical = `https://myhoma.ir${path}`;
   const schema = JSON.stringify([
     { '@context': 'https://schema.org', '@type': 'Organization', '@id': 'https://myhoma.ir/#organization', name: 'هما', alternateName: 'HOMA', url: 'https://myhoma.ir/', logo: 'https://myhoma.ir/icons/homa-icon-512.png', description: homepageMetadata.description },

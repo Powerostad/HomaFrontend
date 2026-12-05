@@ -127,6 +127,38 @@ describe('API-PAYMENT — checkout and receipt recovery', () => {
     expect(host.querySelector('[role=status]')?.textContent).toContain('2 اعتبار به حساب اضافه شد');
   });
 
+  it.each(['zibal', 'sizpay'])('retries a failed %s receipt lookup with GET and then shows the paid receipt', async gateway => {
+    const purchase = '12345678-abcd-abcd-abcd-123456789abc';
+    const statusPath = `/payments/${gateway}/status/${purchase}/`;
+    let finish!: (response: Awaited<ReturnType<typeof apiGet>>) => void;
+    vi.mocked(apiGet)
+      .mockResolvedValueOnce({ success: false, statusCode: 503 })
+      .mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    await mount(`/studio?paymentGateway=${gateway}&creditPurchase=${purchase}`);
+    expect(host.querySelector('[role=status]')?.textContent).toContain('وضعیت پرداخت بررسی نشد');
+    expect(host.textContent).not.toContain('پرداخت تأیید نشده');
+    expect(host.querySelector('a[href*="view=credits"]')).toBeNull();
+    expect(host.querySelector('button')?.textContent).toBe('بررسی دوبارهٔ پرداخت');
+    await act(async () => host.querySelector('button')!.click());
+    expect(host.querySelector('[role=status]')?.textContent).toContain('در حال بررسی وضعیت پرداخت');
+    expect(host.querySelector('button')?.disabled).toBe(true);
+    await act(async () => host.querySelector('button')!.click());
+    expect(vi.mocked(apiGet).mock.calls.map(([path]) => path)).toEqual([statusPath, statusPath]);
+    await act(async () => finish({ success: true, data: { status: 'paid', credits: 2, balance: 3 } }));
+    expect(host.querySelector('[role=status]')?.textContent).toContain('پرداخت تأیید شد');
+    expect(host.textContent).toContain('2 اعتبار به حساب اضافه شد');
+    expect(apiPost).not.toHaveBeenCalled();
+  });
+
+  it.each(['', 'invalid'])('does not request a receipt or expose checkout for creditPurchase=%s', async purchase => {
+    await mount('/studio?paymentGateway=zibal&creditPurchase=' + purchase);
+    expect(host.querySelector('[role=status]')?.textContent).toContain('خطا در دریافت اطلاعات');
+    expect(host.querySelector('button')).toBeNull();
+    expect(host.querySelector('a')?.getAttribute('href')).toBe('/studio');
+    expect(apiGet).not.toHaveBeenCalled();
+    expect(apiPost).not.toHaveBeenCalled();
+  });
+
   it('lets the user verify a pending Zibal payment without creating a new checkout', async () => {
     vi.mocked(apiGet).mockImplementation(async endpoint => ({
       success: true, data: endpoint.includes('/status/') ? { status: 'pending', credits: 2 } : offer,

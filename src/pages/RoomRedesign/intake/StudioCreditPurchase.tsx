@@ -22,45 +22,62 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
   fullPage?: boolean;
   requiresSignIn?: boolean;
 } = {}) {
-  const { siteText: copy, siteDirection, siteLocale } = useSiteTranslation();
   const [params] = useSearchParams();
   const purchaseId = params.get('creditPurchase');
   const receiptEndpoint = params.get('paymentGateway') === 'zibal' ? endpoint : '/payments/sizpay';
+  return <CreditPurchaseContent key={JSON.stringify([purchaseId, receiptEndpoint, requiresSignIn])}
+    {...{ fullPage, requiresSignIn, purchaseId, receiptEndpoint }} />;
+}
+
+function CreditPurchaseContent({ fullPage, requiresSignIn, purchaseId, receiptEndpoint }: {
+  fullPage: boolean;
+  requiresSignIn: boolean;
+  purchaseId: string | null;
+  receiptEndpoint: string;
+}) {
+  const { siteText: copy, siteDirection, siteLocale } = useSiteTranslation();
+  const isReceipt = purchaseId !== null;
   const [offer, setOffer] = useState<Offer>();
   const [receipt, setReceipt] = useState<Receipt>();
+  const [receiptLookupFailed, setReceiptLookupFailed] = useState(false);
+  const [receiptAttempt, setReceiptAttempt] = useState(0);
   const [error, setError] = useState('');
   const [paying, setPaying] = useState(false);
   const [loadingOffer, setLoadingOffer] = useState(true);
   const [checkingReceipt, setCheckingReceipt] = useState(false);
   const statusPath = purchaseId && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(purchaseId)
     ? receiptEndpoint + '/status/' + purchaseId + '/' : null;
-  const canRetryReceipt = receiptEndpoint === endpoint && !!statusPath && receipt?.status === 'pending';
+  const showLookupRetry = !!statusPath && (receiptLookupFailed || (receiptAttempt > 0 && !receipt));
+  const canVerifyPayment = receiptEndpoint === endpoint && !!statusPath && receipt?.status === 'pending';
   const paid = receipt?.status === 'paid';
   const pending = useRef(false);
   const number = new Intl.NumberFormat(siteLocale());
   const formatPrice = (value: number) => copy('{{price}} تومان', { price: number.format(value / 10) });
 
   useEffect(() => {
-    if (requiresSignIn) return;
+    if (requiresSignIn || isReceipt) return;
     const controller = new AbortController();
-    setReceipt(undefined);
-    setError('');
-    if (!purchaseId) {
-      setLoadingOffer(true);
-      void apiGet<Offer>(endpoint + '/offer/', undefined, { signal: controller.signal }).then(response => {
-        if (!controller.signal.aborted) {
-          setOffer(response.success ? response.data : undefined);
-          setLoadingOffer(false);
-        }
-      });
-    }
-    if (statusPath) {
-      void apiGet<Receipt>(statusPath, undefined, { signal: controller.signal }).then(response => {
-        if (!controller.signal.aborted) setReceipt(response.success && response.data ? response.data : { status: 'unknown', credits: 0 });
-      });
-    } else if (purchaseId) setReceipt({ status: 'unknown', credits: 0 });
+    void apiGet<Offer>(endpoint + '/offer/', undefined, { signal: controller.signal }).then(response => {
+      if (!controller.signal.aborted) {
+        setOffer(response.success ? response.data : undefined);
+        setLoadingOffer(false);
+      }
+    });
     return () => controller.abort();
-  }, [purchaseId, statusPath, requiresSignIn]);
+  }, [isReceipt, requiresSignIn]);
+
+  useEffect(() => {
+    if (requiresSignIn || !statusPath) return;
+    const controller = new AbortController();
+    void apiGet<Receipt>(statusPath, undefined, { signal: controller.signal }).then(response => {
+      if (controller.signal.aborted) return;
+      if (response.success && response.data) setReceipt(response.data);
+      else setReceiptLookupFailed(true);
+    }).catch(() => {
+      if (!controller.signal.aborted) setReceiptLookupFailed(true);
+    });
+    return () => controller.abort();
+  }, [receiptAttempt, requiresSignIn, statusPath]);
 
   useEffect(() => {
     const restore = (event: PageTransitionEvent) => {
@@ -95,8 +112,13 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
     link.remove();
   }
 
-  async function retryReceipt() {
-    if (!statusPath || checkingReceipt) return;
+  function retryLookup() {
+    setReceiptLookupFailed(false);
+    setReceiptAttempt(attempt => attempt + 1);
+  }
+
+  async function verifyPayment() {
+    if (!statusPath || !canVerifyPayment || checkingReceipt) return;
     setCheckingReceipt(true);
     setError('');
     try {
@@ -111,22 +133,25 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
   const direction = siteDirection();
   const Back = direction === 'rtl' ? ArrowRight : ArrowLeft;
   const Next = direction === 'rtl' ? ArrowLeft : ArrowRight;
-  const heading = copy(purchaseId ? 'رسید پرداخت' : 'خرید اعتبار طراحی');
+  const heading = copy(isReceipt ? 'رسید پرداخت' : 'خرید اعتبار طراحی');
   const paidAt = receipt?.paid_at ? new Date(receipt.paid_at) : undefined;
-  const StatusIcon = paid ? Check : canRetryReceipt || !receipt ? Clock3 : X;
+  const loadingReceipt = !!statusPath && !receipt && !receiptLookupFailed;
+  const StatusIcon = paid ? Check : canVerifyPayment || loadingReceipt ? Clock3 : X;
   const content = (
     <section className="scp-card" aria-label={heading} aria-busy={paying || checkingReceipt}>
-      {requiresSignIn ? <p className="scp-muted">{copy(purchaseId
+      {requiresSignIn ? <p className="scp-muted">{copy(isReceipt
         ? 'برای مشاهدهٔ رسید، وارد حساب هما شو.'
-        : 'برای بررسی سفارش و پرداخت، وارد حساب هما شو.')}</p> : purchaseId ? (
+        : 'برای بررسی سفارش و پرداخت، وارد حساب هما شو.')}</p> : isReceipt ? (
         <>
           <div className="scp-receipt-status" data-status={paid ? 'paid' : 'other'} role="status">
             <span className="scp-state-icon"><StatusIcon size={19} aria-hidden="true" /></span>
-            <h2>{copy(!receipt ? 'در حال بررسی وضعیت پرداخت…' : paid ? 'پرداخت تأیید شد'
-              : canRetryReceipt ? 'در انتظار تأیید پرداخت' : 'پرداخت تأیید نشده است')}</h2>
+            <h2>{copy(!statusPath ? 'خطا در دریافت اطلاعات'
+              : receiptLookupFailed ? 'وضعیت پرداخت بررسی نشد. دوباره تلاش کن.'
+              : loadingReceipt ? 'در حال بررسی وضعیت پرداخت…' : paid ? 'پرداخت تأیید شد'
+              : canVerifyPayment ? 'در انتظار تأیید پرداخت' : 'پرداخت تأیید نشده است')}</h2>
             {receipt && <p className="scp-muted">{paid
               ? copy('{{count}} اعتبار به حساب اضافه شد.', { count: number.format(receipt.credits) })
-              : copy(canRetryReceipt ? 'اگر پرداخت را انجام داده‌ای، وضعیت را دوباره بررسی کن.'
+              : copy(canVerifyPayment ? 'اگر پرداخت را انجام داده‌ای، وضعیت را دوباره بررسی کن.'
                 : 'اگر مبلغی کسر شده، وضعیت را با پشتیبانی پیگیری کن.')}</p>}
           </div>
           {paid && receipt && (
@@ -142,9 +167,13 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
               </div>}
             </dl>
           )}
-          {canRetryReceipt ? (
-            <Button type="button" className="scp-action" onClick={retryReceipt} disabled={checkingReceipt}>
-              {copy(checkingReceipt ? 'در حال بررسی وضعیت پرداخت…' : 'بررسی دوبارهٔ پرداخت')}
+          {showLookupRetry || canVerifyPayment ? (
+            <Button type="button" className="scp-action" onClick={showLookupRetry ? retryLookup : verifyPayment} disabled={checkingReceipt || loadingReceipt}>
+              {copy(checkingReceipt || loadingReceipt ? 'در حال بررسی وضعیت پرداخت…' : 'بررسی دوبارهٔ پرداخت')}
+            </Button>
+          ) : !statusPath ? (
+            <Button asChild className="scp-action">
+              <Link to="/studio">{copy('بازگشت به استودیو')} <Next size={16} aria-hidden="true" /></Link>
             </Button>
           ) : receipt && (
             <Button asChild className="scp-action">

@@ -16,7 +16,7 @@ import {
 import "./public.css";
 import type { PublicPageData, PublicProduct } from "./types";
 
-type AppProviderComponent = ComponentType<{ children: ReactNode }>;
+type AppProvidersComponent = ComponentType<{ children: ReactNode }>;
 
 function UnavailablePage() {
   const { siteText, siteDirection } = useSiteTranslation();
@@ -50,7 +50,7 @@ function SeoHeader() {
 /**
  * Route dispatcher. It selects the crawler-safe public components that render
  * complete content from server data (no router hooks, no browser globals).
- * After hydration, the AppProvider enables the commerce slots on product pages
+ * After hydration, AppProviders enables the commerce slots on product pages
  * and the full interactive chrome takes over client-side.
  */
 export function PublicPage({
@@ -64,12 +64,12 @@ export function PublicPage({
 }) {
   const { siteText, siteValue, siteDirection } = useSiteTranslation();
   const { i18n } = useTranslation();
-  const [AppProvider, setAppProvider] = useState<AppProviderComponent | null>(null);
+  const [BrowserProviders, setBrowserProviders] = useState<AppProvidersComponent | null>(null);
 
   useEffect(() => {
     let active = true;
-    void import("../context/AppContext").then(({ AppProvider: BrowserAppProvider }) => {
-      if (active) setAppProvider(() => BrowserAppProvider);
+    void import("../context/AppProviders").then(({ AppProviders }) => {
+      if (active) setBrowserProviders(() => AppProviders);
     });
     return () => { active = false; };
   }, []);
@@ -108,5 +108,5 @@ export function PublicPage({
     </div>
   );
 
-  return AppProvider ? <AppProvider>{siteValue(shell)}</AppProvider> : shell;
+  return BrowserProviders ? <BrowserProviders>{siteValue(shell)}</BrowserProviders> : shell;
 }

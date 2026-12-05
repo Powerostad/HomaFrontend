@@ -9,12 +9,26 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
-      - run: docker build -f deploy/openai/Dockerfile -t homa-seo:ci .
-      - run: node scripts/seo-http-check.mjs homa-seo:ci
+      - name: Install dependencies
+        id: dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      # Run each gate even if an earlier gate fails, without masking failures.
+      - name: Test
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: npm test
+      - name: Build
+        id: build
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: npm run build
+      - name: Build Docker image
+        id: docker
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: docker build -f deploy/openai/Dockerfile -t homa-seo:ci .
+      - name: Check HTTP contract
+        if: ${{ !cancelled() && steps.docker.outcome == 'success' }}
+        run: node scripts/seo-http-check.mjs homa-seo:ci
       - uses: actions/upload-artifact@v4
         if: always()
         with:

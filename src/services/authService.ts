@@ -5,7 +5,6 @@ import { siteText } from '@/i18n/siteCopy';
  */
 
 import {
-  AUTH_STORAGE_KEYS,
   transformBackendUser,
   type AuthTokens,
   type BackendUser,
@@ -25,16 +24,10 @@ import {
   type StoredAuthState,
   type User,
 } from '@/types/auth';
-import { apiGet, apiPost, apiPut, clearAuthData, getRefreshToken, refreshAccessToken, setStoredTokens } from '@/utils/apiClient';
-
-// =============================================================================
-// Constants
-// =============================================================================
-
-/**
- * Access token expiry time in milliseconds (30 minutes)
- */
-const ACCESS_TOKEN_EXPIRY_MS = 30 * 60 * 1000;
+import {
+  apiGet, apiPost, apiPut, clearAuthData, getAuthSessionId, getRefreshToken,
+  installAuthSession, readStoredAuthState, refreshAccessToken, storeSessionUser,
+} from '@/utils/apiClient';
 
 // =============================================================================
 // Phone Number Utilities
@@ -89,40 +82,21 @@ export function formatPhoneForAPI(phone: string): string {
  * Store complete auth state (user + tokens + expiry)
  */
 export function storeAuthState(user: User, tokens: AuthTokens): void {
-  const state: StoredAuthState = {
-    user,
-    tokens,
-    expiresAt: Date.now() + ACCESS_TOKEN_EXPIRY_MS,
-  };
-
-  localStorage.setItem(AUTH_STORAGE_KEYS.AUTH_STATE, JSON.stringify(state));
-  setStoredTokens(tokens);
+  installAuthSession(tokens, user);
 }
 
 /**
  * Get stored auth state
  */
 export function getStoredAuthState(): StoredAuthState | null {
-  try {
-    const stateJson = localStorage.getItem(AUTH_STORAGE_KEYS.AUTH_STATE);
-    if (!stateJson) return null;
-
-    const state = JSON.parse(stateJson) as StoredAuthState;
-    return state;
-  } catch {
-    return null;
-  }
+  return readStoredAuthState();
 }
 
 /**
  * Update stored user data (without changing tokens)
  */
 export function updateStoredUser(user: User): void {
-  const state = getStoredAuthState();
-  if (state) {
-    state.user = user;
-    localStorage.setItem(AUTH_STORAGE_KEYS.AUTH_STATE, JSON.stringify(state));
-  }
+  storeSessionUser(user, getAuthSessionId());
 }
 
 /**
@@ -180,6 +154,7 @@ export async function sendOTP(phone: string): Promise<OTPSendResult> {
 export async function verifyOTP(phone: string, otpCode: string): Promise<OTPVerifyResult> {
   const normalizedPhone = formatPhoneForAPI(phone);
 
+  const owner = getAuthSessionId();
   const response = await apiPost<OTPVerifyResponse>(
     '/users/otp/verify/',
     {
@@ -189,6 +164,8 @@ export async function verifyOTP(phone: string, otpCode: string): Promise<OTPVeri
     },
     { skipAuth: true, skipRetryOn401: true }
   );
+
+  if (owner !== getAuthSessionId()) return { success: false };
 
   if (response.success && response.data) {
     const user = transformBackendUser(response.data.user);
@@ -307,6 +284,7 @@ export async function setPassword(
 ): Promise<SetPasswordResult> {
   const normalizedPhone = formatPhoneForAPI(phone);
 
+  const owner = getAuthSessionId();
   const response = await apiPost<SetPasswordResponse>(
     '/users/password/set/',
     {
@@ -316,6 +294,8 @@ export async function setPassword(
     },
     { skipAuth: true, skipRetryOn401: true }
   );
+
+  if (owner !== getAuthSessionId()) return { success: false };
 
   if (response.success && response.data) {
     const user = transformBackendUser(response.data.user);
@@ -365,6 +345,7 @@ export async function setPassword(
 export async function loginWithPassword(phone: string, password: string): Promise<LoginResult> {
   const normalizedPhone = formatPhoneForAPI(phone);
 
+  const owner = getAuthSessionId();
   const response = await apiPost<LoginResponse>(
     '/users/login/',
     {
@@ -373,6 +354,8 @@ export async function loginWithPassword(phone: string, password: string): Promis
     },
     { skipAuth: true, skipRetryOn401: true }
   );
+
+  if (owner !== getAuthSessionId()) return { success: false };
 
   if (response.success && response.data) {
     const user = transformBackendUser(response.data.user);
@@ -495,13 +478,8 @@ export async function resetPassword(
  * Refresh access token
  */
 export async function refreshToken(): Promise<string | null> {
-  // Delegate to apiClient's single-flight refresh. Having a second, independent
-  // refresh implementation here caused concurrent refreshes (e.g. AuthContext
-  // init + a 401 retry) to each consume the single-use (rotated) refresh token;
-  // the loser then cleared the auth that the winner had just refreshed, leaving
-  // every following request unauthenticated (401 loop). One shared refresh
-  // (which also stores tokens + AUTH_STATE expiry and clears auth on failure)
-  // removes that race.
+  // Share the API client's refresh flight with 401 recovery so both callers
+  // use the same rotation, expiry update, and definitive-rejection handling.
   return refreshAccessToken();
 }
 
@@ -513,11 +491,14 @@ export async function refreshToken(): Promise<string | null> {
  * Get current user profile
  */
 export async function getProfile(): Promise<ProfileResult> {
+  const owner = getAuthSessionId();
   const response = await apiGet<BackendUser>('/users/profile/');
+
+  if (owner !== getAuthSessionId()) return { success: false };
 
   if (response.success && response.data) {
     const user = transformBackendUser(response.data);
-    updateStoredUser(user);
+    storeSessionUser(user, owner);
     return {
       success: true,
       user,
@@ -534,11 +515,14 @@ export async function getProfile(): Promise<ProfileResult> {
  * Update user profile
  */
 export async function updateProfile(name: string): Promise<ProfileResult> {
+  const owner = getAuthSessionId();
   const response = await apiPut<BackendUser>('/users/profile/', { name });
+
+  if (owner !== getAuthSessionId()) return { success: false };
 
   if (response.success && response.data) {
     const user = transformBackendUser(response.data);
-    updateStoredUser(user);
+    storeSessionUser(user, owner);
     return {
       success: true,
       user,
@@ -576,7 +560,7 @@ export async function logout(allDevices: boolean = false): Promise<void> {
   }
 
   // Always clear local auth data
-  clearAuthData();
+  clearAuthData(true);
 }
 
 // =============================================================================

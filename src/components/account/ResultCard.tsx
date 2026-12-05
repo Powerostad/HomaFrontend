@@ -2,6 +2,7 @@ import { useSiteTranslation } from '@/i18n/siteCopy';
 import { MoreVertical, Pin, PinOff, Share2, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { AuthenticatedImage } from '../figma/AuthenticatedImage';
 
 interface ResultCardProps {
@@ -14,15 +15,18 @@ interface ResultCardProps {
     timestamp: string;
     isPinned: boolean;
   };
-  onDelete: (id: string) => void;
-  onShare: (id: string) => void;
+  onDelete: () => void;
+  isDeleting: boolean;
+  onShare: (trigger: HTMLButtonElement | null) => void;
   onTogglePin: (id: string) => void;
   onClick: (id: string) => void;
 }
 
-export function ResultCard({ result, onDelete, onShare, onTogglePin, onClick }: ResultCardProps) {
+export function ResultCard({ result, onDelete, isDeleting, onShare, onTogglePin, onClick }: ResultCardProps) {
   const { siteText, siteValue } = useSiteTranslation();
+  const { t } = useTranslation();
   const [showMenu, setShowMenu] = React.useState(false);
+  const menuButton = React.useRef<HTMLButtonElement>(null);
 
   return (
     <motion.div 
@@ -82,7 +86,10 @@ export function ResultCard({ result, onDelete, onShare, onTogglePin, onClick }: 
 
         {/* Menu */}
         <div className="relative">
-          <button 
+          <button
+            ref={menuButton}
+            aria-label={t('nav.menu')}
+            aria-expanded={showMenu}
             onClick={(e) => {
               e.stopPropagation();
               setShowMenu(!showMenu);
@@ -117,7 +124,7 @@ export function ResultCard({ result, onDelete, onShare, onTogglePin, onClick }: 
                     <span className="text-[13px] font-bold">{siteValue(result.isPinned ? siteText("حذف از پین") : siteText("پین کردن"))}</span>
                   </button>
                   <button 
-                    onClick={() => { onShare(result.id); setShowMenu(false); }}
+                    onClick={() => { onShare(menuButton.current); setShowMenu(false); }}
                     className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-secondary transition-colors text-right"
                   >
                     <Share2 size={16} />
@@ -125,8 +132,9 @@ export function ResultCard({ result, onDelete, onShare, onTogglePin, onClick }: 
                   </button>
                   <div className="h-[1px] bg-border mx-2 my-1" />
                   <button 
-                    onClick={() => { onDelete(result.id); setShowMenu(false); }}
-                    className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-destructive/10 text-destructive transition-colors text-right"
+                    onClick={() => { onDelete(); setShowMenu(false); }}
+                    disabled={isDeleting}
+                    className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-destructive/10 disabled:opacity-50 text-destructive transition-colors text-right"
                   >
                     <Trash2 size={16} />
                     <span className="text-[13px] font-bold">{siteText("حذف طرح")}</span>

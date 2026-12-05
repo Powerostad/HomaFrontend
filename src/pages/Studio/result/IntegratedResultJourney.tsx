@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { toLocalizedDigits } from '@/utils/formatters';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import type { JourneyFinding } from '../../RoomRedesign/services/resultJourney';
@@ -36,6 +37,8 @@ export function AnalysisGuide({ findings, image, onClose, onProduct }: {
   findings: JourneyFinding[]; image: string; onClose: () => void; onProduct?: (key: string) => void;
 }) {
   const { siteText: copy } = useSiteTranslation();
+  const { i18n } = useTranslation();
+  const direction = i18n.dir();
   const [index, setIndex] = useState(0);
   const body = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -46,7 +49,7 @@ export function AnalysisGuide({ findings, image, onClose, onProduct }: {
   return <Dialog.Root open onOpenChange={open => { if (!open) onClose(); }}>
     <Dialog.Portal>
       <Dialog.Overlay className="homa-analysis-backdrop" />
-      <Dialog.Content className="homa-analysis-sheet homa-v9" dir="rtl" aria-modal="true" onOpenAutoFocus={event => { event.preventDefault(); title.current?.focus({ preventScroll: true }); }} onCloseAutoFocus={event => event.preventDefault()}>
+      <Dialog.Content className="homa-analysis-sheet homa-v9" dir={direction} aria-modal="true" onOpenAutoFocus={event => { event.preventDefault(); title.current?.focus({ preventScroll: true }); }} onCloseAutoFocus={event => event.preventDefault()}>
         <div className="homa-analysis-grab" aria-hidden="true" />
         <header><span>HOMA / DESIGN NOTES</span><button type="button" onClick={onClose}>{copy('رد کردن')}</button></header>
         <Dialog.Description className="sr-only">{copy('مرور مرحله‌به‌مرحلهٔ تصمیم‌های واقعی طراحی')}</Dialog.Description>
@@ -62,7 +65,7 @@ export function AnalysisGuide({ findings, image, onClose, onProduct }: {
           </dl>
           {current.purchaseKey && onProduct && <button type="button" className="homa-analysis-related" onClick={() => onProduct(current.purchaseKey!)}>{copy('دیدن محصول مرتبط')}</button>}
         </div>
-        <footer><button type="button" disabled={!index} onClick={() => setIndex(value => Math.max(0, value - 1))}>{copy('قبلی')}</button><button type="button" onClick={() => index === findings.length - 1 ? onClose() : setIndex(value => value + 1)}>{copy(index === findings.length - 1 ? 'دیدن پیشنهادهای محصول' : 'تحلیل بعدی')}<span aria-hidden="true">←</span></button></footer>
+        <footer><button type="button" disabled={!index} onClick={() => setIndex(value => Math.max(0, value - 1))}>{copy('قبلی')}</button><button type="button" onClick={() => index === findings.length - 1 ? onClose() : setIndex(value => value + 1)}>{copy(index === findings.length - 1 ? 'دیدن پیشنهادهای محصول' : 'تحلیل بعدی')}<span aria-hidden="true">{direction === 'rtl' ? '←' : '→'}</span></button></footer>
       </Dialog.Content>
     </Dialog.Portal>
   </Dialog.Root>;

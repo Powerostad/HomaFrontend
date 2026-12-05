@@ -13,16 +13,14 @@ import {
   Store,
   Trash2,
 } from 'lucide-react';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import { CheckoutConfirmModal } from '../../components/basket/CheckoutConfirmModal';
+import { useBasketCheckout } from '../../components/basket/useBasketCheckout';
 import { Footer } from '../../components/Footer';
 import { Header } from '../../components/Header';
 import { Button } from '../../components/ui/button';
 import { useBasket } from '../../context/AppProviders';
-import type { CheckoutResult } from '../../types/basket';
 import { formatPriceFromRial, toLocalizedDigits } from '../../utils/formatters';
 
 export function BasketPage() {
@@ -34,27 +32,12 @@ export function BasketPage() {
     isLoading,
     itemCount,
     totalRial,
-    isMutating,
     updateQuantity,
     removeItem,
     acceptPrice,
     clear,
-    checkout,
-    confirmCheckout,
   } = useBasket();
-
-  const [checkoutResult, setCheckoutResult] = useState<CheckoutResult | null>(
-    null
-  );
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
-
-  const runCheckout = async (shopId?: number) => {
-    const result = await checkout(undefined, shopId);
-    if (result && result.total_items > 0) {
-      setCheckoutResult(result);
-      setCheckoutOpen(true);
-    }
-  };
+  const { start, busy, dialogs, fallbackFocus } = useBasketCheckout();
 
   const isEmpty = itemCount === 0;
 
@@ -64,7 +47,7 @@ export function BasketPage() {
 
       <main className="mx-auto px-6 md:px-12 py-8" style={{ maxWidth: 'var(--max-width-content)' }}>
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-xl font-semibold text-content-primary flex items-center gap-2">
+          <h1 ref={fallbackFocus} tabIndex={-1} className="text-xl font-semibold text-content-primary flex items-center gap-2">
             <ShoppingBag size={22} strokeWidth={1.5} />
             {t('basket.title', 'سبد خرید')}
             {siteValue(!isEmpty && (
@@ -114,9 +97,9 @@ export function BasketPage() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => runCheckout(group.shop_id)}
-                      disabled={isMutating}
-                      className="text-xs text-brand-primary font-medium disabled:opacity-50"
+                      onClick={(event) => start(event.currentTarget, { shopId: group.shop_id })}
+                      aria-disabled={busy}
+                      className="text-xs text-brand-primary font-medium aria-disabled:opacity-50"
                     >
                       {t('basket.checkoutShop', 'خرید از این فروشگاه')}
                     </button>
@@ -253,11 +236,12 @@ export function BasketPage() {
                   </span>
                 </div>
                 <Button
-                  className="w-full"
-                  disabled={isMutating}
-                  onClick={() => runCheckout()}
+                  type="button"
+                  className="w-full aria-disabled:opacity-50"
+                  aria-disabled={busy}
+                  onClick={(event) => start(event.currentTarget)}
                 >
-                  {siteValue(isMutating && <Loader2 className="h-4 w-4 animate-spin" />)}
+                  {siteValue(busy && <Loader2 className="h-4 w-4 animate-spin" />)}
                   {t('basket.checkout', 'تکمیل خرید')}
                 </Button>
               </div>
@@ -268,12 +252,7 @@ export function BasketPage() {
 
       <Footer />
 
-      <CheckoutConfirmModal
-        result={checkoutResult}
-        open={checkoutOpen}
-        onClose={() => setCheckoutOpen(false)}
-        onConfirmed={() => void confirmCheckout()}
-      />
+      {dialogs}
     </div>
   );
 }

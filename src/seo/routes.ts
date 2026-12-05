@@ -1,3 +1,5 @@
+// Legacy catalogue SSR and its sitemap only. Live HTTP and offline navigation
+// share public-documents.mjs instead.
 export const STATIC_PATHS = ['/', '/hosts', '/explore', '/gallery', '/collaboration', '/contact', '/faq', '/terms', '/ai-interior-design', '/virtual-product-preview'] as const;
 const aliases: Record<string, string> = { '/shop': '/explore', '/studio/start': '/studio', '/try-on': '/explore', '/try-on/upload': '/explore', '/try-on/progress': '/explore', '/try-on/result': '/explore' };
 const privateRoutes = /^(?:\/(?:upload|precheck|processing|confirmation|result|error|product-not-found|basket)|\/redesign(?:\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?|\/studio(?:\/chat\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?|\/s\/[^/]+|\/studio\/(?:hosts|upload|progress|projects)|\/studio\/(?:result|project)\/[^/]+|\/try-on\/[^/]+\/(?:upload|progress|result)|\/account\/(?:gallery|orders|settings)|\/account\/gallery\/[^/]+)$/i;

@@ -11,7 +11,8 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Header } from '../../components/Header';
 import { StudioSessions } from '../../components/studio/StudioSessions';
@@ -19,57 +20,27 @@ import { Button } from '../../components/ui/button';
 import { useStudio } from '../../context/StudioContext';
 import { StudioProject, StudioRecommendation, StudioSession } from '../../types/studio';
 
-// --- MOCK DATA FOR DEMO ---
-const MOCK_PROJECT: StudioProject = {
-  id: 'p1',
-  name: 'آپارتمان جردن - پذیرایی',
-  createdAt: new Date().toISOString(),
-  thumbnail: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=800&auto=format&fit=crop',
-  shoppingList: [],
-  sessions: [
-    {
-      id: 's2',
-      createdAt: new Date(Date.now() - 3600000).toISOString(),
-      summary: 'نسخه گرم‌تر و صمیمی',
-      brief: {
-        style: 'Modern Minimal with Wood Accents',
-        budget: 'متوسط',
-        constraints: ['نور کم', 'ابعاد کوچک']
-      },
-      recommendations: [
-        { id: 'r1', name: 'آباژور پایه چوبی', price: 2450000, category: 'نور', image: 'https://images.unsplash.com/photo-1756474215831-4e5f8309c6bc?q=80&w=300&auto=format&fit=crop', store: 'Lumino Shop', status: 'none' },
-        { id: 'r2', name: 'فرش دستباف لاکی', price: 15800000, category: 'کف', image: 'https://images.unsplash.com/photo-1594125675036-153d1b064762?q=80&w=300&auto=format&fit=crop', store: 'Farsh Market', status: 'none' },
-        { id: 'r3', name: 'تابلو انتزاعی کویر', price: 1200000, category: 'دیوار', image: 'https://images.unsplash.com/photo-1759714881681-ef0612ce6a86?q=80&w=300&auto=format&fit=crop', store: 'Art Gallery', status: 'none' },
-        { id: 'r4', name: 'کوسن مخمل خردلی', price: 450000, category: 'اکسسوری', image: 'https://images.unsplash.com/photo-1759722665629-29df6ee4f9a5?q=80&w=300&auto=format&fit=crop', store: 'Home Decor', status: 'none' },
-      ]
-    },
-    {
-      id: 's1',
-      createdAt: new Date(Date.now() - 86400000).toISOString(),
-      summary: 'پیشنهاد اولیه (مینیمال)',
-      brief: {
-        style: 'Nordic Minimal',
-        budget: 'اقتصادی',
-        constraints: ['نور کم']
-      },
-      recommendations: [
-        { id: 'r5', name: 'لامپ ایستاده فلزی', price: 1800000, category: 'نور', image: 'https://images.unsplash.com/photo-1756474215831-4e5f8309c6bc?q=80&w=300&auto=format&fit=crop', store: 'Modern Light', status: 'none' },
-        { id: 'r6', name: 'فرش طوسی خنثی', price: 8500000, category: 'کف', image: 'https://images.unsplash.com/photo-1594125675036-153d1b064762?q=80&w=300&auto=format&fit=crop', store: 'Rug Studio', status: 'none' },
-      ]
-    }
-  ]
-};
-
 export function StudioProjectDetailsPage() {
   const { siteText, siteValue, siteDirection } = useSiteTranslation();
+  const { t } = useTranslation();
   const { projectId } = useParams();
   const navigate = useNavigate();
   const { studioProjects, updateStudioProject } = useStudio();
 
   const [activeTab, setActiveTab] = useState<'design' | 'recommendations' | 'shopping'>('recommendations');
 
-  // Find project in state or use mock if testing
-  const project = studioProjects.find((p: StudioProject) => p.id === projectId) || MOCK_PROJECT;
+  const project = studioProjects.find((p: StudioProject) => p.id === projectId);
+  if (!project) {
+    return (
+      <div className="min-h-screen bg-background font-vazirmatn flex flex-col" dir={siteDirection()}>
+        <Header />
+        <main className="px-6 py-20 text-center">
+          <h1 className="mb-6 text-xl font-bold text-content-primary">{t('errors.notFound')}</h1>
+          <Button asChild><Link to="/studio/projects">{t('studio.myProjects')}</Link></Button>
+        </main>
+      </div>
+    );
+  }
 
   const handleAddToShoppingList = (productId: string) => {
     const isAlreadyAdded = project.shoppingList.includes(productId);

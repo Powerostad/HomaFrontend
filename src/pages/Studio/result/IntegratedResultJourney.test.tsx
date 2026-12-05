@@ -3,14 +3,15 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { StudioResultView } from '../ResultPage';
+import { StudioResultView } from './StudioResultView';
 import { useConversationStudioResult } from '../../RoomRedesign/hooks/useConversationStudioResult';
 import type { ExecutionPlan } from '../../RoomRedesign/services/redesignChatService';
 import type { JourneyFinding } from '../../RoomRedesign/services/resultJourney';
 
 vi.mock('@/components/Header', () => ({ Header: () => <header>HOMA</header> }));
 vi.mock('@/i18n/siteCopy', () => ({ useSiteTranslation: () => ({ siteText: (text: string) => text, siteValue: (value: unknown) => value, siteDirection: () => 'rtl' }), siteText: (text: string) => text }));
-vi.mock('react-i18next', async importOriginal => ({ ...await importOriginal<typeof import('react-i18next')>(), useTranslation: () => ({ t: (key: string, fallback?: string) => fallback || key, i18n: { language: 'fa', dir: () => 'rtl' } }) }));
+const locale = vi.hoisted(() => ({ dir: 'rtl' }));
+vi.mock('react-i18next', async importOriginal => ({ ...await importOriginal<typeof import('react-i18next')>(), useTranslation: () => ({ t: (key: string, fallback?: string) => fallback || key, i18n: { language: 'fa', dir: () => locale.dir } }) }));
 vi.mock('../../RoomRedesign/components/workspace', () => ({ useImageActions: () => ({}) }));
 const basket = vi.hoisted(() => ({ basket: { shop_groups: [] }, addItem: vi.fn(), openBasket: vi.fn() }));
 vi.mock('@/context/BasketContext', () => ({ useBasket: () => basket }));
@@ -18,6 +19,7 @@ const plan: ExecutionPlan = { purchases: [{ item_id: 'rug', quantity: 1, categor
 let counter = 0;
 let cleanup: (() => Promise<void>) | undefined;
 beforeEach(() => {
+  locale.dir = 'rtl';
   vi.useFakeTimers(); vi.clearAllMocks(); sessionStorage.clear(); localStorage.clear();
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addListener: vi.fn(), removeListener: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn() })));
@@ -67,6 +69,14 @@ describe('integrated result journey in the existing result page', () => {
     expect(document.querySelector('.homa-result-reveal')).toBeNull();
     await ui.render(); await act(async () => vi.advanceTimersByTime(30000)); recommendationsActive(ui.host);
     expect(basket.addItem).not.toHaveBeenCalled();
+  });
+  it('updates the portalled analysis direction when the language changes', async () => {
+    const ui = await mount(1); await finishReveal();
+    expect(document.querySelector('[role=dialog]')?.getAttribute('dir')).toBe('rtl');
+    locale.dir = 'ltr';
+    await ui.render();
+    expect(document.querySelector('[role=dialog]')?.getAttribute('dir')).toBe('ltr');
+    expect(document.querySelector('[role=dialog] footer [aria-hidden=true]')?.textContent).toBe('→');
   });
   it('skip and Escape both close the guide onto recommendations', async () => {
     const ui = await mount(3); await finishReveal();

@@ -12,7 +12,7 @@ import type {
   Basket,
   CheckoutResult,
 } from '@/types/basket';
-import { apiDelete, apiGet, apiPatch, apiPost } from '@/utils/apiClient';
+import { apiDelete, apiGet, apiPatch, apiPost, type AuthSessionId } from '@/utils/apiClient';
 
 interface ServiceResult<T> {
   success: boolean;
@@ -21,8 +21,8 @@ interface ServiceResult<T> {
 }
 
 /** GET /api/basket/ — fetch the current basket. */
-export async function fetchBasket(): Promise<ServiceResult<Basket>> {
-  const res = await apiGet<Basket>('/basket/');
+export async function fetchBasket(authSessionId: AuthSessionId): Promise<ServiceResult<Basket>> {
+  const res = await apiGet<Basket>('/basket/', undefined, { authSessionId });
   return res.success
     ? { success: true, data: res.data }
     : { success: false, error: res.error || siteText("خطا در دریافت سبد خرید") };
@@ -30,7 +30,8 @@ export async function fetchBasket(): Promise<ServiceResult<Basket>> {
 
 /** POST /api/basket/items/ — add an item. */
 export async function addItem(
-  input: AddToBasketInput
+  input: AddToBasketInput,
+  authSessionId: AuthSessionId
 ): Promise<ServiceResult<Basket>> {
   const res = await apiPost<Basket>('/basket/items/', {
     product_unique_link: input.product_unique_link,
@@ -41,7 +42,7 @@ export async function addItem(
     redesign_session_id: input.redesign_session_id ?? null,
     session_item_id: input.session_item_id ?? null,
     gallery_submission_id: input.gallery_submission_id ?? null,
-  });
+  }, { authSessionId });
   return res.success
     ? { success: true, data: res.data }
     : { success: false, error: res.error || siteText("خطا در افزودن به سبد خرید") };
@@ -50,9 +51,10 @@ export async function addItem(
 /** PATCH /api/basket/items/{id}/ — update quantity. */
 export async function updateQuantity(
   itemId: string,
-  quantity: number
+  quantity: number,
+  authSessionId: AuthSessionId
 ): Promise<ServiceResult<Basket>> {
-  const res = await apiPatch<Basket>(`/basket/items/${itemId}/`, { quantity });
+  const res = await apiPatch<Basket>(`/basket/items/${itemId}/`, { quantity }, { authSessionId });
   return res.success
     ? { success: true, data: res.data }
     : { success: false, error: res.error || siteText("خطا در به‌روزرسانی سبد خرید") };
@@ -60,11 +62,13 @@ export async function updateQuantity(
 
 /** PATCH /api/basket/items/{id}/accept_price/ — accept a changed price. */
 export async function acceptPrice(
-  itemId: string
+  itemId: string,
+  authSessionId: AuthSessionId
 ): Promise<ServiceResult<Basket>> {
   const res = await apiPatch<Basket>(
     `/basket/items/${itemId}/accept_price/`,
-    {}
+    {},
+    { authSessionId }
   );
   return res.success
     ? { success: true, data: res.data }
@@ -73,17 +77,18 @@ export async function acceptPrice(
 
 /** DELETE /api/basket/items/{id}/ — remove an item. */
 export async function removeItem(
-  itemId: string
+  itemId: string,
+  authSessionId: AuthSessionId
 ): Promise<ServiceResult<Basket>> {
-  const res = await apiDelete<Basket>(`/basket/items/${itemId}/`);
+  const res = await apiDelete<Basket>(`/basket/items/${itemId}/`, { authSessionId });
   return res.success
     ? { success: true, data: res.data }
     : { success: false, error: res.error || siteText("خطا در حذف آیتم") };
 }
 
 /** DELETE /api/basket/clear/ — empty the basket. */
-export async function clearBasket(): Promise<ServiceResult<Basket>> {
-  const res = await apiDelete<Basket>('/basket/clear/');
+export async function clearBasket(authSessionId: AuthSessionId): Promise<ServiceResult<Basket>> {
+  const res = await apiDelete<Basket>('/basket/clear/', { authSessionId });
   return res.success
     ? { success: true, data: res.data }
     : { success: false, error: res.error || siteText("خطا در خالی کردن سبد خرید") };
@@ -91,9 +96,10 @@ export async function clearBasket(): Promise<ServiceResult<Basket>> {
 
 /** POST /api/basket/merge/ — merge the anonymous basket after login. */
 export async function mergeAnonymousBasket(
-  sessionId: string
+  sessionId: string,
+  authSessionId: AuthSessionId
 ): Promise<ServiceResult<Basket>> {
-  const res = await apiPost<Basket>('/basket/merge/', { session_id: sessionId });
+  const res = await apiPost<Basket>('/basket/merge/', { session_id: sessionId }, { authSessionId });
   return res.success
     ? { success: true, data: res.data }
     : { success: false, error: res.error || siteText("خطا در ادغام سبد خرید") };
@@ -101,6 +107,7 @@ export async function mergeAnonymousBasket(
 
 /** POST /api/basket/checkout/ — build per-item tracking URLs grouped by shop. */
 export async function checkout(
+  authSessionId: AuthSessionId,
   itemIds?: string[],
   shopId?: number,
   acceptChanges = false
@@ -109,15 +116,15 @@ export async function checkout(
   if (itemIds && itemIds.length) body.item_ids = itemIds;
   if (shopId != null) body.shop_id = shopId;
   if (acceptChanges) body.accept_changes = true;
-  const res = await apiPost<CheckoutResult>('/basket/checkout/', body);
+  const res = await apiPost<CheckoutResult>('/basket/checkout/', body, { authSessionId });
   return res.success
     ? { success: true, data: res.data }
     : { success: false, error: res.error || siteText("خطا در نهایی کردن خرید") };
 }
 
 /** POST /api/basket/checkout/confirm/ — mark the basket converted. */
-export async function confirmCheckout(): Promise<ServiceResult<Basket>> {
-  const res = await apiPost<Basket>('/basket/checkout/confirm/', {});
+export async function confirmCheckout(authSessionId: AuthSessionId): Promise<ServiceResult<Basket>> {
+  const res = await apiPost<Basket>('/basket/checkout/confirm/', {}, { authSessionId });
   return res.success
     ? { success: true, data: res.data }
     : { success: false, error: res.error || siteText("خطا در تأیید خرید") };

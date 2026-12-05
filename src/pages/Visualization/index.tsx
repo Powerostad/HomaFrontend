@@ -4,28 +4,26 @@ import { useNavigate as useRouterNavigate } from "react-router-dom";
 import { FeedbackSurvey } from "../../components/FeedbackSurvey";
 import { ProductDetailsModal } from "../../components/ProductDetailsModal";
 import { ProductVisualization } from "../../components/ProductVisualization";
-import { useApp } from "../../context/AppContext";
+import { useFeedback } from "../../context/FeedbackContext";
+import { useProduct } from "../../context/ProductContext";
+import { useSession } from "../../context/SessionContext";
+import { useUpload } from "../../context/UploadContext";
 import { trackEvent } from "../../utils/aiImageProcessor";
 
 export function VisualizationPage() {
   const { siteValue, siteText } = useSiteTranslation();
   const navigate = useRouterNavigate();
+  const { product, productVariant, setProductVariant } = useProduct();
+  const { selectedFile, visualizedImageUrl } = useUpload();
+  const { placementSuccess, trackKPI, sessionId } = useSession();
   const {
-    product,
-    selectedFile,
-    visualizedImageUrl,
-    placementSuccess,
-    productVariant,
-    setProductVariant,
-    trackKPI,
-    sessionId,
     setPendingAction,
     pendingAction,
     hasFeedbackForCurrentImage,
     setHasFeedbackForCurrentImage,
     userFeedback,
-    setUserFeedback
-  } = useApp();
+    setUserFeedback,
+  } = useFeedback();
   
   const [showDetails, setShowDetails] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);

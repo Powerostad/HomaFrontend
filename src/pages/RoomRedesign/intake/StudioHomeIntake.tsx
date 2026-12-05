@@ -104,7 +104,7 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
     (source === 'gallery' ? gallery : camera).current?.click();
   }
 
-  function usePicker(source: 'gallery' | 'camera') {
+  function pickFromGuide(source: 'gallery' | 'camera') {
     setGuideOpen(false);
     (source === 'gallery' ? gallery : camera).current?.click();
   }
@@ -256,8 +256,8 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
               <figcaption><strong>{copy('عکس نامناسب')}</strong><span>{copy('عکس کج یا نزدیک، بخشی از فضا رو می‌بُره.')}</span></figcaption></figure>
           </div>
           <div className="shi-guide-actions">
-            <button type="button" className="shi-primary" onClick={() => usePicker('gallery')}>{copy('انتخاب از گالری')}</button>
-            <button type="button" className="shi-secondary" onClick={() => usePicker('camera')}>{copy('گرفتن عکس با دوربین')}</button>
+            <button type="button" className="shi-primary" onClick={() => pickFromGuide('gallery')}>{copy('انتخاب از گالری')}</button>
+            <button type="button" className="shi-secondary" onClick={() => pickFromGuide('camera')}>{copy('گرفتن عکس با دوربین')}</button>
           </div>
         </DialogContent>
       </Dialog>

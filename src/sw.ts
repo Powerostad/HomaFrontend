@@ -1,11 +1,14 @@
 /// <reference lib="webworker" />
-import { matchRoute } from './seo/routes';
+import { documentRoute } from '../public-documents.mjs';
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<{ url: string; revision: string | null }> };
 const manifest = self.__WB_MANIFEST;
 // A build-specific asset cache; HTML is never part of the public precache.
 const version = manifest.reduce((hash, item) => Array.from(item.url + item.revision).reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), hash), 2166136261) >>> 0;
 const cacheName = `homa-assets-v3-${version}`;
 const offlineShell = '/offline-shell.html';
+// Keep in sync with the case-insensitive static and direct HTML locations in nginx.conf.
+// Nginx's `$` also matches before a single terminal LF in the decoded URI.
+const nginxAssetSuffix = /\.(js|css|png|jpg|jpeg|gif|ico|svg|webp|woff|woff2|ttf|eot|html)\n?$/i;
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
@@ -32,8 +35,16 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || event.request.method !== 'GET') return;
   if (event.request.mode === 'navigate') {
-    // Never intercept public documents: the server owns HTML, redirects and 404s.
-    if (matchRoute(url.pathname).kind !== 'private') return;
+    // Use the live HTTP contract, not the legacy catalogue SSR matcher.
+    // The server owns public documents, aliases, and 404s.
+    const route = documentRoute(url.pathname);
+    if (route.status !== 200 || route.public) return;
+    // Nginx matches against the decoded URI before documentRoute trims trailing slashes.
+    // Decode only the ASCII bytes needed for suffix matching; IDs can be opaque.
+    const assetPath = url.pathname.replace(/%([0-7][\da-f])/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+    if (nginxAssetSuffix.test(assetPath)) return;
+    // HTTP serves a noindex shell for this URL even when the SPA flag is off.
+    if (route.path === '/studio/accommodation-test' && import.meta.env.VITE_IMAGE_FIRST_ENABLED !== 'true') return;
     event.respondWith(fetch(event.request).catch(async () => (await caches.match(offlineShell)) || Response.error()));
     return;
   }

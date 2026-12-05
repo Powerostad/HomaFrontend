@@ -1,28 +1,71 @@
 import type { ReactNode } from 'react';
 import type { Product } from '../components/ProductDetailSheet';
-import type { UseStudioResultReturn } from './useStudioResult';
+import type { NavigateFunction } from 'react-router-dom';
+import type { CategoryGroup, TierGroup } from './types';
 import type { RefineProduct } from './ProductRefinement';
 import type { DiscoveryReview } from '../../RoomRedesign/services/discoveryReview';
 
 /** Both Studio data sources render the same result page. */
-export type StudioResultViewState = Pick<UseStudioResultReturn,
-  | 'acceptedItems' | 'activeSessionId' | 'analysisOnly' | 'basketProductIds'
-  | 'categoryGroups' | 'checklistCheckedIds' | 'completionChecklistItems'
-  | 'diagnosisDetail' | 'diagnosisExpanded' | 'expandedWhyGroups'
-  | 'handleCancelDownload' | 'handleConfirmDownload' | 'handleDownload'
-  | 'handleFinalize' | 'handleImageMarkerClick' | 'handleProductClick'
-  | 'handleRequestRedesignCredit' | 'isDownloading' | 'isFinalizing'
-  | 'isFullScreen' | 'isInitialized' | 'isLoading' | 'isRequestingRedesignCredit'
-  | 'isSaved' | 'navigate' | 'originalImage' | 'priorityRankedIds'
-  | 'productAlternatives' | 'productQuantityOverrides' | 'projectName'
-  | 'recommendedTotalPrice' | 'resultImage' | 'scrollToCard' | 'selectedCount'
-  | 'selectedPrice' | 'selectedProduct' | 'sessionId' | 'setDiagnosisExpanded'
-  | 'setIsFullScreen' | 'setIsSaved' | 'setSelectedProduct' | 'setShowExitDecision'
-  | 'setShowOriginal' | 'showDownloadReady' | 'showExitDecision' | 'showOriginal'
-  | 'targetStyle' | 'tierGroups' | 'toggleAcceptedItem' | 'toggleBasketProduct'
-  | 'toggleChecklistItem' | 'toggleWhyExpanded' | 'updateItemQuantity'
-  | 'updateProductQuantity' | 'makePrimaryProduct'
-> & Partial<Pick<UseStudioResultReturn, 'harmonyScore' | 'projectedScore' | 'liveProjectedScore'>>;
+export interface StudioResultViewState {
+  navigate: NavigateFunction;
+  sessionId: string | undefined;
+  activeSessionId: string | null;
+  resultImage: string;
+  originalImage: string | null;
+  analysisOnly: boolean;
+  showOriginal: boolean;
+  setShowOriginal: (show: boolean) => void;
+  isLoading: boolean;
+  isInitialized: boolean;
+  isFullScreen: boolean;
+  setIsFullScreen: (fs: boolean) => void;
+  isSaved: boolean;
+  setIsSaved: (saved: boolean) => void;
+  showExitDecision: boolean;
+  setShowExitDecision: (show: boolean) => void;
+  diagnosisExpanded: boolean;
+  setDiagnosisExpanded: (expanded: boolean) => void;
+  showDownloadReady: boolean;
+  selectedProduct: Product | null;
+  setSelectedProduct: (product: Product | null) => void;
+  productAlternatives: Product[];
+  acceptedItems: Set<number>;
+  toggleAcceptedItem: (itemId: number) => void;
+  basketProductIds: Set<string>;
+  toggleBasketProduct: (productId: string) => void;
+  makePrimaryProduct: (itemId: number, productId: string) => void;
+  updateItemQuantity: (itemId: number, newQuantity: number) => void;
+  productQuantityOverrides: Map<string, number>;
+  updateProductQuantity: (productId: string, newQuantity: number) => void;
+  checklistCheckedIds: Set<number>;
+  toggleChecklistItem: (itemId: number) => void;
+  completionChecklistItems: CategoryGroup[];
+  expandedWhyGroups: Set<number>;
+  toggleWhyExpanded: (itemId: number) => void;
+  scrollToCard: (itemId: number) => void;
+  categoryGroups: CategoryGroup[];
+  tierGroups: TierGroup[];
+  recommendedTotalPrice: number;
+  selectedPrice: number;
+  selectedCount: number;
+  harmonyScore?: number;
+  projectedScore?: number;
+  liveProjectedScore?: number;
+  diagnosisDetail: string;
+  handleDownload: () => Promise<void>;
+  handleConfirmDownload: () => Promise<void>;
+  handleCancelDownload: () => void;
+  handleFinalize: () => void;
+  isFinalizing: boolean;
+  handleProductClick: (product: Product) => void;
+  handleImageMarkerClick: (itemId: number) => void;
+  handleRequestRedesignCredit: () => Promise<void>;
+  isRequestingRedesignCredit: boolean;
+  projectName: string;
+  targetStyle: string;
+  isDownloading: boolean;
+  priorityRankedIds: number[];
+}
 
 export interface StudioResultConversation {
   conceptImage?: string;

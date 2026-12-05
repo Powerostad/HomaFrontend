@@ -5,7 +5,7 @@ import { SidebarMenu } from '@/components/SidebarMenu';
 import { Button } from '@/components/ui/button';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { ProductDetailSheet, type Product } from '@/pages/Studio/components/ProductDetailSheet';
-import { deleteGalleryItem, fetchGalleryItem } from '@/services/galleryService';
+import { fetchGalleryItem, getGalleryShareUrl } from '@/services/galleryService';
 import { type GalleryItem, type GalleryStudioProduct } from '@/types/gallery';
 import { fetchAuthenticatedImage } from '@/utils/apiClient';
 import { formatPriceFromRial, formatPriceStartingFrom, formatRelativeTime, toLocalizedDigits } from '@/utils/formatters';
@@ -26,6 +26,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { useGalleryDelete } from './useGalleryDelete';
 
 // =============================================================================
 // Loading Skeleton
@@ -97,8 +98,12 @@ function ErrorState({ onRetry, isRetrying, onBack, t }: ErrorStateProps) {
 // =============================================================================
 
 export default function GalleryDetailPage() {
-  const { siteValue, siteDirection } = useSiteTranslation();
   const { id } = useParams();
+  return <GalleryDetail key={id} id={id} />;
+}
+
+function GalleryDetail({ id }: { id?: string }) {
+  const { siteValue, siteDirection } = useSiteTranslation();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
@@ -107,7 +112,7 @@ export default function GalleryDetailPage() {
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const { confirmDelete, isDeleting } = useGalleryDelete(() => navigate('/account/gallery'));
   const [hasBeforeImage, setHasBeforeImage] = useState(true);
 
   // API State
@@ -241,12 +246,11 @@ export default function GalleryDetailPage() {
   // Handlers
   // ==========================================================================
   const handleShare = async () => {
-    if (!item?.shareToken) {
-      toast.error(t('errors.unknownError'));
+    const shareUrl = getGalleryShareUrl(item?.shareToken);
+    if (!item || !shareUrl) {
+      toast.error(t('errors.shareError'));
       return;
     }
-
-    const shareUrl = `${window.location.origin}/s/${item.shareToken}`;
 
     // Mobile: use native share sheet with image file
     if (navigator.share && navigator.canShare) {
@@ -280,12 +284,13 @@ export default function GalleryDetailPage() {
     }
 
     // Desktop / fallback: copy to clipboard
-    navigator.clipboard.writeText(shareUrl).then(() => {
-      toast.success(t('gallery.detail.shareLinkCopied', 'لینک اشتراک‌گذاری کپی شد'));
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success(t('gallery.detail.shareLinkCopied'));
       trackGalleryShared({ type: item.type, item_id: item.id, method: 'clipboard' });
-    }).catch(() => {
-      toast.error(t('tryOn.result.copyLinkFailed'));
-    });
+    } catch {
+      toast.error(t('errors.shareError'));
+    }
   };
 
   const handleDownload = async () => {
@@ -312,32 +317,6 @@ export default function GalleryDetailPage() {
     } finally {
       setIsDownloading(false);
     }
-  };
-
-  const handleDelete = () => {
-    if (!item || isDeleting) return;
-
-    toast.error(t('gallery.detail.deleteConfirm'), {
-      action: {
-        label: t('common.delete'),
-        onClick: async () => {
-          setIsDeleting(true);
-          try {
-            const result = await deleteGalleryItem(item.id, item.type);
-            if (result.success) {
-              toast.success(t('gallery.detail.deleteSuccess'));
-              navigate('/account/gallery');
-            } else {
-              toast.error(t('gallery.detail.deleteError'));
-            }
-          } catch {
-            toast.error(t('gallery.detail.deleteError'));
-          } finally {
-            setIsDeleting(false);
-          }
-        },
-      },
-    });
   };
 
   const handleBack = () => navigate('/account/gallery');
@@ -613,7 +592,7 @@ export default function GalleryDetailPage() {
           <span className="text-[11px] font-bold">{t('common.download')}</span>
         </button>
         <button
-          onClick={handleDelete}
+          onClick={() => confirmDelete(item)}
           disabled={isDeleting}
           className="flex flex-col items-center gap-2 p-3 rounded-2xl hover:bg-destructive/5 transition-colors group disabled:opacity-50"
         >

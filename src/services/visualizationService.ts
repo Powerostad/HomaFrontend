@@ -14,7 +14,7 @@ import { siteText } from '@/i18n/siteCopy';
  */
 
 import { realtimeClient } from '@/services/realtimeClient';
-import { apiConfig, apiGet, apiUpload, getStoredTokens } from '@/utils/apiClient';
+import { apiConfig, apiGet, apiUpload, getAuthSessionId, getStoredTokens, type AuthSessionId } from '@/utils/apiClient';
 import { convertHeicToJpeg } from '@/utils/imageConversion';
 
 // =============================================================================
@@ -75,6 +75,8 @@ export interface ProcessingResult {
     imagePath: string;
   };
   error?: string;
+  terminalFailure?: boolean;
+  detached?: boolean;
 }
 
 /**
@@ -107,7 +109,8 @@ export function getResultImageUrl(
   if (options?.height) params.set('h', String(options.height));
   if (options?.quality) params.set('q', String(options.quality));
 
-  const base = `${apiConfig.baseURL}/products/images/${imagePath}`;
+  const encodedPath = imagePath.split('/').map(encodeURIComponent).join('/');
+  const base = `${apiConfig.baseURL}/products/images/${encodedPath}`;
   const queryString = params.toString();
 
   return queryString ? `${base}?${queryString}` : base;
@@ -130,10 +133,13 @@ export async function submitVisualizationTask(
   productUniqueLink: string,
   customerImage: File,
   onProgress?: (progress: number) => void,
-  selectedVariantId?: string
+  selectedVariantId?: string,
+  authSessionId = getAuthSessionId(),
+  canSubmit = () => true
 ): Promise<{
   success: boolean;
   taskId?: string;
+  detached?: boolean;
   error?: string;
 }> {
   // Null check first - ensure file exists before accessing properties
@@ -157,6 +163,7 @@ export async function submitVisualizationTask(
 
   // Convert HEIC to JPEG if needed (iPhone default format)
   const convertedImage = await convertHeicToJpeg(customerImage);
+  if (!canSubmit() || getAuthSessionId() !== authSessionId) return { success: false, detached: true };
 
   // Validate file type after conversion
   const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -186,8 +193,11 @@ export async function submitVisualizationTask(
     convertedImage,
     'customer_image',
     additionalData,
-    onProgress
+    onProgress,
+    { authSessionId }
   );
+
+  if (getAuthSessionId() !== authSessionId) return { success: false };
 
   if (response.success && response.data?.task_id) {
     console.log('[Visualization] Task submitted:', response.data.task_id);
@@ -216,15 +226,16 @@ export async function submitVisualizationTask(
 /**
  * Fetch current status of a processing task
  */
-export async function fetchTaskStatus(taskId: string): Promise<{
+export async function fetchTaskStatus(taskId: string, authSessionId = getAuthSessionId()): Promise<{
   success: boolean;
   data?: TaskStatusResponse;
   error?: string;
 }> {
   const response = await apiGet<TaskStatusResponse>(
-    `/products/tasks/${taskId}/status/`
+    `/products/tasks/${taskId}/status/`, undefined, { authSessionId }
   );
 
+  if (getAuthSessionId() !== authSessionId) return { success: false };
   if (response.success && response.data) {
     return { success: true, data: response.data };
   }
@@ -242,14 +253,18 @@ export async function fetchTaskStatus(taskId: string): Promise<{
 export async function pollTaskStatus(
   taskId: string,
   onStatusChange?: (status: TaskStatus) => void,
-  maxAttempts: number = 150
+  maxAttempts: number = 150,
+  authSessionId: AuthSessionId = getAuthSessionId(),
+  isAttached = () => true
 ): Promise<ProcessingResult> {
   let attempts = 0;
   let lastStatus: TaskStatus | null = null;
   let consecutiveErrors = 0;
   const maxConsecutiveErrors = 3;
 
+  const isCurrent = () => isAttached() && getAuthSessionId() === authSessionId;
   const poll = async (): Promise<ProcessingResult> => {
+    if (!isCurrent()) return { success: false, detached: true };
     attempts++;
 
     if (attempts > maxAttempts) {
@@ -260,7 +275,8 @@ export async function pollTaskStatus(
       };
     }
 
-    const result = await fetchTaskStatus(taskId);
+    const result = await fetchTaskStatus(taskId, authSessionId);
+    if (!isCurrent()) return { success: false, detached: true };
 
     if (!result.success) {
       consecutiveErrors++;
@@ -280,6 +296,8 @@ export async function pollTaskStatus(
 
     const task = result.data!;
 
+    if (task.task_id !== taskId) return { success: false };
+
     // Notify status change
     if (task.status !== lastStatus) {
       lastStatus = task.status;
@@ -289,13 +307,16 @@ export async function pollTaskStatus(
 
     // Terminal states
     if (task.status === 'completed') {
+      const { image_id, image_path } = task;
+      if (typeof image_id !== 'number' || !Number.isSafeInteger(image_id) || image_id <= 0
+          || typeof image_path !== 'string' || !image_path.trim()) return { success: false };
       return {
         success: true,
         data: {
           // Prefer the backend-built presigned URL; fall back to the proxy route.
-          imageUrl: task.image_url ?? getResultImageUrl(task.image_path!),
-          imageId: task.image_id!,
-          imagePath: task.image_path!,
+          imageUrl: task.image_url || getResultImageUrl(image_path),
+          imageId: image_id,
+          imagePath: image_path,
         },
       };
     }
@@ -303,6 +324,7 @@ export async function pollTaskStatus(
     if (task.status === 'failed') {
       return {
         success: false,
+        terminalFailure: true,
         error: task.error_message || siteText("خطا در پردازش تصویر"),
       };
     }
@@ -339,12 +361,14 @@ export async function processVisualization(
   selectedSize?: string,
   onStatusChange?: (status: TaskStatus) => void
 ): Promise<ProcessingResult> {
+  const authSessionId = getAuthSessionId();
   // Phase 1: Submit task
   const submitResult = await submitVisualizationTask(
     productUniqueLink,
     customerImage,
     onProgress,
-    selectedSize
+    selectedSize,
+    authSessionId
   );
 
   if (!submitResult.success || !submitResult.taskId) {
@@ -355,7 +379,7 @@ export async function processVisualization(
   onStatusChange?.('pending');
 
   // Phase 2: Poll for completion
-  return pollTaskStatus(submitResult.taskId, onStatusChange);
+  return pollTaskStatus(submitResult.taskId, onStatusChange, undefined, authSessionId);
 }
 
 // =============================================================================

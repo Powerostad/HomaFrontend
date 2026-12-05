@@ -2,12 +2,12 @@ import { useSiteTranslation } from '@/i18n/siteCopy';
 import { motion as Motion } from "motion/react";
 import { useEffect } from "react";
 import { useNavigate as useRouterNavigate } from "react-router-dom";
-import { useApp } from "../../context/AppContext";
+import { useProduct } from "../../context/ProductContext";
 
 export function ConfirmationPage() {
   const { siteText, siteValue } = useSiteTranslation();
   const navigate = useRouterNavigate();
-  const { product } = useApp();
+  const { product } = useProduct();
 
   useEffect(() => {
     // Wait for animation then go to result

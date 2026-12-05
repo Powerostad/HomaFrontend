@@ -3,12 +3,12 @@ import { motion } from "motion/react";
 import { useNavigate } from "react-router-dom";
 import { FileUpload } from "../../components/FileUpload";
 import { Header } from "../../components/Header";
-import { useApp } from "../../context/AppContext";
+import { useUpload } from "../../context/UploadContext";
 
 export function UploadPage() {
   const { siteText } = useSiteTranslation();
   const navigate = useNavigate();
-  const { setSelectedFile, setUploadStartTime } = useApp();
+  const { setSelectedFile, setUploadStartTime } = useUpload();
 
   const handleFileUpload = (file: File) => {
     // Store file info and navigate to precheck

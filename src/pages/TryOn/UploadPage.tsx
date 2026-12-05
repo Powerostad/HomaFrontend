@@ -1,7 +1,7 @@
 import { useSiteTranslation } from '@/i18n/siteCopy';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { trackFileSelected, trackSizeSelected, trackTryOnUploadViewed } from '../../analytics/events';
 import { AuthModal } from '../../components/AuthModal';
@@ -9,14 +9,14 @@ import { ContextBar } from '../../components/ContextBar';
 import { ImageWithFallback } from '../../components/figma/ImageWithFallback';
 import { Header } from '../../components/Header';
 import { SizeSelectionModal, type SizeOption } from '../../components/SizeSelectionModal';
-import { useProduct, useSession, useUpload } from '../../context/AppProviders';
+import { useProduct, useSession } from '../../context/AppProviders';
 import { useAuth } from '../../context/AuthContext';
 import { fetchProduct } from '../../services/productService';
 import type { APIProduct } from '../../types/apiProduct';
 import { apiProductToProduct } from '../../types/apiProduct';
 import type { Product } from '../../types/product';
-import { getStoredTokens } from '../../utils/apiClient';
-import { saveToStorage, STORAGE_KEYS } from '../../utils/storageUtils';
+import { getAuthSessionId, getStoredTokens } from '../../utils/apiClient';
+import { acceptsTryOnLogin, matchesTryOnProduct, useTryOnFlow } from './tryOnFlow';
 
 /**
  * Extract available sizes from a product (handles backend variants, legacy sizes, and mock formats)
@@ -83,13 +83,22 @@ function getAvailableSizes(product: Product | APIProduct | null): SizeOption[] {
 }
 
 export function TryOnUploadPage() {
+  const { productId = '' } = useParams<{ productId: string }>();
+  const { isLoggedIn } = useAuth();
+  return <ScopedUploadPage key={JSON.stringify([getAuthSessionId(), isLoggedIn, productId])} productId={productId} />;
+}
+
+function ScopedUploadPage({ productId }: { productId: string }) {
   const { siteValue, siteDirection } = useSiteTranslation();
   const navigate = useNavigate();
-  const { productId } = useParams<{ productId: string }>();
   const { t } = useTranslation();
   const { trackKPI } = useSession();
-  const { setSelectedFile, setSelectedSize, clearUpload } = useUpload();
-  const { product, setProduct } = useProduct();
+  const { flow, state } = useTryOnFlow(productId);
+  const { product: cachedProduct, setProduct } = useProduct();
+  const [loadedProduct, setLoadedProduct] = useState<Product | null>(null);
+  const product = loadedProduct ?? (matchesTryOnProduct(cachedProduct, productId) ? cachedProduct : null);
+  const progressPath = `/try-on/${encodeURIComponent(productId)}/progress`;
+  const hasJob = !!state.taskId || state.status === 'uploading';
   const { isLoggedIn, login } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -102,7 +111,7 @@ export function TryOnUploadPage() {
   const [availableSizes, setAvailableSizes] = useState<SizeOption[]>([]);
 
   // Product loading state - prevents file selection before product is loaded
-  const [isProductLoading, setIsProductLoading] = useState(true);
+  const isProductLoading = !product;
 
   const hasValidAuth = () => {
     const tokens = getStoredTokens();
@@ -117,77 +126,48 @@ export function TryOnUploadPage() {
     return true;
   };
 
-  /**
-   * Clear all upload state when starting a new try-on session.
-   * This fixes the bug where the old visualization result persists
-   * when switching between products (e.g., completing try-on for product A,
-   * going back to shop, then starting try-on for product B would show
-   * product A's result during processing).
-   */
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+
   useEffect(() => {
-    clearUpload();
-  }, [clearUpload]);
+    if (!productId) {
+      toast.error(t('errors.productNotFound'));
+      navigate('/explore');
+      return;
+    }
+    if (product) {
+      trackTryOnUploadViewed({ product_id: productId, product_name: product.name });
+      return;
+    }
 
-  /**
-   * Load product from URL param on mount
-   * Product ID is now always in URL path: /try-on/:productId/upload
-   */
-  useEffect(() => {
-    const loadProduct = async () => {
-      // Validate productId from URL
-      if (!productId) {
-        toast.error(t('errors.productNotFound'));
-        setIsProductLoading(false);
+    let active = true;
+    void fetchProduct(productId).then((result) => {
+      if (!active || !mounted.current || !flow.isCurrent()) return;
+      if (result.success && result.data) {
+        const loaded = apiProductToProduct(result.data);
+        setLoadedProduct(loaded);
+        setProduct(loaded);
+      } else {
+        toast.error(result.error || t('errors.productNotFound'));
         navigate('/explore');
-        return;
       }
+    }).catch(() => {
+      if (!active || !mounted.current || !flow.isCurrent()) return;
+      toast.error(t('errors.loadProductFailed'));
+      navigate('/explore');
+    });
+    return () => { active = false; };
+  }, [productId, product, setProduct, navigate, t, flow]);
 
-      // If we already have a product loaded, check if it matches the URL productId
-      // The productId in URL could match any of: id, uniqueLink, or unique_link
-      if (product) {
-        const productIdFromContext = (product as Product)?.id;
-        const uniqueLink = (product as unknown as { uniqueLink?: string })?.uniqueLink;
-        const unique_link = (product as unknown as { unique_link?: string })?.unique_link;
-
-        // Check if URL productId matches ANY of the product's identifiers
-        const isMatch = productId === productIdFromContext ||
-                        productId === uniqueLink ||
-                        productId === unique_link;
-
-        if (isMatch) {
-          saveToStorage(STORAGE_KEYS.TRYON_PRODUCT_ID, productId);
-          trackTryOnUploadViewed({ product_id: productId, product_name: product?.name || '' });
-          setIsProductLoading(false);
-          return;
-        }
-      }
-
-      // Load product by ID (uniqueLink) from URL via API
-      console.log('[TryOnUpload] Loading product from API:', productId);
-      setIsProductLoading(true);
-      try {
-        const result = await fetchProduct(productId);
-        if (result.success && result.data) {
-          // Transform APIProduct to Product format (sets id = uniqueLink/UUID)
-          const productData = apiProductToProduct(result.data);
-          setProduct(productData);
-          saveToStorage(STORAGE_KEYS.TRYON_PRODUCT_ID, productId);
-          trackTryOnUploadViewed({ product_id: productId, product_name: productData.name });
-        } else {
-          toast.error(result.error || t('errors.productNotFound'));
-          navigate('/explore');
-        }
-      } catch (error) {
-        console.error('[TryOnUpload] Failed to load product:', error);
-        toast.error(t('errors.loadProductFailed'));
-        navigate('/explore');
-      } finally {
-        setIsProductLoading(false);
-      }
-    };
-
-    loadProduct();
-  }, [productId, product, setProduct, navigate]);
+  const proceed = (file: File, size: string | null) => {
+    if (!mounted.current || !flow.isCurrent() || !ensureAuthenticated()) return;
+    flow.select(file, size);
+    // An existing job wins over a replacement photo.
+    navigate(progressPath);
+  };
 
   const EXAMPLES = {
     good: {
@@ -211,6 +191,7 @@ export function TryOnUploadPage() {
    */
   const handleFile = (file: File) => {
     // Guard: Ensure product is loaded before processing file
+    if (!mounted.current || !flow.isCurrent() || !ensureAuthenticated()) return;
     if (!product) {
       toast.error(t('tryOn.upload.waitForProduct'));
       console.warn('[Upload] handleFile called with null product');
@@ -221,29 +202,9 @@ export function TryOnUploadPage() {
       if (trackKPI) trackKPI('upload_started', { fileName: file.name, fileSize: file.size });
       trackFileSelected({ file_size: file.size, file_type: file.type, product_id: productId || '' });
 
-      // Debug: Log product details and available sizes
-      console.log('[Upload] handleFile called:', {
-        productId: (product as unknown as { id?: string | number })?.id,
-        productName: product?.name,
-        productUniqueLink: (product as unknown as { uniqueLink?: string })?.uniqueLink,
-        availableSizes: (product as unknown as { availableSizes?: string[] })?.availableSizes,
-        available_sizes: (product as unknown as { available_sizes?: string[] })?.available_sizes,
-      });
-
-      // Check for available sizes
       const sizes = getAvailableSizes(product);
-      console.log('[Upload] getAvailableSizes result:', { sizes, sizesCount: sizes.length });
-
-      if (sizes.length === 0) {
-        // No sizes - proceed without size selection
-        setSelectedSize(null);
-        setSelectedFile(file);
-        navigate(`/try-on/${productId}/progress`);
-      } else if (sizes.length === 1) {
-        // Single size - auto-select and proceed
-        setSelectedSize(sizes[0].code);
-        setSelectedFile(file);
-        navigate(`/try-on/${productId}/progress`);
+      if (sizes.length <= 1) {
+        proceed(file, sizes[0]?.code ?? null);
       } else {
         // Multiple sizes - show selection modal
         setPendingFile(file);
@@ -259,11 +220,9 @@ export function TryOnUploadPage() {
   const handleSizeSelect = (sizeCode: string) => {
     if (pendingFile) {
       trackSizeSelected({ product_id: productId || '', size_code: sizeCode });
-      setSelectedSize(sizeCode);
-      setSelectedFile(pendingFile);
       setShowSizeModal(false);
       setPendingFile(null);
-      navigate(`/try-on/${productId}/progress`);
+      proceed(pendingFile, sizeCode);
     }
   };
 
@@ -290,7 +249,7 @@ export function TryOnUploadPage() {
         <ContextBar
           items={[
             { label: t('nav.home'), href: '/' },
-            { label: t('shared.products'), href: product?.shopSlug && productId ? `/store/${product.shopSlug}/product/${productId}` : `/explore` },
+            { label: t('nav.explore'), href: '/explore' },
             { label: t('tryOn.upload.title') }
           ]}
         />
@@ -351,7 +310,11 @@ export function TryOnUploadPage() {
 
             <div className="w-full max-w-[420px] flex flex-col items-center gap-4">
               {/* Primary Actions: Side by Side Grid */}
-              <div className="w-full grid grid-cols-2 gap-3">
+              {hasJob ? (
+                <Link to={progressPath} className="h-12 px-4 rounded-md bg-interactive-primary text-content-inverse hover:bg-interactive-primary-hover active:bg-interactive-primary-active flex items-center justify-center">
+                  {t('redesignJourney.retry')}
+                </Link>
+              ) : <div className="w-full grid grid-cols-2 gap-3">
                 <button
                     onClick={() => {
                       if (!ensureAuthenticated()) return;
@@ -383,7 +346,7 @@ export function TryOnUploadPage() {
                 >
                     <span>{siteValue(isProductLoading ? t('common.wait') : t('tryOn.upload.gallery'))}</span>
                 </button>
-              </div>
+              </div>}
 
               {/* Tertiary: Minimal Text Link removed as requested */}
             </div>
@@ -413,7 +376,8 @@ export function TryOnUploadPage() {
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
         onSuccess={(user, tokens) => {
-          login(user, tokens);
+          if (!mounted.current || !acceptsTryOnLogin(flow.isCurrent(), tokens)) return;
+          void login(user, tokens);
           setShowAuthModal(false);
         }}
       />

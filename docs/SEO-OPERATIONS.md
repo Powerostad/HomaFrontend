@@ -4,10 +4,74 @@ Owner: HOMA engineering/content. Canonical origin: `https://myhoma.ir`.
 Implementation date: 2026-09-10. Local validation is not production deployment,
 indexing, or acquisition evidence.
 
-## Architecture decision
+## Deployable frontend
 
-Keep React/Vite and the existing Nginx container. Nginx serves assets and proxies
-documents to Node. The public renderer and browser hydrate the same serialized
+The SEO CI gate builds `deploy/openai/Dockerfile` from the repository root.
+The Dockerfile packages the Vite output and the compiled blog renderer; it does
+not build the application or start `server.mjs`. Nginx serves assets, the static
+sitemap and the generated `/support`, `/privacy` and `/terms` documents. It
+proxies other document requests to `render-bot.mjs`, which serves pre-rendered
+marketing HTML, delegates `/blog` to `blog-http.mjs`, and applies
+`public-documents.mjs` for status and redirects. Despite the filename, browser
+and crawler requests take the same document path. The marketing HTML is built
+from `src/seo/marketingEntry.tsx`; the journal renderer is built from
+`src/blog/entry.tsx` and reads the configured `BLOG_API_URL` at runtime.
+
+`/explore` uses `PublicShowcase`, `/gallery` and `/shop` redirect to `/explore`
+on a document request, and Nginx returns a noindex 404 for `/store` and its
+subpaths. Known private workflows get the SPA shell with `X-Robots-Tag: noindex`;
+this header is not access control. The worker uses `src/seo/routes.ts` only to
+select the private offline shell, not to render public documents. The root
+sitemap is generated at build time without catalog enumeration; the journal
+has its own `/blog/sitemap.xml`.
+
+### Run the image contract
+
+From the repository root, with the locked dependencies and Docker available:
+
+```sh
+node --test scripts/public-documents.node.mjs
+npm run type-check
+npm test
+npm run lint
+npm run build
+docker build -f deploy/openai/Dockerfile -t homa-seo:ci .
+node scripts/seo-http-check.mjs homa-seo:ci
+```
+
+The HTTP check starts a local journal API fixture and a disposable container
+published on loopback. It checks crawler/browser parity, canonical and robots
+metadata, redirects and 404s, the private shell, font and video responses, and
+journal success and outage behavior without a deployed API. It removes the
+container and writes `reports/seo-ci/production-http.json` for CI retention.
+The image build can require a base-image pull or OS packages; the test uses the
+prebuilt image tag passed on the command line.
+
+For release and rollback, retain the previous image digest and effective
+runtime configuration. Verify the journal endpoint, `/health` and a rendered
+homepage (the Nginx health endpoint alone does not check the document router),
+raw status and headers at the CDN, `/robots.txt`, both sitemaps and core
+workflows. Verify preview indexing controls on the effective responses;
+`SEO_INDEXABLE` is a legacy SSR flag, not a gate for this image. If a rollback
+is needed, rerun the same checks against the restored image and account for
+cached CDN documents and already-installed workers.
+
+### Recommendations only: legacy workflow URLs
+
+| Routes | Recommendation |
+|---|---|
+| Generic mock funnel: `/upload`, `/precheck`, `/processing`, `/confirmation`, `/result` | Retire as a group only after checking inbound links, bookmarks and usage. Redirect an entry URL only if there is an equivalent destination; do not send a result URL to an unrelated flow. |
+| Historical Studio jobs and conversations: `/studio/result/:jobId`, `/studio/chat/:sessionId` | Keep. Project and chat archives link to these routes; preserve identifiers, authentication and saved work. |
+| Legacy creation: `/studio/upload`, `/studio/progress` | After verifying entry links and in-flight job recovery, consider redirecting the creation entry to `/studio`. Keep progress resumable until old jobs can finish or recover; retire only when that contract is met. |
+
+These are follow-up decisions, not URL changes. Before implementing any of
+them, check deep links, query handling, auth and saved-state recovery; align
+the SPA, document router and worker contracts in the same change.
+
+## Separate surface: legacy catalog SSR
+
+In the original SSR architecture, Nginx served assets and proxied documents to
+Node. The legacy renderer and browser hydrate the same serialized
 data into the original HOMA public page structures, dispatched through
 `PublicPage`. Public navigation uses document links; private React routes keep
 their providers and workflows. The browser restores anonymous baskets from the
@@ -42,67 +106,33 @@ in-process snapshot. Restarting requires a new complete snapshot; until then the
 sitemap returns 503. `/health/seo` returns 503 after 24-hour staleness or before
 the first complete snapshot. `/health` checks renderer availability separately.
 
-## Run and verify
+These are legacy SSR properties, not behavior of the deployable image above.
+`server.mjs` expects a separately prepared `dist/server/entry-server.mjs`
+(from `src/entry-server.tsx`) and `dist/client/index.html`; the current
+`npm run build` does not produce that layout. With those compatible artifacts
+available, run the legacy fixture check independently:
 
 ```sh
-npm ci
-npm run dev
-npm test
-npm run lint
-npm run build
-node scripts/seo-http-check.mjs
-PORT=3000 VITE_API_BASE_URL=http://127.0.0.1:8000 node server.mjs
-npm run audit:seo -- --base http://127.0.0.1:3000 --api-base http://127.0.0.1:8000 --crawl
+node scripts/seo-legacy-ssr-check.mjs
 ```
 
-The audit exits nonzero on failure and writes dated `audit.json` and `audit.md`
-to `reports/seo/`. Use `--out` for a retained CI artifact directory. Add
-`--indexable` only when checking a production-indexable deployment. `--crawl`
-traverses catalog links; `--api-base` additionally reconciles the complete API
-population with discovered links and the sitemap. Run against an isolated seeded
-API in CI, and against public production APIs after deployment. Reports are
-ignored by Git; retain them as CI/release artifacts.
+This check uses a loopback catalog API and writes the legacy crawl/audit output
+under `reports/seo-ci/`. The crawl reconciles catalog links with the API and
+sitemap and checks route status and outage behavior. `scripts/audit-seo.mjs`
+is a legacy catalog audit, not a substitute for the deployable image contract.
 
-## Release configuration and rollback
-
-1. Deploy the additive backend filters/response fields first. No migration is
-   needed. Verify exact lookups return one result or an empty list and do not
-   increment product visits.
-2. Build this frontend image and deploy to the established staging Compose
-   service. Keep `SEO_INDEXABLE=false` on staging and previews.
-3. Set production `SITE_URL=https://myhoma.ir`, `SEO_INDEXABLE=true`, and
-   `VITE_API_BASE_URL` to the production API. Preserve the established auth,
-   realtime and Umami settings. `SUPPORT_URL` defaults to the verified
-   `https://www.instagram.com/myhoma.ir/` account.
-4. Retain the previous image digest and effective runtime environment before
-   replacing the production image. Check Nginx and Node health, public CDN raw
-   responses, `/robots.txt`, `/sitemap.xml`, and all representative workflows.
-5. Roll back to that previous digest for renderer failure, wrong status/indexing
-   behavior, or a broken core workflow. The API additions remain compatible.
-   Re-run the audit after rollback; account for already-installed workers and
-   purge obsolete CDN HTML if the CDN cached it.
-
-The supervisor runs runtime configuration/CSP generation before starting Node
-and Nginx and exits when either service fails. Public HTML has `no-store` HTTP
-cache policy; the 60-second cache is inside the renderer. Public navigations
-never use the service-worker SPA fallback. Only known private routes may receive
-the noindex offline shell. Activation removes old HOMA/Workbox asset caches.
-The runtime installs full ICU locale data; a Docker build assertion checks
-Persian support so number formatting matches the browser during hydration.
-
-Deployment identifiers/access were not available during local implementation.
 No production release or search-engine submission is claimed by this document.
 
 ## Webmaster setup
 
 Prefer a Search Console domain property verified with its supplied DNS TXT
-record. For URL-prefix verification, set `GOOGLE_SITE_VERIFICATION` to the
-provided token and redeploy. Set `BING_SITE_VERIFICATION` for Bing's meta token,
-or import the verified Search Console property in Bing Webmaster Tools.
-Verification tokens are public; account credentials must not enter frontend
-configuration. Submit `https://myhoma.ir/sitemap.xml` after production passes.
-Inspect `/`, both acquisition pages, Explore, Gallery, a store and a product.
-Record indexed/excluded counts and reported reasons, not just submission success.
+record. The legacy renderer supports `GOOGLE_SITE_VERIFICATION` and
+`BING_SITE_VERIFICATION`; do not assume those variables inject tags into the
+built marketing documents. Verification tokens are public; account credentials
+must not enter frontend configuration. Submit `https://myhoma.ir/sitemap.xml`
+after the production document contract passes. Inspect `/`, `/hosts`,
+`/explore` and a journal article. Record indexed/excluded counts and reported
+reasons, not just submission success.
 
 ## Acquisition baseline and 28-day review
 
@@ -143,9 +173,11 @@ results remain pending until the deployment and measurement window exist.
 
 ## Content maintenance
 
-Edit typed Persian records in `src/seo/content.ts` and route metadata together.
-Keep one H1, visible question answers and crawlable links. Demo images are
-existing HOMA examples, accurately labeled; never imply a measured guarantee.
+For marketing pages, edit the source rendered by `src/seo/marketingEntry.tsx`
+and its metadata. For legal and support documents, edit the `information.*.json`
+locale files used by the static generator. `src/seo/content.ts` holds the legacy
+SSR content. Keep one H1, visible question answers and crawlable links. Label
+existing demo images accurately; never imply a measured guarantee.
 Use real displayed rial prices for schema and toman for visible prices. Do not
 invent stock, reviews, ratings, ownership, delivery or return terms. AI can help
 outline/edit content, but product claims must be checked against actual behavior.

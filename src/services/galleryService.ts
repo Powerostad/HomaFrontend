@@ -106,6 +106,15 @@ export async function deleteGalleryItem(
 }
 
 // =============================================================================
+// Public share URL
+// =============================================================================
+
+export function getGalleryShareUrl(token?: string | null): string | null {
+  const value = token?.trim();
+  return value ? `${window.location.origin}/s/${encodeURIComponent(value)}` : null;
+}
+
+// =============================================================================
 // Local State Management (Pin functionality)
 // =============================================================================
 

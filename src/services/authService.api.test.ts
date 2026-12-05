@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { loginWithPassword, sendOTP, verifyOTP } from './authService';
-import { getStoredTokens, setStoredTokens } from '@/utils/apiClient';
+import { mockExclusiveTransactions } from '@/utils/mockRefreshTransactions';
+import { getProfile, getStoredAuthState, loginWithPassword, logout, refreshToken, sendOTP, storeAuthState, updateProfile, verifyOTP } from './authService';
+import { AUTH_STORAGE_KEYS } from '@/types/auth';
+import { AUTH_SESSION_KEY, getAuthSessionId, getStoredTokens, setStoredTokens } from '@/utils/apiClient';
 
 vi.mock('@/config/appConfig', () => ({
   appConfig: { apiBaseUrl: 'https://api.example.test', apiTimeout: 30_000 },
@@ -17,6 +19,7 @@ beforeEach(() => {
   localStorage.clear();
   http.mockReset();
   vi.stubGlobal('fetch', http);
+  mockExclusiveTransactions();
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -75,5 +78,49 @@ describe('API-AUTH — login HTTP contract', () => {
     expect(await sendOTP('09123456789')).toMatchObject({ success: false, error: expect.any(String) });
     expect(getStoredTokens()).toBeNull();
     expect(http).toHaveBeenCalledTimes(1);
+  });
+});
+
+
+describe('profile persistence belongs to the initiating login', () => {
+  it('restores legacy credentials and preserves the profile and owner across rotation', async () => {
+    const user = { id: 'existing', name: 'Existing' };
+    const tokens = { access: 'saved-access', refresh: 'saved-refresh' };
+    localStorage.setItem(AUTH_STORAGE_KEYS.ACCESS_TOKEN, tokens.access);
+    localStorage.setItem(AUTH_STORAGE_KEYS.REFRESH_TOKEN, tokens.refresh);
+    localStorage.setItem(AUTH_STORAGE_KEYS.AUTH_STATE, JSON.stringify({ user, tokens, expiresAt: 0 }));
+    const owner = getAuthSessionId();
+    expect(getStoredAuthState()).toEqual({ user, tokens, expiresAt: 0 });
+    expect(localStorage.getItem(AUTH_SESSION_KEY)).toBeNull();
+
+    const rotated = { access: 'rotated-access', refresh: 'rotated-refresh' };
+    http.mockResolvedValue(reply(200, rotated));
+    expect(await refreshToken()).toBe(rotated.access);
+    expect(getAuthSessionId()).toBe(owner);
+    expect(getStoredAuthState()).toMatchObject({ user, tokens: rotated });
+    expect(getStoredAuthState()!.expiresAt).toBeGreaterThan(Date.now());
+  });
+  it.each([getProfile, () => updateProfile('Synthetic edit')])('discards late profile data after account replacement', async (request) => {
+    storeAuthState({ id: '1', name: 'Old' }, { access: 'old-access', refresh: 'old-refresh' });
+    let complete!: (value: Response) => void;
+    http.mockImplementationOnce(() => new Promise(resolve => { complete = resolve; }));
+    const pending = request();
+    const replacement = { id: '2', name: 'New' };
+    storeAuthState(replacement, { access: 'new-access', refresh: 'new-refresh' });
+    complete(reply(200, { data: { id: 1, name: 'Late Old' } }));
+    expect(await pending).toMatchObject({ success: false });
+    expect(getStoredAuthState()?.user).toEqual(replacement);
+  });
+
+  it('clears local auth immediately, before the best-effort logout response', async () => {
+    storeAuthState({ id: '1', name: 'Old' }, { access: 'old-access', refresh: 'old-refresh' });
+    let complete!: (value: Response) => void;
+    http.mockImplementationOnce(() => new Promise(resolve => { complete = resolve; }));
+    await logout();
+    expect(getStoredTokens()).toBeNull();
+    const replacement = { id: '2', name: 'New' };
+    storeAuthState(replacement, { access: 'new-access', refresh: 'new-refresh' });
+    complete(reply(200, {}));
+    expect(getStoredAuthState()?.user).toEqual(replacement);
   });
 });

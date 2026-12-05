@@ -27,6 +27,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { applyPrimaryProducts } from './productChoices';
+import type { StudioResultViewState } from './viewState';
 // formatPriceFromRial available for consumers: import from '@/utils/formatters'
 import {
   trackStudioProductClicked,
@@ -56,11 +57,8 @@ import {
 export type ResultPhase = 'analysis' | 'recommendations' | 'basket';
 export type DownloadState = 'idle' | 'preparing' | 'ready';
 
-export interface UseStudioResultReturn {
+export interface UseStudioResultReturn extends StudioResultViewState {
   // Navigation
-  navigate: ReturnType<typeof useNavigate>;
-  sessionId: string | undefined;
-  activeSessionId: string | null;
   t: ReturnType<typeof useTranslation>['t'];
 
   // Phase
@@ -72,71 +70,27 @@ export interface UseStudioResultReturn {
 
   // Session & images
   activeSession: RedesignSession | null;
-  resultImage: string;
-  originalImage: string | null;
-  analysisOnly: boolean;
-  showOriginal: boolean;
-  setShowOriginal: (show: boolean) => void;
 
   // UI state
-  isLoading: boolean;
-  isInitialized: boolean;
-  isFullScreen: boolean;
-  setIsFullScreen: (fs: boolean) => void;
-  isSaved: boolean;
-  setIsSaved: (saved: boolean) => void;
   isAuthModalOpen: boolean;
   setIsAuthModalOpen: (open: boolean) => void;
-  showExitDecision: boolean;
-  setShowExitDecision: (show: boolean) => void;
-  diagnosisExpanded: boolean;
-  setDiagnosisExpanded: (expanded: boolean) => void;
   downloadState: DownloadState;
-  showDownloadReady: boolean;
-
-  // Product state
-  selectedProduct: Product | null;
-  setSelectedProduct: (product: Product | null) => void;
-  productAlternatives: Product[];
 
   // Item accept/reject
-  acceptedItems: Set<number>;
-  toggleAcceptedItem: (itemId: number) => void;
   acceptAllItems: () => void;
   rejectAllItems: () => void;
 
-  // Basket product selection
-  basketProductIds: Set<string>;
-  toggleBasketProduct: (productId: string) => void;
-  makePrimaryProduct: (itemId: number, productId: string) => void;
-
   // Quantity controls
   quantityOverrides: Map<number, number>;
-  updateItemQuantity: (itemId: number, newQuantity: number) => void;
-  productQuantityOverrides: Map<string, number>;
-  updateProductQuantity: (productId: string, newQuantity: number) => void;
-
-  // Completion checklist
-  checklistCheckedIds: Set<number>;
-  toggleChecklistItem: (itemId: number) => void;
-  completionChecklistItems: CategoryGroup[];
 
   // Card UI state
   expandedGroups: Set<number>;
-  expandedWhyGroups: Set<number>;
   collapsedCards: Set<number>;
   toggleGroupExpanded: (itemId: number) => void;
-  toggleWhyExpanded: (itemId: number) => void;
   toggleCardCollapsed: (itemId: number) => void;
-  scrollToCard: (itemId: number) => void;
 
   // Computed data
-  categoryGroups: CategoryGroup[];
-  tierGroups: TierGroup[];
   displayProducts: Product[];
-  recommendedTotalPrice: number;
-  selectedPrice: number;
-  selectedCount: number;
   harmonyScore: number;
   projectedScore: number;
   liveProjectedScore: number;
@@ -144,26 +98,10 @@ export interface UseStudioResultReturn {
   acceptedHarmonyImpact: number;
   harmonyLabel: string;
   improvementPoints: string[];
-  diagnosisDetail: string;
 
   // Handlers
-  handleDownload: () => Promise<void>;
-  handleConfirmDownload: () => Promise<void>;
-  handleCancelDownload: () => void;
-  handleFinalize: () => void;
-  isFinalizing: boolean;
-  handleProductClick: (product: Product) => void;
-  handleImageMarkerClick: (itemId: number) => void;
-  handleRequestRedesignCredit: () => Promise<void>;
-  isRequestingRedesignCredit: boolean;
   handleExit: () => void;
   getActiveProduct: (group: CategoryGroup) => Product | null;
-
-  // Derived session metadata
-  projectName: string;
-  targetStyle: string;
-  isDownloading: boolean;
-  priorityRankedIds: number[];
 
   // Auth
   isLoggedIn: boolean;

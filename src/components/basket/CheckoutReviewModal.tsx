@@ -27,6 +27,7 @@ interface CheckoutReviewModalProps {
   open: boolean;
   busy?: boolean;
   onClose: () => void;
+  onCloseAutoFocus: (event: Event) => void;
   /** Confirm the changes — re-runs checkout with accept_changes=true. */
   onConfirm: () => void;
 }
@@ -36,6 +37,7 @@ export function CheckoutReviewModal({
   open,
   busy = false,
   onClose,
+  onCloseAutoFocus,
   onConfirm,
 }: CheckoutReviewModalProps) {
   const { siteValue, siteDirection } = useSiteTranslation();
@@ -45,7 +47,7 @@ export function CheckoutReviewModal({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-md" dir={siteDirection()}>
+      <DialogContent className="max-w-md" dir={siteDirection()} onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <AlertTriangle size={18} className="text-brand-primary" />
@@ -97,7 +99,7 @@ export function CheckoutReviewModal({
         ))}
 
         <div className="flex gap-2">
-          <Button className="flex-1" onClick={onConfirm} disabled={busy}>
+          <Button className="flex-1 aria-disabled:opacity-50" onClick={onConfirm} aria-disabled={busy}>
             {t('basket.reviewConfirm', 'تأیید و ادامه به خرید')}
           </Button>
           <Button variant="outline" onClick={onClose} disabled={busy}>

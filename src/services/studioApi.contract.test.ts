@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockExclusiveTransactions } from '@/utils/mockRefreshTransactions';
 import { createChatSession, loadChatSession } from '@/pages/RoomRedesign/services/redesignChatService';
 import { apiGet, setStoredTokens } from '@/utils/apiClient';
 
@@ -22,6 +23,7 @@ beforeEach(() => {
   setStoredTokens({ access: 'account-access', refresh: 'account-refresh' });
   http.mockReset();
   vi.stubGlobal('fetch', http);
+  mockExclusiveTransactions();
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });

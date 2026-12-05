@@ -29,7 +29,7 @@ import {
   type CheckoutResult,
 } from '@/types/basket';
 import { trackEvent } from '@/utils/analytics';
-import { AUTH_LOGIN_EVENT, AUTH_LOGOUT_EVENT } from '@/utils/apiClient';
+import { AUTH_LOGIN_EVENT, AUTH_LOGOUT_EVENT, getAuthSessionId, isAuthStorageKey, type AuthSessionId } from '@/utils/apiClient';
 import { useAuth } from './AuthContext';
 
 interface BasketContextValue {
@@ -54,11 +54,15 @@ interface BasketContextValue {
   confirmCheckout: () => Promise<void>;
 }
 
+function createBasketScope(owner = getAuthSessionId()) {
+  return { owner, chain: Promise.resolve() as Promise<unknown>, pending: 0, readVersion: 0 };
+}
+
 const BasketContext = createContext<BasketContextValue | undefined>(undefined);
 
 export function BasketProvider({ children }: { children: ReactNode }) {
   const { siteText, siteValue } = useSiteTranslation();
-  const { isInitialized, isLoggedIn } = useAuth();
+  const { isInitialized } = useAuth();
   const [basket, setBasketState] = useState<Basket>(EMPTY_BASKET);
   const [isLoading, setIsLoading] = useState(true);
   const [isMutating, setIsMutating] = useState(false);
@@ -67,51 +71,71 @@ export function BasketProvider({ children }: { children: ReactNode }) {
   const loadedRef = useRef(false);
   // Mirror of `basket` for reading the latest value inside async callbacks.
   const basketRef = useRef<Basket>(EMPTY_BASKET);
-  // Serializes basket mutations so responses apply in submission order.
-  const mutationChain = useRef<Promise<unknown>>(Promise.resolve());
-  const pendingCount = useRef(0);
+  const [initialScope] = useState(createBasketScope);
+  const scopeRef = useRef(initialScope);
+  const isScopeCurrent = useCallback((scope: ReturnType<typeof createBasketScope>) => (
+    scope === scopeRef.current && scope.owner === getAuthSessionId()
+  ), []);
 
   const setBasket = useCallback((next: Basket) => {
+    scopeRef.current.readVersion += 1;
     basketRef.current = next;
     setBasketState(next);
   }, []);
 
-  /** Run `fn` after all previously-queued mutations have settled. */
-  const runExclusive = useCallback(<T,>(fn: () => Promise<T>): Promise<T> => {
-    pendingCount.current += 1;
+  /** Serialize mutations within one identity; never run queued work as another. */
+  const runExclusive = useCallback(<T,>(stale: T, fn: (isCurrent: () => boolean, owner: AuthSessionId) => Promise<T>): Promise<T> => {
+    const scope = scopeRef.current;
+    const isCurrent = () => isScopeCurrent(scope);
+    if (!isCurrent()) return Promise.resolve(stale);
+    scope.pending += 1;
     setIsMutating(true);
-    const result = mutationChain.current.then(fn, fn);
-    mutationChain.current = result
-      .catch(() => undefined)
-      .finally(() => {
-        pendingCount.current -= 1;
-        if (pendingCount.current === 0) setIsMutating(false);
-      });
+    const result = scope.chain.then(async () => {
+      if (!isCurrent()) return stale;
+      scope.readVersion += 1;
+      try {
+        const value = await fn(isCurrent, scope.owner);
+        return isCurrent() ? value : stale;
+      } catch (error) {
+        if (isCurrent()) throw error;
+        return stale;
+      }
+    });
+    scope.chain = result.catch(() => undefined).finally(() => {
+      scope.pending -= 1;
+      if (isCurrent() && scope.pending === 0) setIsMutating(false);
+    });
     return result;
-  }, []);
+  }, [isScopeCurrent]);
 
   const refresh = useCallback(async () => {
-    const res = await basketService.fetchBasket();
-    if (res.success && res.data) setBasket(res.data);
-    setIsLoading(false);
-  }, [setBasket]);
+    const scope = scopeRef.current;
+    if (!isScopeCurrent(scope)) return;
+    const version = ++scope.readVersion;
+    try {
+      const res = await basketService.fetchBasket(scope.owner);
+      if (isScopeCurrent(scope) && version === scope.readVersion && res.success && res.data) setBasket(res.data);
+    } finally {
+      if (isScopeCurrent(scope)) setIsLoading(false);
+    }
+  }, [isScopeCurrent, setBasket]);
 
-  // Hydrate after auth is known. The basket endpoint also supports the
-  // anonymous session header, so public pages must restore a guest basket too.
+  // Hydrate after auth is known, including for anonymous visitors.
   useEffect(() => {
-    if (!isInitialized) return;
-    if (loadedRef.current) return;
+    if (!isInitialized || loadedRef.current) return;
+    if (!isScopeCurrent(scopeRef.current)) scopeRef.current = createBasketScope();
     loadedRef.current = true;
     void refresh();
-  }, [isInitialized, isLoggedIn, refresh]);
+  }, [isInitialized, isScopeCurrent, refresh]);
 
   const openBasket = useCallback(() => setIsOpen(true), []);
   const closeBasket = useCallback(() => setIsOpen(false), []);
 
   const addItem = useCallback(
     (input: AddToBasketInput): Promise<boolean> =>
-      runExclusive(async () => {
-        const res = await basketService.addItem(input);
+      runExclusive(false, async (isCurrent, owner) => {
+        const res = await basketService.addItem(input, owner);
+        if (!isCurrent()) return false;
         if (res.success && res.data) {
           setBasket(res.data);
           trackEvent('basket_added', {
@@ -123,15 +147,16 @@ export function BasketProvider({ children }: { children: ReactNode }) {
         toast.error(res.error || siteText("خطا در افزودن به سبد خرید"));
         return false;
       }),
-    [runExclusive, setBasket]
+    [runExclusive, setBasket, siteText]
   );
 
   const updateQuantity = useCallback(
     (itemId: string, quantity: number): Promise<boolean> =>
-      runExclusive(async () => {
+      runExclusive(false, async (isCurrent, owner) => {
         const prev = basketRef.current;
         setBasket(applyQuantity(prev, itemId, quantity)); // optimistic
-        const res = await basketService.updateQuantity(itemId, quantity);
+        const res = await basketService.updateQuantity(itemId, quantity, owner);
+        if (!isCurrent()) return false;
         if (res.success && res.data) {
           setBasket(res.data);
           trackEvent('basket_qty_changed', { item_id: itemId, quantity });
@@ -142,15 +167,16 @@ export function BasketProvider({ children }: { children: ReactNode }) {
           return false;
         }
       }),
-    [runExclusive, setBasket]
+    [runExclusive, setBasket, siteText]
   );
 
   const removeItem = useCallback(
     (itemId: string): Promise<void> =>
-      runExclusive(async () => {
+      runExclusive(undefined, async (isCurrent, owner) => {
         const prev = basketRef.current;
         setBasket(removeItemLocal(prev, itemId)); // optimistic
-        const res = await basketService.removeItem(itemId);
+        const res = await basketService.removeItem(itemId, owner);
+        if (!isCurrent()) return;
         if (res.success && res.data) {
           setBasket(res.data);
           trackEvent('basket_removed', { item_id: itemId });
@@ -159,13 +185,14 @@ export function BasketProvider({ children }: { children: ReactNode }) {
           toast.error(res.error || siteText("خطا در حذف آیتم"));
         }
       }),
-    [runExclusive, setBasket]
+    [runExclusive, setBasket, siteText]
   );
 
   const acceptPrice = useCallback(
     (itemId: string): Promise<void> =>
-      runExclusive(async () => {
-        const res = await basketService.acceptPrice(itemId);
+      runExclusive(undefined, async (isCurrent, owner) => {
+        const res = await basketService.acceptPrice(itemId, owner);
+        if (!isCurrent()) return;
         if (res.success && res.data) {
           setBasket(res.data);
           trackEvent('basket_price_drift_accepted', { item_id: itemId });
@@ -173,26 +200,28 @@ export function BasketProvider({ children }: { children: ReactNode }) {
           toast.error(res.error || siteText("خطا در تأیید قیمت"));
         }
       }),
-    [runExclusive, setBasket]
+    [runExclusive, setBasket, siteText]
   );
 
   const clear = useCallback(
     (): Promise<void> =>
-      runExclusive(async () => {
-        const res = await basketService.clearBasket();
+      runExclusive(undefined, async (isCurrent, owner) => {
+        const res = await basketService.clearBasket(owner);
+        if (!isCurrent()) return;
         if (res.success && res.data) {
           setBasket(res.data);
         } else {
           toast.error(res.error || siteText("خطا در خالی کردن سبد خرید"));
         }
       }),
-    [runExclusive, setBasket]
+    [runExclusive, setBasket, siteText]
   );
 
   const mergeAfterLogin = useCallback(
     (sessionId: string): Promise<void> =>
-      runExclusive(async () => {
-        const res = await basketService.mergeAnonymousBasket(sessionId);
+      runExclusive(undefined, async (isCurrent, owner) => {
+        const res = await basketService.mergeAnonymousBasket(sessionId, owner);
+        if (!isCurrent()) return;
         if (res.success && res.data) {
           setBasket(res.data);
           if (res.data.item_count > 0) {
@@ -207,13 +236,14 @@ export function BasketProvider({ children }: { children: ReactNode }) {
           await refresh();
         }
       }),
-    [runExclusive, setBasket, refresh]
+    [runExclusive, setBasket, refresh, siteText]
   );
 
   const checkout = useCallback(
     (itemIds?: string[], shopId?: number, acceptChanges = false): Promise<CheckoutResult | null> =>
-      runExclusive(async () => {
-        const res = await basketService.checkout(itemIds, shopId, acceptChanges);
+      runExclusive(null, async (isCurrent, owner) => {
+        const res = await basketService.checkout(owner, itemIds, shopId, acceptChanges);
+        if (!isCurrent()) return null;
         if (res.success && res.data) {
           // A review-required result re-reads the basket so the price/availability
           // banners reflect the freshly-detected changes.
@@ -225,56 +255,73 @@ export function BasketProvider({ children }: { children: ReactNode }) {
               item_count: res.data.total_items,
             });
           }
-          return res.data;
+          return isCurrent() ? res.data : null;
         }
         toast.error(res.error || siteText("خطا در نهایی کردن خرید"));
         return null;
       }),
-    [runExclusive, refresh]
+    [runExclusive, refresh, siteText]
   );
 
   const confirmCheckout = useCallback(
     (): Promise<void> =>
-      runExclusive(async () => {
-        const res = await basketService.confirmCheckout();
+      runExclusive(undefined, async (isCurrent, owner) => {
+        const res = await basketService.confirmCheckout(owner);
+        if (!isCurrent()) return;
         // The basket is now CONVERTED; a fresh GET returns a new empty basket.
         if (res.success) {
-          const fresh = await basketService.fetchBasket();
+          const fresh = await basketService.fetchBasket(owner);
+          if (!isCurrent()) return;
           setBasket(fresh.success && fresh.data ? fresh.data : EMPTY_BASKET);
         }
       }),
     [runExclusive, setBasket]
   );
 
-  // On login, merge the anonymous basket into the user's basket. On logout,
-  // re-hydrate so the UI drops the logged-out user's basket and shows the
-  // anonymous-session basket instead (important on shared devices).
   useEffect(() => {
+    const reset = () => {
+      const scope = createBasketScope();
+      scopeRef.current = scope;
+      loadedRef.current = true;
+      setBasket(EMPTY_BASKET);
+      setIsLoading(true);
+      setIsMutating(false);
+      return scope;
+    };
     const handleLogin = () => {
+      const scope = reset();
       let sessionId: string | null = null;
       try {
         sessionId = localStorage.getItem('homa_session_id');
       } catch {
-        sessionId = null;
+        // Storage unavailable.
       }
       if (sessionId) {
-        void mergeAfterLogin(sessionId);
+        void mergeAfterLogin(sessionId).finally(() => {
+          if (isScopeCurrent(scope)) setIsLoading(false);
+        });
       } else {
         void refresh();
       }
     };
     const handleLogout = () => {
-      loadedRef.current = false;
-      setBasket(EMPTY_BASKET);
-      setIsLoading(false);
+      reset();
+      void refresh();
+    };
+    const handleStorage = (event: StorageEvent) => {
+      if (!isAuthStorageKey(event.key) && event.key !== 'homa_session_id') return;
+      // Rotation preserves the generation; another tab's login doesn't merge twice.
+      if (scopeRef.current.owner !== getAuthSessionId()) handleLogout();
     };
     window.addEventListener(AUTH_LOGIN_EVENT, handleLogin);
     window.addEventListener(AUTH_LOGOUT_EVENT, handleLogout);
+    window.addEventListener('storage', handleStorage);
     return () => {
       window.removeEventListener(AUTH_LOGIN_EVENT, handleLogin);
       window.removeEventListener(AUTH_LOGOUT_EVENT, handleLogout);
+      window.removeEventListener('storage', handleStorage);
     };
-  }, [mergeAfterLogin, refresh]);
+  }, [isScopeCurrent, mergeAfterLogin, refresh, setBasket]);
 
   const value: BasketContextValue = {
     basket,

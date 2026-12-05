@@ -1,9 +1,12 @@
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { useAuth } from '@/context/AuthContext';
 import { useSiteTranslation } from '@/i18n/siteCopy';
-import { fetchGallery, togglePinItem, type GalleryTab } from '@/services/galleryService';
-import { toResultCardData, type GalleryItem, type ResultCardData } from '@/types/gallery';
+import { fetchGallery, fetchGalleryItem, getGalleryShareUrl, togglePinItem, type GalleryTab } from '@/services/galleryService';
+import { toResultCardData, type GalleryItem } from '@/types/gallery';
 import { formatRelativeTime } from '@/utils/formatters';
 import { RefreshCw } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -13,6 +16,7 @@ import { EmptyGallery } from '../../components/account/EmptyGallery';
 import { ResultCard } from '../../components/account/ResultCard';
 import { Button } from '../../components/ui/button';
 import { ChatSessionArchive } from '../RoomRedesign/components/ChatSessionArchive';
+import { useGalleryDelete } from './useGalleryDelete';
 
 // =============================================================================
 // Loading Skeleton Component
@@ -75,113 +79,129 @@ function ErrorState({ onRetry, isRetrying, t }: ErrorStateProps) {
 // Main Gallery Page
 // =============================================================================
 
+type ShareState = 'loading' | 'error' | { url: string; copyFailed?: boolean };
+
 export default function GalleryPage() {
+  const { user } = useAuth();
+  return user ? <Gallery key={user.id} /> : null;
+}
+
+function Gallery() {
   const { siteValue, siteDirection } = useSiteTranslation();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<GalleryTab>('all');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  // API state
+  const selectedTab = useRef<GalleryTab>('all');
+  const request = useRef<symbol | null>(null);
   const [items, setItems] = useState<GalleryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  // Pagination state
+  const [error, setError] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState(false);
+  const [share, setShare] = useState<ShareState | null>(null);
+  const shareRequest = useRef<symbol | null>(null);
+  const shareTrigger = useRef<HTMLButtonElement | null>(null);
 
-  // ==========================================================================
-  // Load gallery data
-  // ==========================================================================
-  const loadGallery = useCallback(async (tab: GalleryTab, pageNum: number, append: boolean = false) => {
-    if (append) {
-      setIsLoadingMore(true);
-    } else {
-      setIsLoading(true);
-      setError(null);
-    }
+  const closeShare = () => {
+    shareRequest.current = null;
+    setShare(null);
+  };
+
+  useLayoutEffect(() => () => { shareRequest.current = null; }, []);
+
+  const loadGallery = useCallback(async (tab: GalleryTab, pageNum: number) => {
+    const append = pageNum > 1;
+    if (append && request.current) return;
+    const currentRequest = Symbol();
+    request.current = currentRequest;
+    setIsLoading(!append);
+    setIsLoadingMore(append);
+    setLoadMoreError(false);
+    if (!append) setError(false);
 
     try {
-      const result = await fetchGallery(tab, pageNum);
-
-      if (result.success && result.data) {
-        if (append) {
-          setItems(prev => [...prev, ...result.data!]);
-        } else {
-          setItems(result.data);
-        }
-        setHasMore(result.hasMore ?? false);
+      const { success, data, hasMore } = await fetchGallery(tab, pageNum);
+      if (request.current !== currentRequest) return;
+      if (success && data) {
+        setItems(prev => append ? [...prev, ...data] : data);
+        setHasMore(hasMore ?? false);
+        setPage(pageNum);
       } else {
-        if (!append) {
-          setError(result.error || t('gallery.errorTitle'));
-        }
+        (append ? setLoadMoreError : setError)(true);
       }
     } catch {
-      if (!append) {
-        setError(t('errors.networkError'));
-      }
+      if (request.current === currentRequest) (append ? setLoadMoreError : setError)(true);
     } finally {
-      setIsLoading(false);
-      setIsLoadingMore(false);
+      if (request.current === currentRequest) {
+        request.current = null;
+        setIsLoading(false);
+        setIsLoadingMore(false);
+      }
     }
-  }, [t]);
+  }, []);
 
-  // Load on mount
   useEffect(() => {
-    loadGallery(activeTab, 1);
-  }, []);  
+    void loadGallery('all', 1);
+    return () => { request.current = null; };
+  }, [loadGallery]);
 
-  // ==========================================================================
-  // Tab change handler
-  // ==========================================================================
   const handleTabChange = (tab: GalleryTab) => {
+    if (tab === selectedTab.current) return;
+    selectedTab.current = tab;
+    closeShare();
     setActiveTab(tab);
-    setPage(1);
-    setItems([]);
-    loadGallery(tab, 1);
+    void loadGallery(tab, 1);
   };
 
-  // ==========================================================================
-  // Load more handler
-  // ==========================================================================
-  const handleLoadMore = () => {
-    const nextPage = page + 1;
-    setPage(nextPage);
-    loadGallery(activeTab, nextPage, true);
+  const { confirmDelete, isDeleting } = useGalleryDelete(({ type }) => {
+    const tab = selectedTab.current;
+    if (tab === 'all' || tab === type) {
+      // A deletion changes the offsets of subsequent pages on the server.
+      void loadGallery(tab, 1);
+    }
+  });
+
+  const handleShare = async (item: GalleryItem, trigger: HTMLButtonElement | null) => {
+    const lookup = Symbol();
+    shareRequest.current = lookup;
+    shareTrigger.current = trigger;
+    setShare('loading');
+
+    try {
+      // The list may omit share tokens; the authenticated detail supplies them.
+      const token = item.shareToken?.trim() || (await fetchGalleryItem(item.id)).data?.shareToken;
+      if (shareRequest.current !== lookup) return;
+      const url = getGalleryShareUrl(token);
+      setShare(url ? { url } : 'error');
+    } catch {
+      if (shareRequest.current === lookup) setShare('error');
+    }
   };
 
-  // Convert to ResultCardData format for display
-  const displayItems: ResultCardData[] = items.map((item) =>
-    toResultCardData(item, formatRelativeTime)
-  );
-
-  // ==========================================================================
-  // Handlers
-  // ==========================================================================
-  const handleDelete = (id: string) => {
-    // Remove from local state (optimistic update)
-    setItems(items.filter((item) => item.id !== id));
-    toast.success(t('gallery.success.deleted'));
-    // TODO: Call backend delete endpoint when available
-  };
-
-  const handleShare = (id: string) => {
-    // Copy link to clipboard
-    const shareUrl = `${window.location.origin}/account/gallery/${id}`;
-    navigator.clipboard.writeText(shareUrl).then(() => {
-      toast.success(t('tryOn.result.copyLinkSuccess'));
-    }).catch(() => {
-      toast.error(t('tryOn.result.copyLinkFailed'));
-    });
+  const copyShareUrl = async (url: string) => {
+    const lookup = shareRequest.current;
+    if (!lookup) return;
+    try {
+      // Call the clipboard API during this click, not after the detail lookup.
+      await navigator.clipboard.writeText(url);
+      if (shareRequest.current !== lookup) return;
+      setShare({ url });
+      toast.success(t('gallery.detail.shareLinkCopied'));
+    } catch {
+      if (shareRequest.current !== lookup) return;
+      setShare({ url, copyFailed: true });
+    }
   };
 
   const handleTogglePin = (id: string) => {
     const isNowPinned = togglePinItem(id);
 
     // Update local state
-    setItems(items.map((item) =>
+    setItems(prev => prev.map((item) =>
       item.id === id ? { ...item, isPinned: isNowPinned } : item
     ));
 
@@ -218,38 +238,38 @@ export default function GalleryPage() {
           </div>
 
           {/* Tabs */}
-          {siteValue(!isLoading && !error && (
-            <div className="flex items-center p-1.5 bg-secondary/50 backdrop-blur-md rounded-full border border-border">
-              {siteValue(tabs.map((tab) => (
-                <button
-                  key={tab.key}
-                  onClick={() => handleTabChange(tab.key)}
-                  className={`px-8 h-10 rounded-full text-[13px] font-bold transition-all ${activeTab === tab.key ? 'bg-white text-black shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-                >
-                  {siteValue(tab.label)}
-                </button>
-              )))}
-            </div>
-          ))}
+          <div className="flex items-center p-1.5 bg-secondary/50 backdrop-blur-md rounded-full border border-border">
+            {siteValue(tabs.map((tab) => (
+              <button
+                key={tab.key}
+                onClick={() => handleTabChange(tab.key)}
+                aria-pressed={activeTab === tab.key}
+                className={`px-8 h-10 rounded-full text-[13px] font-bold transition-all ${activeTab === tab.key ? 'bg-white text-black shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                {siteValue(tab.label)}
+              </button>
+            )))}
+          </div>
         </div>
 
         {activeTab !== 'tryon' && <ChatSessionArchive compact />}
 
         {/* Content */}
-        <div className="flex-1">
+        <div className="flex-1" aria-busy={isLoading || isLoadingMore}>
           {siteValue(isLoading ? (
             <GallerySkeleton />
           ) : error ? (
             <ErrorState onRetry={() => loadGallery(activeTab, 1)} isRetrying={isLoading} t={t} />
-          ) : displayItems.length > 0 ? (
+          ) : items.length > 0 ? (
             <div className="flex flex-col gap-8">
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
-                {siteValue(displayItems.map((result) => (
+                {siteValue(items.map((item) => (
                   <ResultCard
-                    key={result.id}
-                    result={result}
-                    onDelete={handleDelete}
-                    onShare={handleShare}
+                    key={`${item.type}:${item.id}`}
+                    result={toResultCardData(item, formatRelativeTime)}
+                    onDelete={() => confirmDelete(item)}
+                    isDeleting={isDeleting}
+                    onShare={(trigger) => { void handleShare(item, trigger); }}
                     onTogglePin={handleTogglePin}
                     onClick={handleCardClick}
                   />
@@ -258,14 +278,17 @@ export default function GalleryPage() {
 
               {/* Load More */}
               {siteValue(hasMore && (
-                <div className="flex justify-center">
+                <div className="flex flex-col items-center gap-2">
+                  {loadMoreError && (
+                    <p role="alert" className="text-feedback-error">{t('gallery.errorDescription')}</p>
+                  )}
                   <Button
-                    onClick={handleLoadMore}
+                    onClick={() => { void loadGallery(activeTab, page + 1); }}
                     disabled={isLoadingMore}
                     variant="outline"
                     className="h-[48px] px-10 rounded-full font-bold text-[13px]"
                   >
-                    {siteValue(isLoadingMore ? t('common.wait') : t('store.loadMore'))}
+                    {siteValue(isLoadingMore ? t('common.wait') : loadMoreError ? t('common.retry') : t('store.loadMore'))}
                   </Button>
                 </div>
               ))}
@@ -275,6 +298,38 @@ export default function GalleryPage() {
           ))}
         </div>
       </main>
+
+      <Dialog open={share !== null} onOpenChange={open => { if (!open) closeShare(); }}>
+        <DialogContent
+          dir={siteDirection()}
+          aria-describedby={undefined}
+          onCloseAutoFocus={event => {
+            event.preventDefault();
+            if (shareTrigger.current?.isConnected) shareTrigger.current.focus();
+          }}
+        >
+          <DialogTitle className="pr-8">{t('common.share')}</DialogTitle>
+          {share === 'loading' && <p role="status">{t('common.wait')}</p>}
+          {share === 'error' && <p role="alert" className="text-feedback-error">{t('errors.shareError')}</p>}
+          {share && typeof share === 'object' && (
+            <>
+              <Input
+                dir="ltr"
+                aria-label={t('common.share')}
+                readOnly
+                value={share.url}
+                onFocus={event => event.currentTarget.select()}
+              />
+              {share.copyFailed && (
+                <p role="alert" className="text-feedback-error">{t('tryOn.result.copyLinkFailed')}</p>
+              )}
+              <Button type="button" onClick={() => { void copyShareUrl(share.url); }}>
+                {t('common.copy')}
+              </Button>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

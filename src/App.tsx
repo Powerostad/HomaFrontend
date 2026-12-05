@@ -1,9 +1,9 @@
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { lazy, Suspense } from "react";
-import { Navigate, BrowserRouter as Router, Route as RouterRoute, Routes as RouterRoutes } from "react-router-dom";
+import { Navigate, BrowserRouter as Router, Route as RouterRoute, Routes as RouterRoutes, useLocation } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ProtectedRoute } from "./components/ProtectedRoute";
-import { AppProvider } from "./context/AppContext";
+import { AppProviders as AppProvider } from "./context/AppProviders";
 import { Layout } from "./layout/Layout";
 
 // Keep the existing loading boundary while loading page code only when its route is used.
@@ -66,6 +66,15 @@ const LocalModelCompare = LocalStudioCompare ? lazy(() => import('./pages/Studio
 const LocalDiscoveryPreview = (LocalStudioCompare || LocalStudioPreview) ? lazy(() => import('./pages/Studio/dev/DiscoveryPreview')) : null;
 const LocalCatalogue = LocalStudioCompare ? lazy(() => import('./pages/Catalogue/CataloguePage')) : null;
 
+// Like HTTP aliases, in-app redirects keep the incoming query string.
+function RouteRedirect({ to, room }: { to: string; room?: string }) {
+  const { search, hash } = useLocation();
+  if (!room) return <Navigate to={{ pathname: to, search, hash }} replace />;
+  const params = new URLSearchParams(search);
+  params.set('room', room);
+  return <Navigate to={{ pathname: to, search: `?${params}`, hash }} replace />;
+}
+
 export default function App() {
   const { siteText } = useSiteTranslation();
   return (
@@ -76,10 +85,10 @@ export default function App() {
           <Suspense fallback={<PageLoader />}>
             <RouterRoutes>
             <RouterRoute path="/" element={<Layout />}>
-              <RouterRoute index element={LocalStudioPreview ? <Navigate to="/studio" replace /> : <ProductLandingPage />} />
+              <RouterRoute index element={LocalStudioPreview ? <RouteRedirect to="/studio" /> : <ProductLandingPage />} />
               {LocalPricingPreview && <RouterRoute path="pricing-preview" element={<LocalPricingPreview />} />}
               <RouterRoute path="hosts" element={<HostsLandingPage />} />
-              <RouterRoute path="gallery" element={<Navigate to="/explore" replace />} />
+              <RouterRoute path="gallery" element={<RouteRedirect to="/explore" />} />
               <RouterRoute path="explore" element={<PublicShowcase />} />
               <RouterRoute path="shop" element={<PublicShowcase />} /> {/* Alias for ExplorePage */}
               <RouterRoute path="upload" element={<UploadPage />} />
@@ -90,8 +99,8 @@ export default function App() {
               <RouterRoute path="error" element={<ErrorPage />} />
               <RouterRoute path="product-not-found" element={<ProductFallbackPage />} />
               <RouterRoute path="collaboration" element={<CollaborationPage />} />
-              <RouterRoute path="store/:slug" element={<Navigate to="/explore" replace />} />
-              <RouterRoute path="store/:slug/product/:productId" element={<Navigate to="/explore" replace />} />
+              <RouterRoute path="store/:slug" element={<RouteRedirect to="/explore" />} />
+              <RouterRoute path="store/:slug/product/:productId" element={<RouteRedirect to="/explore" />} />
               <RouterRoute path="basket" element={<BasketPage />} />
               <RouterRoute path="contact" element={<ContactPage />} />
               <RouterRoute path="faq" element={<FAQPage />} />
@@ -118,18 +127,18 @@ export default function App() {
               {LocalCatalogue && <RouterRoute path="studio/catalogue" element={<ProtectedRoute fallback="modal"><LocalCatalogue /></ProtectedRoute>} />}
               <RouterRoute path="blog/*" element={<BlogPage />} />
               {LocalModelCompare && <RouterRoute path="studio/model-compare" element={<ProtectedRoute fallback="modal"><LocalModelCompare /></ProtectedRoute>} />}
-              {(import.meta.env.DEV || import.meta.env.VITE_IMAGE_FIRST_ENABLED === 'true') && <RouterRoute path="studio/accommodation-test" element={<Navigate to="/studio?room=accommodation_test" replace />} />}
+              {(import.meta.env.DEV || import.meta.env.VITE_IMAGE_FIRST_ENABLED === 'true') && <RouterRoute path="studio/accommodation-test" element={<RouteRedirect to="/studio" room="accommodation_test" />} />}
               {LocalStudioCompare && <RouterRoute path="studio/compare" element={<ProtectedRoute fallback="modal"><LocalStudioCompare /></ProtectedRoute>} />}
               <RouterRoute path="studio/chat/:sessionId" element={
                 LocalStudioPreview ? <LocalStudioPreview /> : <StudioStartPage />
               } />
-              <RouterRoute path="studio/start" element={<Navigate to="/studio" replace />} />
+              <RouterRoute path="studio/start" element={<RouteRedirect to="/studio" />} />
               <RouterRoute path="studio/upload" element={<StudioUploadPage />} />
               <RouterRoute path="studio/progress" element={<StudioProgressPage />} />
               <RouterRoute path="studio/result/:jobId" element={<StudioResultPage />} />
               {/* Studio Projects - requires login */}
               <RouterRoute path="studio/projects" element={
-                LocalStudioPreview ? <Navigate to="/studio" replace /> : <ProtectedRoute fallback="modal">
+                LocalStudioPreview ? <RouteRedirect to="/studio" /> : <ProtectedRoute fallback="modal">
                   <StudioProjectsDashboard />
                 </ProtectedRoute>
               } />
@@ -150,10 +159,10 @@ export default function App() {
                 </ProtectedRoute>
               } />
               {/* Backward compatibility: redirect old URLs to explore */}
-              <RouterRoute path="try-on" element={<Navigate to="/explore" replace />} />
-              <RouterRoute path="try-on/upload" element={<Navigate to="/explore" replace />} />
-              <RouterRoute path="try-on/progress" element={<Navigate to="/explore" replace />} />
-              <RouterRoute path="try-on/result" element={<Navigate to="/explore" replace />} />
+              <RouterRoute path="try-on" element={<RouteRedirect to="/explore" />} />
+              <RouterRoute path="try-on/upload" element={<RouteRedirect to="/explore" />} />
+              <RouterRoute path="try-on/progress" element={<RouteRedirect to="/explore" />} />
+              <RouterRoute path="try-on/result" element={<RouteRedirect to="/explore" />} />
 
               {/* Account & User Space - Protected with modal */}
               <RouterRoute path="account/gallery" element={

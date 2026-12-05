@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RoomRedesignPage } from './RoomRedesignPage';
 import type { ExecutionPlan } from './services/redesignChatService';
 
+vi.mock('../Studio/result/useStudioResult', () => { throw new Error('Chat must not load the legacy Studio result hook'); });
+vi.mock('@/services/productService', () => ({ fetchProduct: vi.fn().mockResolvedValue({ success: true }) }));
 vi.mock('@/components/Header', () => ({ Header: () => <header>HOMA</header> }));
 vi.mock('@/context/BasketContext', () => ({ useBasket: () => ({ basket: { shop_groups: [] }, totalRial: 0, itemCount: 0, openBasket: vi.fn(), addItem: vi.fn() }) }));
 vi.mock('./components/SessionDiagnostics', () => ({ SessionDiagnostics: () => <section data-testid="unified-report">Unified report</section> }));

@@ -1,30 +1,25 @@
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { AlertCircle, RefreshCw } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { trackProcessingCompleted, trackProcessingFailed, trackProcessingStarted } from '../../analytics/events';
 import { AuthModal } from '../../components/AuthModal';
 import { Header } from '../../components/Header';
 import { ProgressScreen, type ProgressStep } from '../../components/ProgressScreen';
-import { useAuth, useUpload } from '../../context/AppProviders';
+import { useAuth } from '../../context/AppProviders';
 import type { User } from '../../context/AuthContext';
 import { useNavigationGuard } from '../../hooks/useNavigationGuard';
-import {
-  pollTaskStatus,
-  submitVisualizationTask,
-  type TaskStatus,
-} from '../../services/visualizationService';
-import { getStoredTokens, setStoredTokens } from '../../utils/apiClient';
-import { loadFromStorage, STORAGE_KEYS, type StoredTryOnResult } from '../../utils/storageUtils';
+import { acceptsTryOnLogin, tryOnResultUrl, useTryOnFlow } from './tryOnFlow';
 
 export function TryOnProgressPage() {
   const { siteValue, siteDirection } = useSiteTranslation();
   const navigate = useNavigate();
   const { productId } = useParams<{ productId: string }>();
   const { t } = useTranslation();
-  const { isLoggedIn, login } = useAuth();
+  const { isLoggedIn, isInitialized, login } = useAuth();
+  const { flow, state } = useTryOnFlow(productId ?? '');
+  const { file, restoring, taskId, result, status: processingStatus, progress: processingProgress, error: processingError } = state;
 
   // 3 steps with sub-messages for TryOn flow
   const STEPS: ProgressStep[] = useMemo(() => [
@@ -62,290 +57,61 @@ export function TryOnProgressPage() {
     t('tryOn.progress.tip4', 'بعد از دیدن نتیجه، می‌تونی تو گالریت ذخیره‌ش کنی'),
   ], [t]);
 
-  const {
-    selectedFile,
-    getSelectedFile,
-    getSelectedSize,
-    processingStatus,
-    setProcessingStatus,
-    processingProgress,
-    setProcessingProgress,
-    processingError,
-    setProcessingError,
-    setVisualizedImageUrl,
-    setResultImageId,
-    setResultImagePath,
-    currentTaskId,
-    setCurrentTaskId,
-    resetProcessing,
-  } = useUpload();
-
   const [phase, setPhase] = useState(0);
-  const [bgImage, setBgImage] = useState<string | null>(null);
-  const [showAuth, setShowAuth] = useState(false);
-  const hasStartedRef = useRef(false);
-  const processingStartTimeRef = useRef<number>(0);
+  const [preview, setPreview] = useState<{ file: File; url: string } | null>(null);
+  const bgImage = preview?.file === file ? preview?.url ?? null : null;
+  const routeScope = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    routeScope.current = flow.key;
+    return () => { routeScope.current = null; };
+  }, [flow]);
 
-  // Navigation guard - warn user before leaving during processing
   const isProcessing = processingStatus === 'uploading' || processingStatus === 'processing';
   useNavigationGuard(isProcessing);
 
-  /**
-   * Handle back button case - if processing already completed, redirect to result
-   */
+  useLayoutEffect(() => {
+    if (productId && isInitialized && isLoggedIn) return flow.attach();
+  }, [flow, productId, isInitialized, isLoggedIn]);
+
   useEffect(() => {
-    if (processingStatus === 'completed' && productId) {
-      const storedResult = loadFromStorage<StoredTryOnResult>(STORAGE_KEYS.TRYON_RESULT);
-
-      if (storedResult) {
-        const params = new URLSearchParams();
-        params.set('resultId', String(storedResult.id));
-        params.set('path', storedResult.path);
-
-        navigate(`/try-on/${productId}/result?${params.toString()}`, { replace: true });
-      }
-    }
-  }, [processingStatus, productId, navigate]);
-
-  /**
-   * Task recovery - resume polling for existing task on page reload
-   */
-  useEffect(() => {
-    if (currentTaskId && processingStatus === 'idle' && !hasStartedRef.current) {
-      console.log('[Progress] Resuming polling for task:', currentTaskId);
-      hasStartedRef.current = true;
-      resumePolling(currentTaskId);
-    }
-  }, [currentTaskId, processingStatus]);
-
-  /**
-   * Resume polling for an existing task
-   */
-  const resumePolling = async (taskId: string) => {
-    setProcessingStatus('processing');
-
-    const result = await pollTaskStatus(taskId, (status: TaskStatus) => {
-      if (status === 'processing') {
-        setProcessingStatus('processing');
-      }
-    });
-
-    if (result.success && result.data) {
-      setProcessingStatus('completed');
-      setVisualizedImageUrl(result.data.imageUrl);
-      setResultImageId(result.data.imageId);
-      setResultImagePath(result.data.imagePath);
-      setCurrentTaskId(null);
-
-      const params = new URLSearchParams();
-      params.set('resultId', String(result.data.imageId));
-      params.set('path', result.data.imagePath);
-      navigate(`/try-on/${productId}/result?${params.toString()}`);
-    } else {
-      setProcessingStatus('error');
-      setProcessingError(result.error || t('tryOn.errors.processingFailed'));
-      setCurrentTaskId(null);
-    }
-  };
-
-  // Load background image from selected file
-  useEffect(() => {
-    if (selectedFile) {
-      const reader = new FileReader();
-      reader.onload = (e) => setBgImage(e.target?.result as string);
-      reader.readAsDataURL(selectedFile);
-    }
-  }, [selectedFile]);
-
-  // Phase animation timer — drives activeStepIndex for ProgressScreen
-  useEffect(() => {
-    if (processingStatus === 'error') return;
-
-    const phaseInterval = setInterval(() => {
-      setPhase((p) => {
-        if (p < 2) return p + 1;
-        return p;
-      });
-    }, 3000);
-
-    return () => clearInterval(phaseInterval);
-  }, [processingStatus]);
-
-  // Start processing when component mounts
-  useEffect(() => {
-    if (hasStartedRef.current) return;
-
+    if (!isInitialized || !flow.isCurrent()) return;
     if (!productId) {
       toast.error(t('errors.productNotFound'));
-      navigate('/explore');
-      return;
-    }
-
-    const file = getSelectedFile();
-
-    if (!file) {
-      console.warn('[Progress] Missing file, redirecting to upload');
+      navigate('/explore', { replace: true });
+    } else if (isLoggedIn && result) {
+      navigate(tryOnResultUrl(productId, result), { replace: true });
+    } else if (!restoring && !file && !taskId && !result && processingStatus === 'idle') {
       toast.error(t('tryOn.progress.fileNotSelected'));
-      navigate(`/try-on/${productId}/upload`);
-      return;
+      navigate(`/try-on/${encodeURIComponent(productId)}/upload`, { replace: true });
     }
+  }, [productId, flow, isInitialized, isLoggedIn, result, restoring, file, taskId, processingStatus, navigate, t]);
 
-    if (!isLoggedIn) {
-      setShowAuth(true);
-      return;
-    }
+  useEffect(() => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (flow.isCurrent()) setPreview({ file, url: String(reader.result) });
+    };
+    reader.readAsDataURL(file);
+    return () => {
+      reader.onload = null;
+      if (reader.readyState === FileReader.LOADING) reader.abort();
+    };
+  }, [file, flow]);
 
-    hasStartedRef.current = true;
-    startProcessing(productId);
-  }, [selectedFile, productId, getSelectedFile, navigate]);
-
-  /**
-   * Start the AI visualization processing (two-phase async flow)
-   */
-  const startProcessing = async (productUniqueLink: string) => {
-    const file = getSelectedFile();
-    if (!file) {
-      console.error('[Progress] File not found when starting processing');
-      toast.error(t('tryOn.progress.fileNotSelected'));
-      navigate(`/try-on/${productUniqueLink}/upload`);
-      return;
-    }
-
-    const currentSize = getSelectedSize();
-    console.log('[Progress] Starting processing with selectedSize:', currentSize);
-
-    setProcessingStatus('uploading');
-    setProcessingProgress(0);
-    setProcessingError(null);
-    processingStartTimeRef.current = Date.now();
-    trackProcessingStarted({ product_id: productUniqueLink });
-
-    try {
-      // Phase 1: Submit task
-      const submitResult = await submitVisualizationTask(
-        productUniqueLink,
-        file,
-        (progress) => {
-          setProcessingProgress(progress);
-          if (progress >= 100) {
-            setProcessingStatus('processing');
-          }
-        },
-        currentSize || undefined
-      );
-
-      if (!submitResult.success || !submitResult.taskId) {
-        setProcessingStatus('error');
-        setProcessingError(submitResult.error || t('tryOn.errors.processingFailed'));
-        return;
-      }
-
-      setCurrentTaskId(submitResult.taskId);
-      setProcessingStatus('processing');
-
-      // Phase 2: Poll for completion
-      const result = await pollTaskStatus(submitResult.taskId, (status: TaskStatus) => {
-        console.log('[Progress] Task status:', status);
-      });
-
-      if (result.success && result.data) {
-        const durationMs = Date.now() - processingStartTimeRef.current;
-        trackProcessingCompleted({
-          product_id: productUniqueLink,
-          task_id: submitResult.taskId,
-          duration_ms: durationMs,
-        });
-        setProcessingStatus('completed');
-        setVisualizedImageUrl(result.data.imageUrl);
-        setResultImageId(result.data.imageId);
-        setResultImagePath(result.data.imagePath);
-        setCurrentTaskId(null);
-
-        const params = new URLSearchParams();
-        params.set('resultId', String(result.data.imageId));
-        params.set('path', result.data.imagePath);
-
-        navigate(`/try-on/${productUniqueLink}/result?${params.toString()}`);
-      } else {
-        trackProcessingFailed({
-          product_id: productUniqueLink,
-          error_message: result.error || 'unknown',
-        });
-        setProcessingStatus('error');
-        setProcessingError(result.error || t('tryOn.errors.processingFailed'));
-        setCurrentTaskId(null);
-      }
-    } catch (error) {
-      console.error('[Progress] Processing error:', error);
-      trackProcessingFailed({
-        product_id: productUniqueLink,
-        error_message: error instanceof Error ? error.message : 'unknown',
-      });
-      setProcessingStatus('error');
-      setProcessingError(t('errors.unknown'));
-      setCurrentTaskId(null);
-    }
-  };
-
-  /**
-   * Handle retry after error
-   */
-  const handleRetry = () => {
-    hasStartedRef.current = false;
-    resetProcessing();
-    setCurrentTaskId(null);
+  useEffect(() => {
     setPhase(0);
+    if (!isProcessing) return;
+    const phaseInterval = setInterval(() => setPhase((p) => Math.min(p + 1, 2)), 3000);
+    return () => clearInterval(phaseInterval);
+  }, [flow, isProcessing]);
 
-    const file = getSelectedFile();
-    if (productId && file) {
-      hasStartedRef.current = true;
-      startProcessing(productId);
-    } else if (!file) {
-      toast.error(t('tryOn.progress.fileNotSelected'));
-      navigate(`/try-on/${productId}/upload`);
-    }
+  const handleAuthSuccess = (userData: User, tokens: { access: string; refresh: string }) => {
+    if (routeScope.current === flow.key && acceptsTryOnLogin(flow.isCurrent(), tokens)) void login(userData, tokens);
   };
 
-  /**
-   * Handle successful authentication
-   */
-  const handleAuthSuccess = (
-    userData: User,
-    tokens: { access: string; refresh: string }
-  ) => {
-    setStoredTokens(tokens);
-    console.log('[Progress] Tokens stored directly, verifying...', !!getStoredTokens()?.access);
-
-    login(userData, tokens);
-    setShowAuth(false);
-
-    queueMicrotask(() => {
-      const storedTokens = getStoredTokens();
-      console.log('[Progress] After microtask, tokens available:', !!storedTokens?.access);
-
-      if (!storedTokens?.access) {
-        console.error('[Progress] CRITICAL: Tokens not found after login!');
-        toast.error(t('tryOn.progress.authError'));
-        return;
-      }
-
-      const file = getSelectedFile();
-      if (productId && file && !hasStartedRef.current) {
-        hasStartedRef.current = true;
-        startProcessing(productId);
-      } else if (!file) {
-        toast.error(t('tryOn.progress.fileNotSelected'));
-        navigate(`/try-on/${productId}/upload`);
-      }
-    });
-  };
-
-  /**
-   * Handle auth modal close without completing
-   */
   const handleAuthClose = () => {
-    setShowAuth(false);
-    navigate(`/try-on/${productId}/upload`);
+    navigate(`/try-on/${encodeURIComponent(productId ?? '')}/upload`);
   };
 
   // Error state UI
@@ -386,7 +152,7 @@ export function TryOnProgressPage() {
 
           <div className="flex flex-col gap-3 w-full max-w-[280px]">
             <button
-              onClick={handleRetry}
+              onClick={flow.retry}
               className="h-14 bg-black text-white text-[14px] font-bold uppercase tracking-[0.1em] hover:bg-black/90 transition-all flex items-center justify-center gap-3"
             >
               <RefreshCw size={18} />
@@ -394,10 +160,10 @@ export function TryOnProgressPage() {
             </button>
 
             <button
-              onClick={() => navigate(`/try-on/${productId}/upload`)}
+              onClick={() => navigate(taskId ? '/explore' : `/try-on/${encodeURIComponent(productId ?? '')}/upload`)}
               className="h-14 bg-white border border-black/10 text-black text-[14px] font-medium hover:bg-black/[0.02] transition-all"
             >
-              {t('tryOn.tryAnother')}
+              {t(taskId ? 'nav.explore' : 'tryOn.tryAnother')}
             </button>
           </div>
         </div>
@@ -423,7 +189,7 @@ export function TryOnProgressPage() {
 
       {/* AUTH MODAL - Appears if user not logged in */}
       <AuthModal
-        isOpen={showAuth}
+        isOpen={isInitialized && !isLoggedIn && !!(file || taskId || result)}
         onClose={handleAuthClose}
         onSuccess={handleAuthSuccess}
       />
