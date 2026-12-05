@@ -5,14 +5,20 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-dom';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { PublicShowcase } from './PublicShowcase';
+import fa from '@/i18n/locales/fa.json';
+import { umamiTrackAggregate } from '@/utils/umami';
 import { fetchPublicShowcase, fetchPublicShowcaseGroups, fetchPublicCategories } from '@/services/publicShowcaseService';
+vi.mock('@/utils/umami', () => ({ umamiTrackAggregate: vi.fn() }));
 vi.mock('@/components/Header',()=>({Header:()=>null}));
 vi.mock('@/seo/PublicChrome', () => ({ PublicChromeHeader: () => <header>HOMA</header> }));
 vi.mock('@/components/Footer',()=>({Footer:()=>null}));
 vi.mock('@/hooks/useSeo', () => ({ useSeo: vi.fn() }));
 vi.mock('@/services/publicShowcaseService', () => ({ fetchPublicShowcase: vi.fn(), fetchPublicShowcaseGroups: vi.fn(), fetchPublicCategories: vi.fn() }));
 vi.mock('@/components/figma/ImageWithFallback', () => ({ ImageWithFallback: (props: React.ImgHTMLAttributes<HTMLImageElement>) => <img {...props}/> }));
-vi.mock('react-i18next', async importOriginal => ({ ...await importOriginal<typeof import('react-i18next')>(), useTranslation: () => ({ t: (_key: string, fallback: string) => fallback, i18n: { language: 'fa', dir: () => 'rtl' } }) }));
+vi.mock('react-i18next', async importOriginal => ({ ...await importOriginal<typeof import('react-i18next')>(), useTranslation: () => ({ t: (key: string, fallback: string) => {
+  const value = key.split('.').reduce<unknown>((entry, part) => (entry as Record<string, unknown> | undefined)?.[part], fa);
+  return typeof value === 'string' ? value : fallback;
+}, i18n: { language: 'fa', dir: () => 'rtl' } }) }));
 beforeEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   vi.resetAllMocks();
@@ -26,11 +32,20 @@ const routedShowcase = (url = '/explore?category=test') => (
 it('renders the static document without a router or catalogue calls', () => {
   const html = renderToStaticMarkup(<PublicShowcase staticDocument />);
   expect(html).toContain('<header>HOMA</header>');
-  expect(html).toContain('href="/explore"');
+  const node = document.createElement('div');
+  node.innerHTML = html;
+  expect(node.querySelector('nav a[aria-current]')?.getAttribute('href')).toBe('/explore');
+  const guides = [...node.querySelectorAll('main ul li')];
+  expect(guides.map(guide => guide.querySelector('a')?.getAttribute('href'))).toEqual([
+    '/explore?category=rugs', '/explore?category=window_coverings', '/explore?category=lighting', '/explore?category=bedding',
+  ]);
+  expect(guides[0].querySelector('a')?.textContent).toBe('فرش');
+  expect(guides[0].querySelector('p')?.textContent).toContain('پایه‌های جلویی');
   expect(html).not.toContain('در حال دریافت تصاویر');
   expect(fetchPublicShowcase).not.toHaveBeenCalled();
   expect(fetchPublicShowcaseGroups).not.toHaveBeenCalled();
   expect(fetchPublicCategories).not.toHaveBeenCalled();
+  expect(umamiTrackAggregate).not.toHaveBeenCalled();
 });
 it('renders all categories as separately labelled sections with their own products', async () => {
   vi.mocked(fetchPublicShowcaseGroups).mockResolvedValue([
@@ -46,6 +61,33 @@ it('renders all categories as separately labelled sections with their own produc
     expect(sections[0].querySelector('img')?.getAttribute('src')).toBe('/bedding-photo/');
     expect(sections[1].querySelector('img')?.getAttribute('src')).toBe('/lamp-photo/');
     expect(sections[1].querySelector('a')?.getAttribute('href')).toBe('/explore?category=lighting');
+  } finally { await act(async () => root.unmount()); }
+});
+it.each(['aside a[href*="category=lighting"]', 'section a'])('keeps focus in the showcase when %s unmounts', async selector => {
+  vi.mocked(fetchPublicShowcaseGroups).mockResolvedValue([
+    { category: { code: 'lighting', label: 'روشنایی' }, results: [{ image_url: '/preview/', price: 100 }] },
+  ]);
+  const node = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(node);
+  try {
+    await act(async () => root.render(routedShowcase('/explore')));
+    const link = node.querySelector<HTMLAnchorElement>(selector)!;
+    link.focus();
+    expect(document.activeElement).toBe(link);
+    await act(async () => link.click());
+    expect(link.isConnected).toBe(false);
+    expect(document.activeElement).toBe(node.querySelector('main h1'));
+  } finally {
+    await act(async () => root.unmount());
+    node.remove();
+  }
+});
+it('shows the empty state rather than retry for a filter with no results', async () => {
+  const node = document.createElement('div'); const root = createRoot(node);
+  try {
+    await act(async () => root.render(routedShowcase('/explore?category=rugs')));
+    expect(node.textContent).toContain('در این دسته فعلاً تصویری برای نمایش نداریم.');
+    expect(node.querySelector('main button')).toBeNull();
   } finally { await act(async () => root.unmount()); }
 });
 it('renders only product photos and prices without details, seller or external links', async () => {
@@ -83,6 +125,37 @@ it('switches the category request and exposes its real subcategories', async () 
   } finally { await act(async () => root.unmount()); }
 });
 
+it('tracks only the first user-selected filter, not an existing filter or history navigation', async () => {
+  // Give this test a fresh page-lifetime analytics state.
+  vi.resetModules();
+  const { PublicShowcase: FreshPublicShowcase } = await import('./PublicShowcase');
+  vi.mocked(fetchPublicCategories).mockResolvedValue([{ code: 'lighting', label: 'روشنایی', children: [
+    { code: 'api-controlled-value', label: 'چراغ', children: [] },
+    { code: 'another-api-value', label: 'چراغ دیگر', children: [] },
+  ] }]);
+  const router = createMemoryRouter([{ path: '/explore', element: <FreshPublicShowcase /> }], {
+    initialEntries: ['/explore?category=lighting&secret=query-value'],
+  });
+  const node = document.createElement('div'); const root = createRoot(node);
+  try {
+    await act(async () => root.render(<React.StrictMode><RouterProvider router={router} /></React.StrictMode>));
+    expect(umamiTrackAggregate).not.toHaveBeenCalled();
+    await act(async () => node.querySelector<HTMLAnchorElement>('nav a[aria-current]')!.click());
+    expect(umamiTrackAggregate).not.toHaveBeenCalled();
+    const select = node.querySelector('select')!;
+    select.value = 'api-controlled-value';
+    await act(async () => select.dispatchEvent(new Event('change', { bubbles: true })));
+    expect(router.state.location.search).toContain('category=api-controlled-value');
+    expect(umamiTrackAggregate).toHaveBeenCalledExactlyOnceWith('explore_category_selected', { source: 'other' }, '/explore');
+    await act(async () => router.navigate(-1));
+    expect(umamiTrackAggregate).toHaveBeenCalledTimes(1);
+    select.value = 'another-api-value';
+    await act(async () => select.dispatchEvent(new Event('change', { bubbles: true })));
+    expect(router.state.location.search).toContain('category=another-api-value');
+    expect(umamiTrackAggregate).toHaveBeenCalledTimes(1);
+  } finally { await act(async () => root.unmount()); }
+});
+
 it('keeps the active filter a no-op and restores filters with Back and Forward', async () => {
   vi.mocked(fetchPublicCategories).mockResolvedValue([{ code: 'lighting', label: 'روشنایی', children: [] }]);
   vi.mocked(fetchPublicShowcaseGroups).mockResolvedValue([
@@ -100,9 +173,11 @@ it('keeps the active filter a no-op and restores filters with Back and Forward',
     expect(router.state.location.key).toBe(allKey);
     expect(fetchPublicShowcaseGroups).toHaveBeenCalledTimes(1);
 
+    const guideLink = node.querySelector<HTMLAnchorElement>('aside a[href*="category=lighting"]')!;
+    expect(guideLink.getAttribute('href')).toBe('/explore?lang=fa&source=home&source=nav&category=lighting#photos');
     const groupLink = node.querySelector<HTMLAnchorElement>('section a')!;
-    expect(groupLink.getAttribute('href')).toBe('/explore?lang=fa&source=home&source=nav&category=lighting#photos');
-    await act(async () => groupLink.click());
+    expect(groupLink.getAttribute('href')).toBe(guideLink.getAttribute('href'));
+    await act(async () => guideLink.click());
     const filterKey = router.state.location.key;
     expect(filterKey).not.toBe(allKey);
     expect(node.querySelector('figure img')?.getAttribute('src')).toBe('/filtered/');

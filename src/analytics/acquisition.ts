@@ -10,10 +10,13 @@ export function classifyAcquisition(href: string, referrer: string): Acquisition
   const location = new URL(href); let host = '';
   try { host = new URL(referrer).hostname.toLowerCase(); } catch { /* direct */ }
   let source: Acquisition['acquisition_source'] = 'direct';
-  if (location.searchParams.has('utm_source') || ['gclid', 'msclkid', 'fbclid'].some((key) => location.searchParams.has(key))) source = 'campaign';
-  else if (/(^|\.)(chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|copilot\.microsoft\.com|gemini\.google\.com)$/.test(host)) source = 'ai_referral';
-  else if (/(^|\.)(google\.[a-z.]+|bing\.com|yahoo\.com|duckduckgo\.com|yandex\.[a-z.]+)$/.test(host)) source = 'organic_search';
-  else if (host && host !== location.hostname) source = 'referral';
+  const campaign = ['utm_source', 'utm_medium', 'utm_campaign', 'gclid', 'dclid', 'gbraid', 'wbraid', 'msclkid', 'fbclid', 'gad_source', 'gad_campaignid'];
+  if (campaign.some(key => location.searchParams.has(key))) source = 'campaign';
+  else if (host && host !== location.hostname) {
+    if (/(^|\.)(chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|copilot\.microsoft\.com|gemini\.google\.com)$/.test(host)) source = 'ai_referral';
+    else if (/(^|\.)(google\.(?:com|[a-z]{2}|(?:co|com)\.[a-z]{2})|bing\.com|search\.yahoo\.com|duckduckgo\.com|yandex\.(?:com|ru))$/.test(host)) source = 'organic_search';
+    else source = 'referral';
+  }
   return { landing_path: sanitizeLandingPath(location.pathname), acquisition_source: source, referrer_host: host === location.hostname ? '' : host };
 }
 export function getAcquisition(): Acquisition {

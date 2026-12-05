@@ -88,11 +88,21 @@ try {
   assert.equal((await request('/hosts')).response.status, 200);
   const explore = await request('/explore');
   assert.equal(explore.response.status, 200);
-  assert.match(explore.body, /<h1\b/);
-  assert.match(explore.body, /name="description" content="[^"]+"/);
+  assert.equal((explore.body.match(/<h1\b/g) ?? []).length, 1);
+  assert.match(explore.body, /<title>ایده‌های دکوراسیون و انتخاب وسایل خانه \| HOMA<\/title>/);
+  assert.equal((explore.body.match(/<meta name="description"/g) ?? []).length, 1);
+  assert.match(explore.body, /name="description" content="برای چیدمان خانه ایده بگیرید[^"\n]*"/);
+  assert.equal((explore.body.match(/rel="canonical"/g) ?? []).length, 1);
   assert.ok(explore.body.includes('rel="canonical" href="https://myhoma.ir/explore"'));
-  assert.equal((await request('/explore?category=fixture')).body, explore.body);
-  assert.equal((await request('/explore/?category=fixture')).response.headers.get('location'), '/explore?category=fixture');
+  assert.doesNotMatch(explore.response.headers.get('x-robots-tag') ?? '', /noindex/);
+  assert.match(explore.body, /<h2 id="showcase-category-guide"[^>]*>راهنمای انتخاب وسایل خانه<\/h2>/);
+  for (const code of ['rugs', 'window_coverings', 'lighting', 'bedding']) {
+    assert.ok(explore.body.includes(`href="/explore?category=${code}"`), code);
+  }
+  assert.match(explore.body, /پایه‌های جلویی مبل‌ها روی فرش/);
+  assert.equal((await request('/explore', { headers: { 'User-Agent': 'Googlebot' } })).body, explore.body);
+  assert.equal((await request('/explore?category=lighting&source=fixture')).body, explore.body);
+  assert.equal((await request('/explore/?category=lighting&source=fixture')).response.headers.get('location'), '/explore?category=lighting&source=fixture');
   const indexAsset = await request('/index.html?utm_source=fixture');
   assert.equal(indexAsset.response.status, 200);
   assert.match(indexAsset.response.headers.get('x-robots-tag'), /noindex/);

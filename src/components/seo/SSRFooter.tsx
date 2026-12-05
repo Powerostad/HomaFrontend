@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import informationEn from "../../i18n/locales/information.en.json";
 import information from "../../i18n/locales/information.fa.json";
 import { SSRSafeLink } from "./SSRSafeLink";
+import { TrustSeal } from "../TrustSeal";
 
 interface SSRFooterProps {
   translations?: {
@@ -141,14 +142,7 @@ export function SSRFooter({ translations = {} }: SSRFooterProps) {
         </div>
 
         <div className="flex flex-col md:flex-row justify-between items-center gap-12 relative">
-          {/* E-Namad Trust Seal */}
-          <div
-            className="flex items-center"
-            dangerouslySetInnerHTML={{
-              __html:
-                "<a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=731279&Code=pgP9sQsEGONHIBBrO31WWxY6BVAww7Li'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=731279&Code=pgP9sQsEGONHIBBrO31WWxY6BVAww7Li' alt='' style='cursor:pointer' code='pgP9sQsEGONHIBBrO31WWxY6BVAww7Li'></a>",
-            }}
-          />
+          <TrustSeal />
 
           {/* Copyright */}
           <div className="text-center md:text-end">
