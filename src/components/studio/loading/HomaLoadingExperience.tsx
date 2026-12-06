@@ -1,4 +1,6 @@
+import { StudioProcessing } from './StudioProcessing';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { AuthenticatedImage } from '@/components/figma/AuthenticatedImage';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { buildDiscoveryReview, type AnalysisPreview } from '@/pages/RoomRedesign/services/discoveryReview';
@@ -47,7 +49,7 @@ export function HomaLoadingExperience(props: HomaLoadingProps) {
   return <LoadingJob key={props.jobId} {...props} />;
 }
 
-function LoadingJob({ conceptImage, originalImage, analysis = null, analysisReady = false, plan = null, busy, stageKey,
+function LoadingJob({ jobId, conceptImage, originalImage, analysis = null, analysisReady = false, plan = null, busy, stageKey,
   statusLabel, error, complete, onComplete, onRetry, onNew, onDiscuss, tools, panel }: HomaLoadingProps) {
   const { siteText: copy } = useSiteTranslation();
   const [introduction, setIntroduction] = useState<'comparison' | 'moodboard' | 'complete'>('comparison');
@@ -92,7 +94,9 @@ function LoadingJob({ conceptImage, originalImage, analysis = null, analysisRead
   const moment = loadingMoment({ introduction, analysisReady: hasAnalysis,
     photoAvailable: !!originalImage && !photoFailed, hasPlan: !!plan, stageKey });
   // Keep the user's room and its findings visible while the renderer runs.
-  const personal = !!originalImage && !photoFailed;
+  const editorial = import.meta.env.DEV && import.meta.env.MODE === 'studio-photo-first' &&
+    /^\/studio(?:\/chat\/|\/?$)/.test(window.location.pathname);
+  const personal = !!originalImage && !photoFailed && (editorial || introduction === 'complete' && hasAnalysis);
   const index = Math.min(findingIndex, Math.max(0, slides.length - 1));
   const slide = slides[index];
   useEffect(() => {
@@ -110,6 +114,44 @@ function LoadingJob({ conceptImage, originalImage, analysis = null, analysisRead
     : narrative[moment];
   const retry = () => { completed.current = false; setExtended(false); setIntroduction('comparison'); onRetry(); };
   const stageIndex = Math.max(0, ['analyze', 'design', 'search', 'render', 'finalize'].indexOf(stageKey || 'analyze'));
+  const details = <>
+    {!!compactNarratives.length && <details className="homa-loading-detail" dir="rtl">
+      <summary>{copy('طرح طراحی آماده است؛ متن کامل را ببین')}</summary>
+      {compactNarratives.map((text, index) => <p key={index} style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{text}</p>)}
+    </details>}
+    {!error && <div className="homa-loading-detail">
+      {personal && hasAnalysis && <div className="homa-loading-insight">
+        <div className="homa-loading-insight-card" key={slide?.id || 'approach'} aria-live={paused ? 'polite' : 'off'}>
+          <span>{copy(slide?.label || 'رویکرد هما')}</span>
+          <p dir="auto">{slide?.observation || copy('عناصر مناسب حفظ می‌شوند؛ نیاز هر فضاست که مسیر تغییر را مشخص می‌کند.')}</p>
+          {slide?.suggestion && <div className="homa-loading-insight-response"><b>{copy('پیشنهاد طراحی')}</b><p dir="auto">{slide.suggestion}</p></div>}
+        </div>
+        {slides.length > 1 && <nav className="homa-loading-insight-nav" aria-label={copy('مرور نکته‌های فضای شما')}>
+          <button type="button" disabled={index === 0} onClick={() => { setPaused(true); setFindingIndex(index - 1); }}>{copy('نکتهٔ قبلی')}</button>
+          <span>{(index + 1).toLocaleString('fa-IR')} / {slides.length.toLocaleString('fa-IR')}</span>
+          <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{copy(paused ? 'ادامهٔ نمایش' : 'توقف نمایش')}</button>
+          <button type="button" disabled={index === slides.length - 1} onClick={() => { setPaused(true); setFindingIndex(index + 1); }}>{copy('نکتهٔ بعدی')}</button>
+        </nav>}
+      </div>}
+      {moment === 'finishing' && !personal && <div className="homa-loading-note"><span aria-hidden="true">03</span><p><b>{copy('آماده‌سازی نتیجه')}</b>{copy('طرح و پیشنهادها پس از آماده‌شدن واقعی، همین‌جا باز می‌شوند.')}</p></div>}
+    </div>}
+  </>;
+  if (editorial && busy && !error) {
+    return <div className="homa-v9">
+      <StudioProcessing stage={stageKey ? stageIndex : plan ? 2 : hasAnalysis ? 1 : 0}
+        image={originalImage || conceptImage} caption={!originalImage && conceptImage ? copy('کانسپت اولیه') : undefined}
+        status={statusLabel}
+        header={<>{onDiscuss && <button type="button" onClick={onDiscuss}>{copy('گفت‌وگو')}</button>}
+          <span>HOMA</span>{tools && <details><summary>{copy('گزینه‌ها')}</summary><div className="homa-loading-tools">{tools}</div></details>}</>}
+        footer={<>
+          <p>{copy(extended ? 'در حال تکمیل طراحی شما هستیم؛ این بار کمی بیشتر زمان می‌برد.' : 'نیازی به بارگذاری دوبارهٔ عکس نیست.')}</p>
+          {jobId !== 'new' && window.location.pathname.startsWith('/studio/chat/') &&
+            <Link className="sp-projects-link" to="/studio/projects">{copy('بازگشت به طراحی‌های من')}</Link>}
+        </>}>
+        {details}
+      </StudioProcessing>{panel}
+    </div>;
+  }
   return <div className="homa-loading-page homa-v9" dir="rtl">
     <main className="homa-loading-screen" aria-label={copy('روند طراحی فضای شما')} aria-busy={busy && !error} data-moment={moment} data-personal={personal}>
       <div ref={body} className="homa-loading-body" aria-hidden={ready}>
@@ -140,26 +182,7 @@ function LoadingJob({ conceptImage, originalImage, analysis = null, analysisRead
         <div className="homa-loading-photo-label">{copy(conceptImage ? 'کانسپت اولیه؛ بررسی محصولات جداگانه ادامه دارد' : personal ? 'عکس اصلی فضای شما' : moment === 'comparison' ? 'پروژهٔ نمونه؛ نتیجهٔ فضای شما نیست' : 'الهام تصویری نمونه')}</div>
         <div className="homa-loading-copy">
           <div className="homa-loading-status" role="status" aria-live="polite"><i aria-hidden="true" data-running={busy && !error} /><span>{status}</span></div>
-          {!!compactNarratives.length && <details className="homa-loading-detail" dir="rtl">
-            <summary>{copy('طرح طراحی آماده است؛ متن کامل را ببین')}</summary>
-            {compactNarratives.map((text, index) => <p key={index} style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{text}</p>)}
-          </details>}
-          {!error && <div className="homa-loading-detail">
-            {personal && hasAnalysis && <div className="homa-loading-insight">
-              <div className="homa-loading-insight-card" key={slide?.id || 'approach'} aria-live={paused ? 'polite' : 'off'}>
-                <span>{copy(slide?.label || 'رویکرد هما')}</span>
-                <p dir="auto">{slide?.observation || copy('عناصر مناسب حفظ می‌شوند؛ نیاز هر فضاست که مسیر تغییر را مشخص می‌کند.')}</p>
-                {slide?.suggestion && <div className="homa-loading-insight-response"><b>{copy('پیشنهاد طراحی')}</b><p dir="auto">{slide.suggestion}</p></div>}
-              </div>
-              {slides.length > 1 && <nav className="homa-loading-insight-nav" aria-label={copy('مرور نکته‌های فضای شما')}>
-                <button type="button" disabled={index === 0} onClick={() => { setPaused(true); setFindingIndex(index - 1); }}>{copy('نکتهٔ قبلی')}</button>
-                <span>{(index + 1).toLocaleString('fa-IR')} / {slides.length.toLocaleString('fa-IR')}</span>
-                <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{copy(paused ? 'ادامهٔ نمایش' : 'توقف نمایش')}</button>
-                <button type="button" disabled={index === slides.length - 1} onClick={() => { setPaused(true); setFindingIndex(index + 1); }}>{copy('نکتهٔ بعدی')}</button>
-              </nav>}
-            </div>}
-            {moment === 'finishing' && !personal && <div className="homa-loading-note"><span aria-hidden="true">03</span><p><b>{copy('آماده‌سازی نتیجه')}</b>{copy('طرح و پیشنهادها پس از آماده‌شدن واقعی، همین‌جا باز می‌شوند.')}</p></div>}
-          </div>}
+          {details}
           {error && <>
             {(review.summary || review.direction || review.findings.length > 0) && <div className="homa-loading-insight"><span>{copy('تحلیل و پیشنهادهای آماده محفوظ‌اند')}</span>
               <p dir="auto">{review.summary || review.direction || review.findings[0]?.observation || review.findings[0]?.suggestion}</p>

@@ -18,6 +18,7 @@ export interface Product {
   variantLabel?: string;
   dimensionsCm?: Record<string, number>;
   purchaseStatus?: 'ready' | 'needs_verification' | 'unavailable';
+  designMatch?: 'reference' | 'similar';
   orderQuote?: StudioOrderQuote | null;
   id: string;
   name: string;

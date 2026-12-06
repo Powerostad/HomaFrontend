@@ -74,3 +74,41 @@ it('shows the guide once, accepts photo-only start and keeps the photo while edi
     localStorage.clear();
   }
 });
+
+it('starts with the photo and summarizes the request before charging a gift credit', async () => {
+  const target = document.createElement('div');
+  document.body.append(target);
+  const root = createRoot(target);
+  const start = vi.fn();
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  const click = async (label: string) => {
+    const button = [...target.querySelectorAll('button')].find(element => element.textContent?.trim() === label || element.getAttribute('aria-label') === label);
+    expect(button, label).toBeTruthy();
+    await act(async () => button!.click());
+  };
+  try {
+    await act(async () => root.render(<MemoryRouter><StudioHomeIntake editorial onStartAnalysis={start} /></MemoryRouter>));
+    expect(target.querySelector('h1')?.textContent).toBe('حالا خونهٔ خودت رو ببینیم');
+    expect(target.querySelector('.sf-questions')).toBeNull();
+    const input = target.querySelector<HTMLInputElement>('input[type=file]')!;
+    Object.defineProperty(input, 'files', { value: [new File(['sample'], 'room.png', { type: 'image/png' })] });
+    await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
+    await click('ادامه با این عکس');
+    expect(target.querySelector('.shi-photo[data-user-photo=true] img')).not.toBeNull();
+    await click('نور گرم‌تر بشه');
+    await click('مرور درخواست');
+    expect(target.querySelector('.shi-brief')?.textContent).toContain('نور گرم‌تر بشه');
+    expect(target.querySelector('.shi-brief')?.textContent).toContain('چی حتماً بمونه؟');
+    expect(start).not.toHaveBeenCalled();
+    await click('شروع با اعتبار هدیه');
+    expect(start).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      userNote: 'نور گرم‌تر بشه',
+      image: expect.objectContaining({ dataUrl: 'data:image/png;base64,AAAA' }),
+    }));
+  } finally {
+    await act(async () => root.unmount());
+    target.remove();
+    scroll.mockRestore();
+    sessionStorage.clear();
+  }
+});

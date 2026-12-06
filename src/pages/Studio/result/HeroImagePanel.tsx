@@ -1,5 +1,7 @@
 import { trackStudioResultAction } from '@/analytics/events';
 import { AuthenticatedImage } from '@/components/figma/AuthenticatedImage';
+import { BeforeAfterSlider } from '@/components/BeforeAfterSlider';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import {
   ArrowRight,
@@ -29,6 +31,7 @@ interface HeroImagePanelProps {
   isSaved?: boolean;
   isDownloading?: boolean;
   analysisOnly?: boolean;
+  compareEnabled?: boolean;
   sessionId?: string;
   markers?: HeroMarker[];
   activeMarkerId?: number;
@@ -84,6 +87,7 @@ export function HeroImageStage({
   isSaved,
   isDownloading,
   analysisOnly = false,
+  compareEnabled = false,
   sessionId,
   markers = [],
   activeMarkerId,
@@ -234,6 +238,17 @@ export function HeroImageStage({
           >
             {t('studio.result.v2.before', 'وضعیت موجود')}
           </button>
+          {compareEnabled && originalImage !== resultImage && <Dialog>
+            <DialogTrigger asChild><button type="button">{siteText('مقایسه')}</button></DialogTrigger>
+            <DialogContent className="studio-compare-dialog" dir={siteDirection()}>
+              <DialogTitle>{siteText('مقایسهٔ قبل و بعد')}</DialogTitle>
+              <DialogDescription className="sr-only">{siteText('خط میان دو تصویر رو بکش تا تفاوت‌ها رو ببینی.')}</DialogDescription>
+              <div className="studio-compare-image">
+                <BeforeAfterSlider beforeImage={originalImage} afterImage={resultImage} mobileVariant={false} initialPosition={50}
+                  label={siteText('مقایسهٔ قبل و بعد')} labels={{ before: siteText('قبل'), after: siteText('طرح هما') }} />
+              </div>
+            </DialogContent>
+          </Dialog>}
         </div>
       ))}
 

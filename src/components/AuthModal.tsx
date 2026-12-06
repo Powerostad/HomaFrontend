@@ -13,6 +13,7 @@ import { useSiteTranslation } from '@/i18n/siteCopy';
  */
 
 import { appConfig } from "@/config/appConfig";
+import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { GoogleSignIn } from '@/components/GoogleSignIn';
 import {
   checkUser,
@@ -37,18 +38,22 @@ import {
   Lock,
   Phone,
   ShieldCheck,
+  X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import './studio-auth.css';
 
 // =============================================================================
 // Types
 // =============================================================================
 
-type AuthStep = "phone" | "otp" | "password" | "login" | "set-password" | "register" | "reset-otp" | "reset-password";
+type AuthStep = "account-phone" | "phone" | "otp" | "password" | "login" | "set-password" | "register" | "reset-otp" | "reset-password";
 
 interface AuthModalProps {
+  editorial?: boolean;
+  resumeDesign?: boolean;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (user: User, tokens: AuthTokens) => void;
@@ -58,9 +63,14 @@ interface AuthModalProps {
 // Component
 // =============================================================================
 
-export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
+export function AuthModal({ isOpen, onClose, onSuccess, editorial, resumeDesign }: AuthModalProps) {
   const { siteText, siteValue, siteDirection } = useSiteTranslation();
   const { t } = useTranslation();
+  const fieldId = React.useId();
+  const headingRef = React.useRef<HTMLHeadingElement>(null);
+  const openerRef = React.useRef<HTMLElement | null>(null);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [termsError, setTermsError] = useState(false);
 
   // Auth mode from environment variable
   const authMode = appConfig.authMode;
@@ -113,6 +123,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
   // Auto-submit OTP when 6 digits entered (only for login OTP step)
   // ==========================================================================
   const autoSubmitTriggered = React.useRef(false);
+  const verifyingOtp = React.useRef(false);
 
   useEffect(() => {
     // Reset trigger when OTP changes to less than 6 digits
@@ -138,6 +149,8 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
     if (isOpen) {
       // Reset to initial state when modal opens
       setStep("phone");
+      setAcceptedTerms(false);
+      setTermsError(false);
       setOtp("");
       setPassword("");
       setNewPassword("");
@@ -211,6 +224,10 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (editorial && !acceptedTerms) {
+      setTermsError(true);
+      return;
+    }
 
     const normalizedPhone = normalizePhoneNumber(phone);
     if (!isValidPhoneNumber(normalizedPhone)) {
@@ -223,7 +240,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
     try {
       // Password mode: check user existence first
-      if (authMode === 'password') {
+      if (step === 'account-phone' || (!editorial && authMode === 'password')) {
         const result = await checkUser(normalizedPhone);
 
         if (result.success) {
@@ -262,11 +279,13 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
   };
 
   const verifyOtpCore = async () => {
+    if (verifyingOtp.current) return;
     if (otp.length !== 6) {
       setError(t('auth.validation.otpInvalid'));
       return;
     }
 
+    verifyingOtp.current = true;
     setError(null);
     setIsLoading(true);
 
@@ -294,6 +313,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
       console.error("[AuthModal] Verify OTP error:", err);
       setError(t('errors.networkError') + '. ' + t('errors.tryAgain'));
     } finally {
+      verifyingOtp.current = false;
       setIsLoading(false);
     }
   };
@@ -335,6 +355,10 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (editorial && !acceptedTerms) {
+      setTermsError(true);
+      return;
+    }
 
     const normalizedPhone = normalizePhoneNumber(phone);
     if (!isValidPhoneNumber(normalizedPhone)) {
@@ -372,6 +396,10 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
   const handleSetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (editorial && !acceptedTerms) {
+      setTermsError(true);
+      return;
+    }
 
     if (newPassword.length < 8) {
       setError(t('auth.validation.passwordMin8', { defaultValue: siteText("رمز عبور باید حداقل ۸ کاراکتر باشد") }));
@@ -409,6 +437,10 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (editorial && !acceptedTerms) {
+      setTermsError(true);
+      return;
+    }
 
     if (!name.trim()) {
       setError(t('auth.validation.nameRequired', { defaultValue: siteText("نام و نام خانوادگی الزامی است") }));
@@ -636,8 +668,10 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
   // ==========================================================================
   const getStepTitle = (): string => {
     switch (step) {
+      case "account-phone":
+        return siteText('ساخت حساب یا تنظیم رمز');
       case "phone":
-        return t('auth.phoneNumber');
+        return editorial ? siteText('ورود به استودیو') : t('auth.phoneNumber');
       case "otp":
         return t('auth.otp');
       case "password":
@@ -660,10 +694,13 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
   // ==========================================================================
   // Check if back button should be shown
   // ==========================================================================
-  const showBackButton = step === "password" || step === "login" || step === "set-password" || step === "register" || step === "reset-otp" || step === "reset-password";
+  const showBackButton = step === "account-phone" || step === "password" || step === "login" || step === "set-password" || step === "register" || step === "reset-otp" || step === "reset-password";
 
   const handleBack = () => {
     switch (step) {
+      case "account-phone":
+        handleGoToPasswordLogin();
+        break;
       case "password":
       case "login":
       case "set-password":
@@ -685,54 +722,70 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
   if (!isOpen) return null;
 
-  return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[1000] flex items-center justify-center p-6 bg-black/60 backdrop-blur-xl"
-        onClick={handleClose}
-      >
-        <motion.div
-          initial={{ scale: 0.9, opacity: 0, y: 20 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.9, opacity: 0, y: 20 }}
-          onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md overflow-hidden relative backdrop-blur-[40px] bg-white/30 border border-white/40 rounded-[var(--radius-card)]"
-          style={{
-            boxShadow: "0 24px 80px rgba(0, 0, 0, 0.2)",
-          }}
-        >
-          {/* Decorative Shine */}
-          <div className="absolute inset-0 bg-gradient-to-br from-white/40 to-transparent pointer-events-none" />
+  const chooseMethod = editorial && (step === 'phone' || step === 'password');
+  const description = step === 'phone'
+    ? siteText(resumeDesign ? 'برای ادامهٔ همین طراحی، شمارهٔ موبایلت رو وارد کن.' : 'شمارهٔ موبایلت رو وارد کن تا به طرح‌هات دسترسی داشته باشی.')
+    : null;
+  const consent = editorial && <div className="studio-auth-consent">
+    <div className="studio-auth-consent-row">
+      <input id={fieldId + '-consent'} type="checkbox" required disabled={isLoading}
+        checked={acceptedTerms} aria-invalid={termsError || undefined}
+        aria-describedby={termsError ? fieldId + '-terms-error' : undefined}
+        onInvalid={event => {
+          event.preventDefault();
+          event.currentTarget.focus();
+          setTermsError(true);
+        }}
+        onChange={event => {
+          setAcceptedTerms(event.currentTarget.checked);
+          setTermsError(false);
+        }} />
+      <div>
+        <label htmlFor={fieldId + '-consent'}>{siteText('با شرایط استفاده و سیاست حریم خصوصی هما موافقم.')}</label>
+        <div className="studio-auth-policy-links">
+          <a href="/terms" target="_blank" rel="noopener noreferrer">{siteText('شرایط استفاده')}</a>
+          <a href="/privacy" target="_blank" rel="noopener noreferrer">{siteText('حریم خصوصی')}</a>
+        </div>
+      </div>
+    </div>
+    {termsError && <p id={fieldId + '-terms-error'} role="alert">{siteText('برای ادامه، تیک پذیرش شرایط و حریم خصوصی رو بزن.')}</p>}
+  </div>;
 
-          <div className="p-10 relative z-10">
+  const content = (
+          <div className={editorial ? 'studio-auth-main' : 'p-10 relative z-10'}>
+            {editorial && <button type="button" className="sf-auth-close" disabled={isLoading}
+              aria-label={siteText('بستن')} onClick={handleClose}><X size={19} aria-hidden="true" /></button>}
             {/* Back Button */}
             {siteValue(showBackButton && (
               <button
                 type="button"
                 onClick={handleBack}
+                aria-label={siteText('قبلی')}
                 disabled={isLoading}
-                className="absolute top-6 right-6 p-2 text-black/40 hover:text-black hover:bg-black/5 rounded-full transition-all disabled:opacity-50"
+                className={editorial ? 'studio-auth-back' : 'absolute top-6 right-6 p-2 text-black/40 hover:text-black hover:bg-black/5 rounded-full transition-all disabled:opacity-50'}
               >
-                <ArrowRight size={20} />
+                {siteDirection() === 'rtl' ? <ArrowRight size={20} /> : <ArrowLeft size={20} />}
               </button>
             ))}
 
             {/* Branding */}
-            <div className="text-center mb-10 space-y-3">
-              <div className="flex items-center justify-center gap-2 mb-2">
+            <div className={editorial ? 'studio-auth-heading' : 'text-center mb-10 space-y-3'}>
+              {editorial ? <span className="studio-auth-wordmark" dir="ltr">HOMA</span> : <div className="flex items-center justify-center gap-2 mb-2">
                 <div className="h-[1px] w-6 bg-black/20" />
                 <span className="text-[10px] font-bold text-black/60 uppercase tracking-[0.4em]">
                   HOMA Platform
                 </span>
                 <div className="h-[1px] w-6 bg-black/20" />
-              </div>
+              </div>}
 
-              <h2 className="text-[26px] font-bold text-black tracking-tight leading-tight">
+              {editorial ? <>
+                <DialogPrimitive.Title ref={headingRef} tabIndex={-1}>{getStepTitle()}</DialogPrimitive.Title>
+                {description && <DialogPrimitive.Description className="studio-auth-description">
+                  {description}
+                </DialogPrimitive.Description>}
+              </> : <h2 className="text-[26px] font-bold text-black tracking-tight leading-tight">
                 {siteValue(getStepTitle())}
-              </h2>
+              </h2>}
             </div>
 
             {/* Success Message */}
@@ -747,22 +800,33 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
               </motion.div>
             ))}
 
+            {chooseMethod && <div className="studio-auth-methods" role="group" aria-label={siteText('روش ورود')}>
+              <button type="button" onClick={() => { if (step !== 'phone') handleGoToOtpLogin(); }} aria-pressed={step === 'phone'} disabled={isLoading}>
+                {siteText('کد پیامکی')}
+              </button>
+              <button type="button" onClick={() => { if (step !== 'password') handleGoToPasswordLogin(); }} aria-pressed={step === 'password'} disabled={isLoading}>
+                {t('auth.password')}
+              </button>
+            </div>}
+
             {/* Form / Content */}
             <div className="space-y-6">
               {/* ============================================================ */}
               {/* STEP: Phone Input */}
               {/* ============================================================ */}
-              {siteValue(step === "phone" && (
+              {siteValue((step === "phone" || step === "account-phone") && (
                 <form onSubmit={handleSendOtp} className="space-y-5">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
+                    <label htmlFor={fieldId + '-phone'} className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
                       {t('auth.phoneNumber')}
                     </label>
                     <div className="relative">
                       <Phone className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
                       <input
+                        id={fieldId + '-phone'}
+                        autoComplete="tel-national"
                         type="tel"
-                        placeholder="09123456789"
+                        placeholder={editorial ? '09xxxxxxxxx' : '09123456789'}
                         value={phone}
                         onChange={(e) => {
                           setPhone(e.target.value);
@@ -788,6 +852,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                     </motion.div>
                   ))}
 
+                  {consent}
                   <button
                     type="submit"
                     disabled={isLoading}
@@ -797,14 +862,15 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                       <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
                     ) : (
                       <>
-                        <span>{t('auth.getOtp')}</span>
+                        <span>{step === 'account-phone' ? siteText('ادامه با شماره موبایل')
+                          : editorial ? siteText('دریافت کد پیامکی') : t('auth.getOtp')}</span>
                         <ArrowLeft size={18} />
                       </>
                     ))}
                   </button>
 
                   {/* Password Login Link */}
-                  <div className="text-center pt-2">
+                  {!editorial && <div className="text-center pt-2">
                     <button
                       type="button"
                       onClick={handleGoToPasswordLogin}
@@ -813,7 +879,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                     >
                       {t('auth.loginWithPassword')}
                     </button>
-                  </div>
+                  </div>}
                 </form>
               ))}
 
@@ -823,13 +889,14 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
               {siteValue(step === "otp" && (
                 <form onSubmit={handleVerifyOtp} className="space-y-5">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
+                    <label htmlFor={fieldId + '-otp'} className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
                       {t('auth.otp')}
                     </label>
                     <div className="relative">
                       <ShieldCheck className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
                       <input
                         ref={otpInputRef}
+                        id={fieldId + '-otp'}
                         type="text"
                         inputMode="numeric"
                         autoComplete="one-time-code"
@@ -924,14 +991,16 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                 <form onSubmit={handlePasswordLogin} className="space-y-5">
                   {/* Phone Input */}
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
+                    <label htmlFor={fieldId + '-phone'} className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
                       {t('auth.phoneNumber')}
                     </label>
                     <div className="relative">
                       <Phone className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
                       <input
+                        id={fieldId + '-phone'}
+                        autoComplete="tel-national"
                         type="tel"
-                        placeholder="09123456789"
+                        placeholder={editorial ? '09xxxxxxxxx' : '09123456789'}
                         value={phone}
                         onChange={(e) => {
                           setPhone(e.target.value);
@@ -947,13 +1016,15 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
                   {/* Password Input */}
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
+                    <label htmlFor={fieldId + '-password'} className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
                       {t('auth.password')}
                     </label>
                     <div className="relative">
                       <Lock className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
                       <input
                         ref={passwordInputRef}
+                        id={fieldId + '-password'}
+                        autoComplete="current-password"
                         type={showPassword ? "text" : "password"}
                         placeholder="••••••••"
                         value={password}
@@ -969,6 +1040,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
+                        aria-label={siteText(showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور')}
                         className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30 hover:text-black/60 transition-colors"
                       >
                         {siteValue(showPassword ? <EyeOff size={18} /> : <Eye size={18} />)}
@@ -1008,6 +1080,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                     </motion.div>
                   ))}
 
+                  {consent}
                   <button
                     type="submit"
                     disabled={isLoading}
@@ -1024,13 +1097,13 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                   </button>
 
                   {/* Divider & OTP Login Link */}
-                  <div className="flex items-center gap-4 pt-2">
+                  {!editorial && <div className="flex items-center gap-4 pt-2">
                     <div className="flex-1 h-[1px] bg-black/10" />
                     <span className="text-[11px] font-bold text-black/30">—</span>
                     <div className="flex-1 h-[1px] bg-black/10" />
-                  </div>
+                  </div>}
 
-                  <div className="text-center">
+                  {!editorial && <div className="text-center">
                     <button
                       type="button"
                       onClick={handleGoToOtpLogin}
@@ -1039,7 +1112,11 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                     >
                       {t('auth.loginWithOtp')}
                     </button>
-                  </div>
+                  </div>}
+                  {editorial && authMode === 'password' && <button type="button" className="studio-auth-account"
+                    disabled={isLoading} onClick={() => { setError(null); setStep('account-phone'); }}>
+                    {siteText('ساخت حساب یا تنظیم رمز')}
+                  </button>}
                 </form>
               ))}
 
@@ -1064,13 +1141,15 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
                   {/* Password Input */}
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
+                    <label htmlFor={fieldId + '-password'} className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
                       {t('auth.password')}
                     </label>
                     <div className="relative">
                       <Lock className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
                       <input
                         ref={passwordInputRef}
+                        id={fieldId + '-password'}
+                        autoComplete="current-password"
                         type={showPassword ? "text" : "password"}
                         placeholder="••••••••"
                         value={password}
@@ -1086,6 +1165,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
+                        aria-label={siteText(showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور')}
                         className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30 hover:text-black/60 transition-colors"
                       >
                         {siteValue(showPassword ? <EyeOff size={18} /> : <Eye size={18} />)}
@@ -1117,6 +1197,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                     </motion.div>
                   ))}
 
+                  {consent}
                   <button
                     type="submit"
                     disabled={isLoading}
@@ -1169,7 +1250,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
                   {/* New Password Input */}
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
+                    <label htmlFor={fieldId + '-password'} className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
                       {t('auth.password')}
                     </label>
                     <div className="relative">
@@ -1239,6 +1320,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                     </motion.div>
                   ))}
 
+                  {consent}
                   <button
                     type="submit"
                     disabled={isLoading}
@@ -1299,7 +1381,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
                   {/* Password Input */}
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
+                    <label htmlFor={fieldId + '-password'} className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
                       {t('auth.password')}
                     </label>
                     <div className="relative">
@@ -1369,6 +1451,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                     </motion.div>
                   ))}
 
+                  {consent}
                   <button
                     type="submit"
                     disabled={isLoading}
@@ -1392,14 +1475,16 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
               {siteValue(step === "reset-otp" && (
                 <form onSubmit={handleSendResetOtp} className="space-y-5">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
+                    <label htmlFor={fieldId + '-phone'} className="text-[10px] font-bold text-black/30 uppercase tracking-[0.2em] px-1">
                       {t('auth.phoneNumber')}
                     </label>
                     <div className="relative">
                       <Phone className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" />
                       <input
+                        id={fieldId + '-phone'}
+                        autoComplete="tel-national"
                         type="tel"
-                        placeholder="09123456789"
+                        placeholder={editorial ? '09xxxxxxxxx' : '09123456789'}
                         value={phone}
                         onChange={(e) => {
                           setPhone(e.target.value);
@@ -1594,7 +1679,8 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
             {(step === 'phone' || step === 'password' || step === 'login') && (
               <div className="mt-6">
-                <GoogleSignIn disabled={isLoading} onBusyChange={setIsLoading} onSuccess={(user, tokens) => {
+                <GoogleSignIn unavailableLabel={editorial ? siteText('ورود با گوگل فعلاً در دسترس نیست.') : undefined}
+                  disabled={isLoading || (!!editorial && !acceptedTerms)} onBusyChange={setIsLoading} onSuccess={(user, tokens) => {
                   onSuccess(user, tokens);
                   onClose();
                 }} />
@@ -1602,12 +1688,61 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
             )}
 
             {/* Footer Note - kept simple, could be translated later */}
-            <p className="mt-10 text-[11px] text-center text-black/30 font-medium leading-relaxed">
+            {!editorial && <p className="mt-10 text-[11px] text-center text-black/30 font-medium leading-relaxed">
               {t('auth.termsNotice', {
                 defaultValue: siteText("با ورود به هُما، شما با تمامی قوانین حریم خصوصی و شرایط استفاده موافقت می‌کنید.")
               })}
-            </p>
+            </p>}
           </div>
+  );
+
+  if (editorial) return (
+    <DialogPrimitive.Root open={isOpen} onOpenChange={open => { if (!open) handleClose(); }}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="studio-auth-backdrop" />
+        <DialogPrimitive.Content className="studio-auth-dialog" dir={siteDirection()}
+          {...(!description && { 'aria-describedby': undefined })}
+          onOpenAutoFocus={event => {
+            openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            event.preventDefault();
+            headingRef.current?.focus();
+          }}
+          onCloseAutoFocus={event => {
+            event.preventDefault();
+            openerRef.current?.focus();
+          }}>
+          {content}
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-[1000] flex items-center justify-center p-6 bg-black/60 backdrop-blur-xl"
+        onClick={handleClose}
+      >
+        <motion.div
+          initial={{ scale: 0.9, opacity: 0, y: 20 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
+          exit={{ scale: 0.9, opacity: 0, y: 20 }}
+          onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+          aria-label={getStepTitle()}
+          className="w-full max-w-md overflow-hidden relative backdrop-blur-[40px] bg-white/30 border border-white/40 rounded-[var(--radius-card)]"
+          style={{
+            boxShadow: "0 24px 80px rgba(0, 0, 0, 0.2)",
+          }}
+        >
+          {/* Decorative Shine */}
+          <div className="absolute inset-0 bg-gradient-to-br from-white/40 to-transparent pointer-events-none" />
+
+          {content}
         </motion.div>
       </motion.div>
     </AnimatePresence>

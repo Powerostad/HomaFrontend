@@ -23,6 +23,7 @@ type StudioIntakeProps = {
   showCreditPurchase?: boolean;
   requiresSignIn?: boolean;
   homeFlow?: boolean;
+  editorial?: boolean;
   accountId?: string;
   submission?: StudioSubmission | null;
   submitting?: boolean;

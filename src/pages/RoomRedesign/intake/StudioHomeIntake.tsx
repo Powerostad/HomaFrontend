@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Camera, ImagePlus, Maximize2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { StudioProgress } from './StudioProgress';
+import { clearStudioDraft, restoreStudioDraft, saveStudioDraftFields, saveStudioDraftPhoto, type StudioDraft } from './studioDraft';
+import { StudioProcessing } from '@/components/studio/loading/StudioProcessing';
+import { Link, useNavigate } from 'react-router-dom';
 import { Header } from '@/components/Header';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useSiteTranslation } from '@/i18n/siteCopy';
@@ -15,6 +18,7 @@ type Credit = { gift: boolean; can_start: boolean };
 export type StudioSubmission = { accepted: boolean; busy: boolean; error: string | null; retry: () => void };
 type Props = {
   introduction?: ReactNode;
+  editorial?: boolean;
   requiresSignIn?: boolean;
   accountId?: string;
   onStartAnalysis?: (payload: HomaIntakePayload) => void;
@@ -32,17 +36,34 @@ const intents = [
   ['قصد خرید دارم', 'دنبال چه وسیله‌ای هستی؟'],
 ] as const;
 const titles = ['اول فضایی که می‌خوای بهترش کنی رو ببینیم.', 'دوست داری چی توی این فضا بهتر بشه؟', 'آماده‌ایم طراحی فضای تو رو شروع کنیم.'];
+const editorialTitles = ['حالا خونهٔ خودت رو ببینیم', 'چی رو دوست داری تغییر بدی؟', 'همه‌چیز برای طراحی آماده‌ست؟'];
+const suggestions = ['نور گرم‌تر بشه', 'چیدمان بهتر بشه', 'وسایل هماهنگ پیشنهاد کن'];
 
-export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onStartAnalysis, submission, submitting, onEditSubmission }: Props) {
+export function StudioHomeIntake(props: Props) {
+  const { siteText: copy } = useSiteTranslation();
+  const [restored, setRestored] = useState<StudioDraft | null>();
+  useEffect(() => {
+    if (!props.editorial) return;
+    let active = true;
+    void restoreStudioDraft().then(draft => { if (active) setRestored(draft); });
+    return () => { active = false; };
+  }, [props.editorial]);
+  if (props.editorial && restored === undefined) return <main className="shi-draft-loading" role="status">{copy('در حال بررسی پیش‌نویس…')}</main>;
+  return <StudioHomeIntakeForm {...props} restored={restored} />;
+}
+
+function StudioHomeIntakeForm({ introduction, editorial = false, requiresSignIn, accountId, onStartAnalysis, submission, submitting, onEditSubmission, restored }: Props & { restored?: StudioDraft | null }) {
   const { siteText: copy, siteDirection, siteLocale } = useSiteTranslation();
-  const flow = useIntakeFlow();
-  const [step, setStep] = useState<Step>(1);
+  const flow = useIntakeFlow(restored?.photo, restored?.note);
+  const navigate = useNavigate();
+  const [step, setStep] = useState<Step>(restored?.step ?? 1);
   const [intent, setIntent] = useState(0);
-  const [preserved, setPreserved] = useState('');
-  const [budget, setBudget] = useState('');
+  const [preserved, setPreserved] = useState(restored?.preserved ?? '');
+  const [budget, setBudget] = useState(restored?.budget ?? '');
+  const [draftError, setDraftError] = useState(false);
   const [sampleAfter, setSampleAfter] = useState(false);
-  const purchaseBudget = intent === 3 && budget.trim() ? budgetAmount(budget) : null;
-  const invalidBudget = intent === 3 && !!budget.trim() && !purchaseBudget;
+  const purchaseBudget = (editorial || intent === 3) && budget.trim() ? budgetAmount(budget) : null;
+  const invalidBudget = (editorial || intent === 3) && !!budget.trim() && !purchaseBudget;
   const requestLines = [
     intent > 0 && copy(intents[intent][0]), flow.note.trim(),
     preserved.trim() && copy('حفظ شود') + ' — ' + preserved.trim(),
@@ -65,13 +86,31 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
   const Next = rtl ? ArrowLeft : ArrowRight;
   const Back = rtl ? ArrowRight : ArrowLeft;
   const number = new Intl.NumberFormat(siteLocale());
+  const photo = flow.image;
+
+  useEffect(() => {
+    if (!editorial || !photo || photo === restored?.photo) return;
+    let active = true;
+    void saveStudioDraftPhoto(photo).then(
+      () => { if (active) setDraftError(false); },
+      () => { if (active) setDraftError(true); },
+    );
+    return () => { active = false; };
+  }, [editorial, photo, restored?.photo]);
+  useEffect(() => {
+    if (editorial && photo && !saveStudioDraftFields({ step, note: flow.note, budget, preserved })) setDraftError(true);
+  }, [editorial, photo, step, flow.note, budget, preserved]);
 
   useEffect(() => {
     if (previousStep.current !== step) {
+      if (editorial) window.scrollTo({ top: 0, behavior: 'instant' });
+      else if (window.matchMedia?.('(max-width: 700px)').matches) {
+        heading.current?.closest('.shi-layout')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
       heading.current?.focus({ preventScroll: true });
       previousStep.current = step;
     }
-  }, [step]);
+  }, [step, editorial]);
   useEffect(() => {
     if (step !== 3 || requiresSignIn) return;
     const controller = new AbortController();
@@ -104,7 +143,7 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
     (source === 'gallery' ? gallery : camera).current?.click();
   }
 
-  function usePicker(source: 'gallery' | 'camera') {
+  function choosePhotoSource(source: 'gallery' | 'camera') {
     setGuideOpen(false);
     (source === 'gallery' ? gallery : camera).current?.click();
   }
@@ -116,7 +155,9 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
   }
 
   function advance() {
-    setStep(editing || step === 2 ? 3 : 2);
+    if (editing) setStep(3);
+    else if (step === 1) setStep(2);
+    else setStep(3);
     setEditing(false);
   }
 
@@ -127,36 +168,47 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
       return;
     }
     const payload = flow.buildPayload();
-    if (payload) onStartAnalysis?.({
-      ...buildOnboardingPayload({ ...payload, userNote: requestLines.join('\n') || undefined }, {
-        ...initialChoices(''), preserved, budgetMode: purchaseBudget ? 'limit' : 'unknown', budget,
-      }),
-      imageOutputMode: 'api',
+    if (!payload) return;
+    const draft = buildOnboardingPayload({ ...payload, userNote: requestLines.join('\n') || undefined }, {
+      ...initialChoices(''), preserved, budgetMode: purchaseBudget ? 'limit' : 'unknown', budget,
     });
+    onStartAnalysis?.({ ...draft, imageOutputMode: 'api' });
   }
 
-  const photo = flow.image;
+  if (editorial && submitting && !submission?.error) return <StudioProcessing image={photo?.dataUrl} stage={-1} />;
   const hasCredit = requiresSignIn || credit?.can_start;
-  return <div className="shi" dir={siteDirection()}>
-    <Header />
+  return <div className={editorial ? 'shi shi-editorial' : 'shi'} dir={siteDirection()}>
+    {!editorial && <Header />}
     <main className="shi-main">
-      <div className="shi-top">
-        <span className="shi-wordmark">{copy('استودیو طراحی')}</span>
+      {editorial ? <StudioProgress progress={[33, 67, 100][step - 1]} disabled={submitting} back={() => {
+        if (submission?.error) onEditSubmission?.();
+        if (step === 1 && !editing) { navigate('/studio'); return; }
+        setStep(editing ? 3 : step === 3 ? 2 : 1);
+        setEditing(false);
+      }} /> : <div className="shi-top"><span className="shi-wordmark">{copy('استودیو طراحی')}</span>
         <div className="shi-links">
           {introduction}
           <Link to="/studio/projects">{copy('طراحی‌های من')}</Link>
           <a href="/studio?view=credits" target="_blank" rel="noopener">{copy('خرید اعتبار طراحی')}</a>
         </div>
-      </div>
-      <div className="shi-layout">
+      </div>}
+      <div className="shi-layout" data-step={step}>
         <section className="shi-content" aria-labelledby="shi-title">
-          <div className="shi-progress" aria-label={copy('مراحل آماده‌سازی طراحی')}>
+          {!editorial && <div className="shi-progress" aria-label={copy('مراحل آماده‌سازی طراحی')}>
+            <progress value={step} max={3} aria-label={copy('مراحل آماده‌سازی طراحی')} />
             <span>{copy('{{current}} از {{total}}', { current: number.format(step), total: number.format(3) })}</span>
             <span>{copy(['عکس فضا', 'خواسته و محدودیت‌ها', 'مرور و شروع'][step - 1])}</span>
-          </div>
-          <h1 id="shi-title" tabIndex={-1} ref={heading}>{copy(titles[step - 1])}</h1>
+          </div>}
+          <h1 id="shi-title" tabIndex={-1} ref={heading}>{copy((editorial ? editorialTitles : titles)[step - 1])}</h1>
+          {editorial && draftError && <p className="shi-note" role="status">{copy('پیش‌نویس توی این مرورگر ذخیره نشد. برای ادامه صفحه رو باز نگه دار.')}</p>}
           {step === 1 && <>
             <p className="shi-description">{copy('یه عکس از اتاقت انتخاب کن. هما با همین عکس شروع می‌کنه.')}</p>
+            {editorial && !photo && <button type="button" className="sf-collage" onClick={() => openPicker('gallery')}
+              aria-label={copy('افزودن عکس')} disabled={flow.preparing}>
+              {['wardrobe-v20261121-before', 'accessories-before', 'curtain-before', 'journey-cream', 'style-modern'].map(name =>
+                <img key={name} src={'/images/home-story/' + name + '.webp'} alt="" />)}
+              <span><ImagePlus size={25} strokeWidth={1.4} /></span>
+            </button>}
             <div className="shi-pickers">
               <button type="button" className={photo ? 'shi-secondary' : 'shi-primary'} disabled={flow.preparing} onClick={() => openPicker('gallery')}>
                 <ImagePlus size={18} aria-hidden="true" />{copy(photo ? 'تعویض عکس' : 'انتخاب عکس فضای من')}
@@ -164,38 +216,65 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
               {guideSeen && <button type="button" className="shi-text-button" disabled={flow.preparing} onClick={() => openPicker('camera')}>
                 <Camera size={17} aria-hidden="true" />{copy('گرفتن عکس با دوربین')}
               </button>}
+              {editorial && photo && <button type="button" className="shi-text-button" disabled={flow.preparing} onClick={() => {
+                void clearStudioDraft();
+                flow.removeImage();
+                flow.setNote('');
+                setPreserved('');
+                setBudget('');
+                setEditing(false);
+                setDraftError(false);
+              }}>{copy('حذف پیش‌نویس')}</button>}
             </div>
+            {editorial && !photo && <p className="shi-photo-policy">{copy('عکس تا شروع طراحی روی همین دستگاه می‌مونه. پیش‌نویس تا ۲۴ ساعت توی همین تب قابل برگشته.')}</p>}
             {flow.preparing && <p className="shi-note" role="status">{copy('در حال آماده‌سازی عکس…')}</p>}
             {flow.error && <p className="shi-error" role="alert">{copy('این عکس باز نشد. یه عکس دیگه انتخاب کن.')}</p>}
             {flow.imageTooSmall && <p className="shi-note">{copy('عکس واضح‌تر جزئیات بیشتری نشون می‌ده.')}</p>}
           </>}
           {step === 2 && <>
             <p className="shi-description">{copy('اگه هنوز ایده‌ای نداری، هما از روی عکس پیشنهاد می‌ده.')}</p>
-            <fieldset className="shi-intents"><legend className="sr-only">{copy('خواسته‌ات')}</legend>
+            {!editorial && <fieldset className="shi-intents"><legend className="sr-only">{copy('خواسته‌ات')}</legend>
               {intents.map(([label], index) => <label key={label}>
                 <input type="radio" name="studio-intent" checked={intent === index} onChange={() => setIntent(index)} />{copy(label)}
               </label>)}
-            </fieldset>
-            <label className="shi-label" htmlFor="shi-wish">{copy(intents[intent][1])} <span>{copy('اختیاری')}</span></label>
+            </fieldset>}
+            <label className="shi-label" htmlFor="shi-wish">{copy(editorial ? 'خواسته‌ات' : intents[intent][1])} <span>{copy('اختیاری')}</span></label>
             <textarea id="shi-wish" value={flow.note} rows={4} maxLength={2000} onChange={event => flow.setNote(event.target.value)}
               placeholder={copy(['مثلاً نور گرم‌تر باشه و مبل فعلی بمونه.', 'مثلاً مسیر کنار میز تنگه.', 'مثلاً چوب روشن و نور ملایم.', 'مثلاً یه فرش برای جلوی مبل.'][intent])} />
-            {intent === 3 && <label className="shi-field">{copy('سقف خرید (تومان)')} <small>{copy('اختیاری')}</small>
-              <input inputMode="numeric" value={budget} aria-invalid={invalidBudget} onChange={event => setBudget(event.target.value)} />
+            {editorial && <div className="shi-suggestions">
+              {suggestions.map(value => {
+                const suggestion = copy(value);
+                const alreadyAdded = flow.note.split('\n').includes(suggestion);
+                return <button key={value} type="button" aria-pressed={alreadyAdded} onClick={() => {
+                  const lines = flow.note.trim() ? flow.note.trimEnd().split('\n') : [];
+                  flow.setNote((alreadyAdded ? lines.filter(line => line !== suggestion) : [...lines, suggestion]).join('\n'));
+                }}>{suggestion}</button>;
+              })}
+            </div>}
+            {editorial && <label className="shi-field" htmlFor="shi-preserved">{copy('چی حتماً بمونه؟')} <small>{copy('اختیاری')}</small>
+              <input id="shi-preserved" value={preserved} maxLength={360} placeholder={copy('مثلاً میز چوبی و مبل فعلی')} onChange={event => setPreserved(event.target.value)} />
+            </label>}
+            {(editorial || intent === 3) && <label className="shi-field" htmlFor="shi-budget">{copy('سقف خرید (تومان)')} <small>{copy('اختیاری')}</small>
+              <input id="shi-budget" inputMode="numeric" value={budget} aria-invalid={invalidBudget} onChange={event => setBudget(event.target.value)} />
               {invalidBudget && <span role="alert">{copy('مبلغ رو به تومان و با عدد بنویس.')}</span>}
             </label>}
-            <details className="shi-keep" open={preserved.trim() ? true : undefined}>
+            {!editorial && <details className="shi-keep" open={preserved.trim() ? true : undefined}>
               <summary>{copy('وسیله‌ای هست که حتماً باید بمونه؟')}</summary>
               <label className="shi-field">{copy('وسایل قابل حفظ')}
                 <input value={preserved} maxLength={360} placeholder={copy('مثلاً میز چوبی و مبل فعلی')} onChange={event => setPreserved(event.target.value)} />
               </label>
-            </details>
+            </details>}
           </>}
           {step === 3 && <>
             <dl className="shi-review">
               <div><dt>{copy('عکس فضای من')}</dt><dd><button className="shi-text-button" type="button" disabled={submitting} onClick={() => edit(1)}>{copy('ویرایش عکس')}</button></dd></div>
               <div><dt>{copy('خواسته‌ات')}</dt><dd><button className="shi-text-button" type="button" disabled={submitting} onClick={() => edit(2)}>{copy('ویرایش خواسته')}</button></dd></div>
             </dl>
-            <p className="shi-wish">{requestLines.length ? requestLines.join('\n') : copy('پیشنهاد طراحی با هما')}</p>
+            {editorial ? <dl className="shi-brief">
+              <div><dt>{copy('چی تغییر کنه؟')}</dt><dd>{flow.note.trim() || copy('پیشنهاد طراحی با هما')}</dd></div>
+              <div><dt>{copy('چی حتماً بمونه؟')}</dt><dd>{preserved.trim() || '—'}</dd></div>
+              <div><dt>{copy('سقف خرید (تومان)')}</dt><dd>{purchaseBudget ? number.format(purchaseBudget) : '—'}</dd></div>
+            </dl> : <p className="shi-wish">{requestLines.length ? requestLines.join('\n') : copy('پیشنهاد طراحی با هما')}</p>}
             <h2 className="shi-label">{copy('چه چیزی تحویل می‌گیری؟')}</h2>
             <ol className="shi-results">{['طرح پیشنهادی روی عکس خونه‌ات', 'پیشنهاد حفظ، جابه‌جایی یا تعویض وسایل', 'محصولات مناسب برای خریدهای لازم'].map(value => <li key={value}>{copy(value)}</li>)}</ol>
             <div className="shi-credit">
@@ -211,7 +290,7 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
             {submission?.error && <p className="shi-error" role="alert">{copy(submission.error)}</p>}
           </>}
           {(step !== 1 || photo) && <div className="shi-actions">
-            {(step !== 1 || editing) && <button type="button" className="shi-text-button" disabled={submitting}
+            {!editorial && (step !== 1 || editing) && <button type="button" className="shi-text-button" disabled={submitting}
               onClick={() => {
                 if (submission?.error) onEditSubmission?.();
                 setStep(editing ? 3 : step === 3 ? 2 : 1);
@@ -219,14 +298,15 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
               }}><Back size={17} aria-hidden="true" />{copy('قبلی')}</button>}
             <button className="shi-primary" type="button" disabled={flow.preparing || submitting || step === 2 && invalidBudget || step === 3 && !hasCredit} onClick={step === 3 ? start : advance}>
               {copy(submitting ? 'در حال ثبت درخواست…' : step === 3 ? requiresSignIn ? 'ورود و ادامه' : submission?.error ? 'تلاش دوباره'
-                : 'شروع طراحی فضای من' : editing ? 'بازگشت به مرور' : step === 1 ? 'ادامه با این عکس' : 'مرور درخواست')}
+                : editorial && credit?.can_start ? credit.gift ? 'شروع با اعتبار هدیه' : 'شروع با یک اعتبار'
+                  : 'شروع طراحی فضای من' : editing ? 'بازگشت به مرور' : step === 1 ? 'ادامه با این عکس' : 'مرور درخواست')}
               <Next size={17} aria-hidden="true" />
             </button>
           </div>}
         </section>
-        <figure className="shi-photo" data-user-photo={!!photo}>
-          <img src={photo?.dataUrl || `/images/home-story/wardrobe-v20261121-${sampleAfter ? 'after' : 'before'}.webp`} alt={copy(photo ? 'عکس فضای شما' : sampleAfter ? 'طرح کمد دیواری همان اتاق' : 'دیوار اتاق پیش از طراحی کمد')} />
-          {!photo && <figcaption className="shi-sample"><span>{copy('نمونهٔ طراحی کمد')}</span><div>
+        {(!editorial || photo) && <figure className="shi-photo" data-user-photo={!!photo}>
+          <img src={photo?.dataUrl || (editorial ? example : `/images/home-story/wardrobe-v20261121-${sampleAfter ? 'after' : 'before'}.webp`)} alt={copy(photo ? 'عکس فضای شما' : editorial ? 'نمای باز از گوشهٔ اتاق' : sampleAfter ? 'طرح کمد دیواری همان اتاق' : 'دیوار اتاق پیش از طراحی کمد')} />
+          {!photo && !editorial && <figcaption className="shi-sample"><span>{copy('نمونهٔ طراحی کمد')}</span><div>
             {['قبل', 'طرح هما'].map((label, index) => <button type="button" key={label} aria-pressed={sampleAfter === !!index} onClick={() => setSampleAfter(!!index)}>{copy(label)}</button>)}
           </div></figcaption>}
           {photo && <Dialog>
@@ -237,7 +317,7 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
               <img src={photo.dataUrl} alt={copy('عکس فضای شما')} />
             </DialogContent>
           </Dialog>}
-        </figure>
+        </figure>}
       </div>
       <input ref={gallery} className="sr-only" tabIndex={-1} type="file" aria-label={copy('انتخاب عکس از گالری')} accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
         onChange={event => { const file = event.target.files?.[0]; if (file) void flow.pickImage(file, 'gallery'); event.target.value = ''; }} />
@@ -255,8 +335,8 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
               <figcaption><strong>{copy('عکس نامناسب')}</strong><span>{copy('عکس کج یا نزدیک، بخشی از فضا رو می‌بُره.')}</span></figcaption></figure>
           </div>
           <div className="shi-guide-actions">
-            <button type="button" className="shi-primary" onClick={() => usePicker('gallery')}>{copy('انتخاب از گالری')}</button>
-            <button type="button" className="shi-secondary" onClick={() => usePicker('camera')}>{copy('گرفتن عکس با دوربین')}</button>
+            <button type="button" className="shi-primary" onClick={() => choosePhotoSource('gallery')}>{copy('انتخاب از گالری')}</button>
+            <button type="button" className="shi-secondary" onClick={() => choosePhotoSource('camera')}>{copy('گرفتن عکس با دوربین')}</button>
           </div>
         </DialogContent>
       </Dialog>

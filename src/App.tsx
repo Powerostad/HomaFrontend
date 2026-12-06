@@ -23,6 +23,7 @@ const PrecheckPage = lazy(() => import("./pages/Precheck").then(m => ({ default:
 const ProcessingPage = lazy(() => import("./pages/Processing").then(m => ({ default: m.ProcessingPage })));
 
 const ProductFallbackPage = lazy(() => import("./pages/ProductFallback").then(m => ({ default: m.ProductFallbackPage })));
+import { HowItWorksPage } from './pages/ProductLanding/HowItWorksPage';
 import { HostsLandingPage } from './pages/ProductLanding/HostsPage';
 import { ProductLandingPage } from "./pages/ProductLanding/Page";
 import { PublicShowcase } from "./pages/Explore/PublicShowcase";
@@ -78,6 +79,7 @@ export default function App() {
             <RouterRoute path="/" element={<Layout />}>
               <RouterRoute index element={LocalStudioPreview ? <Navigate to="/studio" replace /> : <ProductLandingPage />} />
               {LocalPricingPreview && <RouterRoute path="pricing-preview" element={<LocalPricingPreview />} />}
+              <RouterRoute path="how-it-works" element={<HowItWorksPage />} />
               <RouterRoute path="hosts" element={<HostsLandingPage />} />
               <RouterRoute path="gallery" element={<Navigate to="/explore" replace />} />
               <RouterRoute path="explore" element={<PublicShowcase />} />

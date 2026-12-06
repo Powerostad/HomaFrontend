@@ -213,3 +213,13 @@
 .homa-v9 .studio-product-row .studio-quantity-control { flex-wrap: wrap; }
 .homa-v9 .studio-product-row .studio-quantity-control > span { flex-basis: 100%; }
 .homa-v9 .studio-product-row .studio-quantity-stepper { grid-template-columns: 40px 24px 40px; }
+.homa-v9 .studio-next-steps { margin-block: 22px; }
+.homa-v9 .studio-next-steps h2 { font-size: 1.1rem; font-weight: 650; }
+.homa-v9 .studio-next-steps ol { margin: 10px 0 0; padding-inline-start: 1.4em; list-style: decimal; }
+.homa-v9 .studio-next-steps li { padding-block: 11px; border-block-end: 1px solid var(--color-editorial-hairline); }
+.homa-v9 .studio-next-steps p { margin: 4px 0; line-height: 1.75; }
+.homa-v9 .studio-next-steps small { display: block; color: var(--color-content-secondary); line-height: 1.65; }
+.homa-v9 .studio-product-match { margin: 4px 0; font-size: .75rem; color: var(--color-content-secondary); }
+[data-slot="dialog-content"].studio-compare-dialog { max-width: min(calc(100vw - 24px), 880px); }
+.studio-compare-image { height: min(60svh, 620px); overflow: hidden; border-radius: var(--radius-md); }
+.studio-compare-image img { object-fit: contain; }

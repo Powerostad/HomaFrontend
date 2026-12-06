@@ -1,6 +1,6 @@
 /* Homa editorial homepage. All page colors derive from semantic tokens. */
 .homa-homepage {
-  --home-paper: var(--color-editorial-paper);
+  --home-paper: var(--color-surface-page);
   --home-sand: var(--color-editorial-sand);
   --home-cocoa: var(--color-editorial-cocoa);
   --home-cream: var(--color-editorial-cream);
@@ -22,8 +22,7 @@
 .homa-home-text-link { display: inline-flex; align-items: center; gap: 28px; font-size: 15px; padding-block: 18px; line-height: 1.8; }
 .homa-home-text-link:hover { text-decoration: underline; text-underline-offset: 6px; }
 [dir=ltr] :is(.homa-home-button,.homa-home-text-link,.homa-editorial-journal a,.homa-editorial-menu a) > svg { transform: scaleX(-1); }
-.homa-editorial-header { position: fixed; inset: 0 0 auto; z-index: var(--z-fixed); height: 88px; padding-inline: 60px; display: flex; align-items: center; justify-content: space-between; gap: 28px; background: var(--home-paper, var(--color-editorial-paper)); color: var(--color-content-primary); }
-.homa-editorial-header.is-over-photo { background: transparent; color: var(--color-editorial-cream); }
+.homa-editorial-header { position: fixed; inset: 0 0 auto; z-index: var(--z-fixed); height: 88px; padding-inline: 60px; display: flex; align-items: center; justify-content: space-between; gap: 28px; background: var(--color-surface-page); color: var(--color-content-primary); }
 .homa-editorial-brand { font-family: var(--font-family-sf-pro); font-size: 29px; letter-spacing: .16em; font-weight: 400; line-height: 1; }
 .homa-editorial-desktop-nav { display: flex; gap: 36px; font-size: 14px; line-height: 1.8; }
 .homa-editorial-desktop-nav a { padding-block: 14px; }
@@ -42,7 +41,7 @@
   flex-direction: column;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--color-editorial-cream);
+  background: var(--color-surface-page);
   color: var(--color-editorial-cocoa);
   box-shadow: var(--shadow-xl);
 }
@@ -51,7 +50,7 @@
 .homa-editorial-menu > nav { padding-block: var(--space-6); display: flex; flex-direction: column; }
 .homa-editorial-menu > nav a { color: inherit; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 52px; padding: var(--space-2); border-block-end: 1px solid var(--color-border-subtle); font-size: var(--text-lg); font-weight: 500; text-decoration: none; }
 .homa-editorial-menu > nav svg { flex: none; }
-.homa-editorial-menu :is(button, nav a):hover { background: var(--color-editorial-paper); }
+.homa-editorial-menu :is(button, nav a):hover { background: var(--color-editorial-stone); }
 .homa-editorial-menu-bottom { display: flex; gap: var(--space-2) var(--space-4); align-items: center; flex-wrap: wrap; font-size: var(--text-sm); }
 .homa-editorial-menu-bottom a { color: inherit; padding-block: var(--space-3); }
 .homa-editorial-menu-bottom a:hover { text-decoration: underline; }
@@ -164,7 +163,7 @@
   .hs-page .homa-home-shell { width: calc(100% - 48px); }
   .hs-page .homa-editorial-closing { margin-block-start: 40px; padding-block-start: 48px; }
 }
-.homa-homepage > footer { --color-surface-page: var(--home-paper); padding-top: 70px; }
+.homa-homepage > footer { padding-top: 70px; }
 @media (max-width: 1100px) {
   .homa-home-shell { width: calc(100% - 64px); }
   .homa-editorial-header { padding-inline: 32px; }

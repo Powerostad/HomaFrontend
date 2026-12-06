@@ -1,0 +1,4 @@
+services:
+  openai-frontend:
+    image: homa-frontend-20261206-nwgbjo:latest
+    pull_policy: never

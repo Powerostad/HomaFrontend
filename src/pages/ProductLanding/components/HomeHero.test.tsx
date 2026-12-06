@@ -23,30 +23,17 @@ function renderHero() {
   return onStart;
 }
 
-describe('hero space gallery', () => {
-  it('compares the supplied pair and resets to after when switching spaces', () => {
-    renderHero();
-    const slides = container.querySelectorAll<HTMLButtonElement>('.hh-slides button');
-    flushSync(() => slides[1].click());
-    expect(container.querySelector('img')?.src).toContain('bedroom-after.webp');
-    expect(container.querySelector('a')?.getAttribute('href')).toBe('/studio?room=bedroom');
-    flushSync(() => container.querySelector<HTMLButtonElement>('.hh-comparison button')?.click());
-    expect(container.querySelector('img')?.src).toContain('bedroom-before.webp');
-    flushSync(() => slides[2].click());
-    expect(container.querySelector('img')?.src).toContain('living-after.webp');
-    expect(container.querySelectorAll('.hh-slides [aria-pressed=true]')).toHaveLength(1);
-    expect(container.querySelectorAll('h1')).toHaveLength(1);
-  });
-
-  it('wraps navigation and keeps the host and studio destinations distinct', () => {
+describe('homepage hero', () => {
+  it('renders only the primary hero and keeps the studio entry', () => {
     const onStart = renderHero();
-    flushSync(() => container.querySelector<HTMLButtonElement>('.hh-arrows button')?.click());
-    expect(container.querySelector('a')?.getAttribute('href')).toBe('/hosts');
-    flushSync(() => container.querySelector<HTMLAnchorElement>('a')?.click());
-    expect(onStart).not.toHaveBeenCalled();
-    flushSync(() => container.querySelectorAll<HTMLButtonElement>('.hh-arrows button')[1].click());
-    expect(container.querySelector('a')?.getAttribute('href')).toBe('/studio');
-    flushSync(() => container.querySelector<HTMLAnchorElement>('a')?.click());
+    expect(container.querySelectorAll('h1')).toHaveLength(1);
+    expect(container.querySelectorAll('.hh-content p')).toHaveLength(1);
+    expect(container.querySelector('.hh-motion')).toBeTruthy();
+    expect(container.querySelector('picture source')?.getAttribute('srcset')).toContain('hero-mobile-poster.webp');
+    expect(container.querySelectorAll('a')).toHaveLength(1);
+    const start = container.querySelector('a');
+    expect(start?.getAttribute('href')).toBe('/studio');
+    flushSync(() => start?.click());
     expect(onStart).toHaveBeenCalledOnce();
   });
 });

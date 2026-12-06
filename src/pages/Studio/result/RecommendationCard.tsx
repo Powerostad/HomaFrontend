@@ -78,6 +78,10 @@ function ProductPreview({
         <span className="studio-product-category">{siteValue(product.category || group.category)}</span>
         {isPrimary && group.changeKind && <span className="studio-product-change" data-change={group.changeKind}>{t(group.changeKind === 'added' ? 'studioProject.productAdded' : 'studioProject.productChanged', group.changeKind === 'added' ? 'اضافه‌شده' : 'تغییرکرده')}</span>}
         <button type="button" className="studio-product-name" onClick={onOpen}>{siteValue(product.name)}</button>
+        {product.designMatch && <p className="studio-product-match">
+          {siteText(product.designMatch === 'reference' ? 'محصول مرجع طرح' : 'گزینهٔ مشابه')}
+          {product.store && <> · {siteValue(product.store)}</>}
+        </p>}
         <div className="studio-product-meta">
           <span className="studio-price">{product.priceUnknown ? t('redesignJourney.unpriced') : siteValue(formatPriceFromRial(product.price, true))}</span>
         </div>

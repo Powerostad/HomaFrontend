@@ -92,6 +92,11 @@ export function StudioResultView({ state, conversation, journey, onJourneyPhaseC
   const productTierGroups = state.tierGroups.map(group => ({ ...group, items: group.items.filter(item => item.actionStatus === 'available') })).filter(group => group.items.length > 0);
   const layoutItems = state.categoryGroups.filter(group => group.actionKind === 'layout');
   const serviceItems = state.categoryGroups.filter(group => group.actionStatus === 'architectural' && group.actionKind !== 'layout');
+  const photoFirst = !!journey && !!conversation && !preview && import.meta.env.DEV && import.meta.env.MODE === 'studio-photo-first';
+  const documentedChanges = journey?.findings.filter(finding => finding.kind !== 'keep' && finding.recommendation) ?? [];
+  const nextSteps = photoFirst ? (documentedChanges.length ? documentedChanges : (conversation?.printReview?.findings ?? [])
+    .filter(finding => finding.suggestion)
+    .map(finding => ({ id: finding.id, title: '', recommendation: finding.suggestion, reason: finding.observation }))).slice(0, 3) : [];
   for (const { items } of productTierGroups) {
     tierStepOffsets.push(runningStep);
     runningStep += items.length;
@@ -162,6 +167,7 @@ export function StudioResultView({ state, conversation, journey, onJourneyPhaseC
   );
 
   const heroProps = {
+    compareEnabled: photoFirst,
     conceptImage: conversation?.conceptImage,
     resultImage: state.resultImage,
     originalImage: state.originalImage,
@@ -238,7 +244,17 @@ export function StudioResultView({ state, conversation, journey, onJourneyPhaseC
             <span>{t('studio.v9.productCount', '{{count}} پیشنهاد محصول', { count: toLocalizedDigits(purchasableCount) })}</span>
             {checklistItems.length > 0 && <span>{t('studio.v9.completionCount', '{{count}} مورد تکمیلی', { count: toLocalizedDigits(checklistItems.length) })}</span>}
           </div>
-          {conversation && <button type="button" className="studio-v9-discuss" onClick={conversation.onOpen}><MessageSquare size={16} aria-hidden="true" />{t('studio.v9.discuss', 'نظرت یا تغییری داری؟')}</button>}
+          {photoFirst && nextSteps.length > 0 && <section className="studio-next-steps" aria-labelledby="studio-next-steps-title">
+            <h2 id="studio-next-steps-title">{siteText('از این تغییرها شروع کن')}</h2>
+            <ol>{nextSteps.map(step => <li key={step.id}>
+              {step.title && <strong dir="auto">{step.title}</strong>}
+              <p dir="auto">{step.recommendation}</p>
+              {step.reason && <small dir="auto">{step.reason}</small>}
+            </li>)}</ol>
+          </section>}
+          {conversation && <button type="button" className="studio-v9-discuss" onClick={conversation.onOpen}><MessageSquare size={16} aria-hidden="true" />{photoFirst ? siteText('اصلاح طرح') : t('studio.v9.discuss', 'نظرت یا تغییری داری؟')}</button>}
+          {photoFirst && purchasableCount > 0 && <button type="button" className="studio-result-guide-replay"
+            onClick={() => handlePhaseClick('recommendations')}>{siteText('دیدن وسایل پیشنهادی')}</button>}
           {conversation?.status}
 
           <section id="section-analysis" className="studio-result-section" aria-labelledby="analysis-title" hidden={activePhase !== 'analysis'}>

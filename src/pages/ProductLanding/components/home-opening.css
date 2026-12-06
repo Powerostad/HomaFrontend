@@ -1,0 +1,72 @@
+.home-opening {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-default);
+  color: var(--color-editorial-charcoal);
+  pointer-events: none;
+  animation: home-opening-out 320ms 1.25s ease both;
+}
+
+.home-opening-inner {
+  display: grid;
+  justify-items: center;
+  gap: clamp(17px, 3svh, 24px);
+  animation: home-opening-in 280ms cubic-bezier(.2, .7, .3, 1) both;
+}
+
+.home-opening-wordmark {
+  font-family: var(--font-family-sf-pro);
+  font-size: clamp(35px, 7vw, 56px);
+  letter-spacing: .16em;
+  padding-inline-start: .16em;
+  line-height: 1;
+  font-weight: 500;
+}
+
+.home-opening-line {
+  inline-size: 46%;
+  block-size: 1px;
+  background: var(--color-editorial-terracotta);
+  transform-origin: center;
+  animation: home-opening-line 480ms cubic-bezier(.18, .64, .29, 1) both;
+}
+
+.home-opening[data-phase="leaving"] {
+  animation: home-opening-exit 320ms cubic-bezier(.45, 0, .35, 1) both;
+}
+
+.home-opening[data-phase="leaving"] .home-opening-inner {
+  animation: home-opening-mark-out 260ms ease both;
+}
+
+.homa-homepage:focus-within .home-opening,
+body:has(:target) .home-opening {
+  visibility: hidden;
+}
+
+@keyframes home-opening-in {
+  from { opacity: 0; transform: translateY(7px); }
+}
+
+@keyframes home-opening-line {
+  from { transform: scaleX(.24); opacity: .35; }
+}
+
+@keyframes home-opening-mark-out {
+  to { opacity: 0; transform: translateY(-5px); }
+}
+
+@keyframes home-opening-out {
+  to { opacity: 0; }
+}
+
+@keyframes home-opening-exit {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-opening { display: none; }
+}

@@ -24,6 +24,7 @@ export function toStudioCategoryGroups(plan: ExecutionPlan | null, previousPlan:
         variantLabel: product.candidate?.variant_label || product.variant_label, dimensionsCm: product.candidate?.dimensions_cm || product.dimensions_cm,
         orderQuote: product.candidate?.order_quote,
         purchaseStatus: plan.search_version && !item.product ? 'needs_verification' : product.candidate?.purchase_status,
+        designMatch: product === item.product && item.relation === 'referenced_product' ? 'reference' : 'similar',
         image: product.image_url || '', price: price ?? 0, priceUnknown: price == null || price <= 0,
         category: product.category_fa || item.category, store: product.merchant_name,
         description: product.description,

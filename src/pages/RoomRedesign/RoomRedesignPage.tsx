@@ -173,7 +173,15 @@ export function RoomRedesignPage({ initialIntake = null, onInitialProgress }: {
   if (discovering) return <StudioDiscovery key={chat.sessionId || path || 'new'} plan={plan} analysisPreview={chat.analysisPreview} conceptImage={chat.conceptPreview} originalImage={original}
     sessionId={chat.sessionId} busy={chat.busy || starting} error={chat.error} autoRevealImage={!report?.image_pending && report?.image_status !== 'failed' && report?.image_status !== 'exported' && report?.image_url !== original ? report?.image_url : null} resultAvailable={!!report?.image_url && !report.image_pending} stage={chat.stage} stageKey={chat.status === 'rendering' ? 'render' : chat.stageKey}
     onRetry={() => void chat.retry()} onNew={fresh} onDiscuss={() => setChatOpen(true)}
-    onComplete={automatic => { if (!automatic && chat.sessionId) markJourneySeen(chat.sessionId); setJourneyStart(!!automatic); setReviewDismissed(true); setReviewActive(false); setChatOpen(false); window.scrollTo({ top: 0, behavior: 'instant' }); }}
+    onComplete={automatic => {
+      const showReveal = automatic && !(import.meta.env.DEV && import.meta.env.MODE === 'studio-photo-first');
+      if (!showReveal && chat.sessionId) markJourneySeen(chat.sessionId);
+      setJourneyStart(!!showReveal);
+      setReviewDismissed(true);
+      setReviewActive(false);
+      setChatOpen(false);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }}
     tools={chat.sessionId && import.meta.env.MODE === 'studio-local' ? <StudioImageExport key={chat.sessionId} sessionId={chat.sessionId} busy={chat.busy} /> : undefined}
     panel={<StudioConversationDrawer open={chatOpen} onOpenChange={setChatOpen} compact
       messages={chat.messages} chipGroups={chat.chipGroups} onSelectChip={chat.selectChip}

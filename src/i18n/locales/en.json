@@ -1388,21 +1388,37 @@
         "title": "Frequently asked questions",
         "description": "Learn about photos, shopping, credits and design results.",
         "support": "Help and support",
-        "start": {
-          "question": "What photo should I start with?",
-          "answer": "Choose a clear, well-lit photo that shows the main area and important furniture. Tell Homa what you want and which pieces should stay."
+        "overview": {
+          "question": "How does Homa work?",
+          "answer": "Upload a photo of your room and tell us what you want to change. Homa shows a suggested design on your photo and finds pieces that fit the plan from Iranian retailers."
         },
-        "buy": {
-          "question": "How do I get from a design to a purchase?",
-          "answer": "Explore identified products related to the suggestions, add your choices to the basket and continue with the seller. Some elements in a design are conceptual and still need a related product."
+        "audience": {
+          "question": "Who is Homa for?",
+          "answer": "If you’ve just moved, are furnishing a home, or are finally finishing a room, Homa helps you see what fits your space before you buy."
         },
-        "cost": {
-          "question": "How are design and shopping costs calculated?",
-          "answer": "Get your photo and preferences ready before signing in. You can also try the homepage example without an account. Sign in to start the analysis. Creating or refining a design depends on your credits and the features available to your account. Products are priced separately from design credits. Check the seller’s price, stock and shipping."
+        "app": {
+          "question": "Is Homa a design app?",
+          "answer": "Homa is an online design and shopping studio. See a new layout on your room photo, find matching pieces, and get help with design and shopping decisions on select plans."
+        },
+        "availability": {
+          "question": "Where is Homa available?",
+          "answer": "You can design your space through the website. Shopping recommendations are from Iranian retailers, and delivery coverage depends on the seller."
         },
         "accuracy": {
-          "question": "How accurate is the design image?",
-          "answer": "The image helps you explore ideas and visual harmony. Verify room measurements, product specifications, stock and seller terms before purchasing or making changes."
+          "question": "Will Homa design around my actual room?",
+          "answer": "Yes. The design starts with a photo of your room. Tell us what stays, what changes and your budget. Measure your room and check product dimensions before buying."
+        },
+        "buy": {
+          "question": "Are the pieces real, and can I buy them?",
+          "answer": "Shopping recommendations link to real products or similar options from Iranian stores. Check current prices and stock and buy directly from the seller."
+        },
+        "human": {
+          "question": "Can I talk to a real person?",
+          "answer": "Yes. The Pro and Max plans include access to a Homa designer. Depending on your plan, you can get help reviewing your design, prioritising changes and choosing pieces."
+        },
+        "membership": {
+          "question": "What does a Homa package include?",
+          "answer": "Packages include a design on your room photo, a plan for changes, suggested pieces and the option to refine your design. Project limits and designer support vary by package. You pay retailers separately for products."
         }
       },
       "closing": {
@@ -1597,10 +1613,10 @@
       "wardrobe": {
         "name": "Wardrobe",
         "question": "Could a wardrobe work in this corner?",
-        "answer": "See a full-height, two-door wardrobe in place of the rail. Take the design to a maker for measurements and a quote.",
-        "before": "Open clothes rail beside a bed with navy bedding",
-        "after": "Full-height wooden wardrobe in place of the rail",
-        "item": "Custom wood-look wardrobe",
+        "answer": "See a floor-to-ceiling wardrobe with lit shelves on the empty wall beside your bed. Show the design to a maker for measurements and a quote.",
+        "before": "Empty wall beside the bed",
+        "after": "Floor-to-ceiling wardrobe with lit shelves beside the bed",
+        "item": "Custom floor-to-ceiling wardrobe",
         "seller": "Estimate with Arayan Tarsim"
       },
       "bathroom": {
@@ -1631,9 +1647,79 @@
         "seller": "See a similar pattern at Extreme Walls"
       }
     },
+    "marketJourney": {
+      "label": "From store to home",
+      "criteria": {
+        "space": "Your space",
+        "taste": "Taste",
+        "budget": "Budget"
+      },
+      "steps": {
+        "browse": {
+          "tab": "Searching on your own",
+          "title": "So many stores. What should you choose?",
+          "body": "You can browse store after store and still be unsure what fits your room."
+        },
+        "search": {
+          "tab": "Search with Homa",
+          "title": "Set your taste and budget. Homa does the searching.",
+          "body": "Homa checks Iranian stores for options that suit your home."
+        },
+        "select": {
+          "tab": "Suggestions",
+          "title": "Pieces that fit your home",
+          "body": "See recommendations from different stores together so they are easier to compare."
+        },
+        "room": {
+          "tab": "In the room",
+          "title": "See it in your home before you buy",
+          "body": "Select a piece to see Homa’s recommendation and the seller."
+        }
+      },
+      "viewSeller": "View at the store"
+    },
+    "furnish": {
+      "headline": "Homa searches",
+      "headlineEnd": "the stores for you",
+      "intro": "Homa finds pieces that fit your design from Iranian stores and shows you their prices and seller links in one place, so you can compare your options.",
+      "marketsLabel": "Iranian marketplaces and stores to browse",
+      "markets": {
+        "digikala": "Digikala",
+        "basalam": "Basalam",
+        "torob": "Torob",
+        "rost": "Rost",
+        "parshook": "Parshook",
+        "decorma": "Decorma"
+      },
+      "project": "Sepidar cabin room redesign",
+      "cabinBefore": "Sepidar cabin bedroom with orange curtains and dark bedding",
+      "cabinAfter": "Sepidar cabin bedroom with light curtains, a woven rug and a table lamp",
+      "dragHint": "Drag to see what changed",
+      "listTitle": "Suggested pieces for this design",
+      "priceNote": "Check the retailer for current prices and stock",
+      "showProduct": "See {{name}}"
+    },
+    "homeBenefits": {
+      "title": "From design to shopping, all in Homa",
+      "design": {
+        "title": "Design and shop in one place",
+        "description": "Design with a photo of your room, your taste and your budget. Then shop for pieces from Iranian retailers.",
+        "action": "Start designing"
+      },
+      "budget": {
+        "title": "Members-only savings",
+        "description": "Members save on eligible items and can see how much they save before confirming an order.",
+        "action": "See the pieces"
+      },
+      "designer": {
+        "title": "Support from design to purchase",
+        "description": "On select member plans, a Homa designer advises on your design and how to carry it out, and our team supports your purchases.",
+        "action": "See plans"
+      }
+    },
     "scroll": {
-      "headline": "A new way to design and shop for your home.",
-      "intro": "Homa is your interior design assistant. See ideas in your own space, refine the design to your taste, and let Homa search for pieces that fit.",
+      "headline": "Design and shop for your home, all in one place.",
+      "intro": "Homa is a design and shopping studio for people who care about their homes. Explore dozens of Iranian brands and makers, see designs tailored to a real photo of your room, and get guidance from an interior designer. See and shop for everything in one place.",
       "tagline": "From a first idea to a room you love.",
       "discover": "Watch the room evolve",
       "storyLabel": "The story of a room",
