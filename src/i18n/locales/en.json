@@ -1,4 +1,16 @@
 {
+  "publicShowcase": {
+    "seoTitle": "Home decor and furnishing ideas",
+    "description": "Find ideas for your home, browse furnishings by category and compare listed prices.",
+    "loading": "Loading images…",
+    "guide": {
+      "heading": "A guide to choosing home furnishings",
+      "rugs": { "label": "Rugs", "tip": "Measure the distance between seats before choosing a living room rug. Resting the front legs of the sofas on the rug helps the seating area feel connected." },
+      "window_coverings": { "label": "Curtains", "tip": "Consider a translucent fabric where you want daylight. If keeping a bedroom dark matters more, choose a heavier curtain." },
+      "lighting": { "label": "Lighting", "tip": "For reading beside the sofa, choose a lamp with a focused beam. For lighting the whole room, look for a light that spreads more evenly." },
+      "bedding": { "label": "Bedding", "tip": "Measure the length, width, and depth of the mattress before choosing a fitted sheet so it fully covers the mattress corners." }
+    }
+  },
   "studioDecision": {
     "roomDesign": "{{room}} design",
     "untitledDesign": "Design project",

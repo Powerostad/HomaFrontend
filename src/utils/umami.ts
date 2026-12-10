@@ -161,14 +161,18 @@ export function umamiTrack(event: string, data?: Record<string, unknown>) {
 }
 
 /** Funnel events contain only categorical data and sanitized paths. */
-export function umamiTrackAggregate(event: string, data: Record<string, string>) {
+export function umamiTrackAggregate(event: string, data: Record<string, string>, page?: '/explore') {
   if (!isEnabled) return;
-  const url = sanitizeAnalyticsUrl(window.location.href);
-  runOrQueue(() => window.umami?.track(payload => ({
-    ...sanitizeAnalyticsPayload('event', payload),
-    url,
-    title: url === '/' ? 'Homa homepage' : 'Homa Studio',
-    name: event,
-    data: safeData(data),
-  })));
+  const url = page ?? sanitizeAnalyticsUrl(window.location.href);
+  runOrQueue(() => window.umami?.track(payload => {
+    const { referrer, ...anonymousPayload } = sanitizeAnalyticsPayload('event', payload);
+    return {
+      ...anonymousPayload,
+      ...(!page && referrer !== undefined ? { referrer } : {}),
+      url,
+      title: page === '/explore' ? 'Homa Explore' : url === '/' ? 'Homa homepage' : 'Homa Studio',
+      name: event,
+      data: safeData(data),
+    };
+  }));
 }

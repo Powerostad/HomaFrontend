@@ -18,6 +18,8 @@ export async function fetchPublicCategories(signal?: AbortSignal): Promise<Publi
 }
 export async function fetchPublicShowcase(signal?: AbortSignal, category = ''): Promise<PublicShowcaseProduct[]> {
   const result = await apiGet<{ results: PublicShowcaseProduct[] }>('/products/showcase/', category ? { category } : undefined, { skipAuth: true, signal });
+  // The backend returns 404 for a code missing from its populated public category tree.
+  if (category && result.statusCode === 404) return [];
   if (!result.success || !result.data) throw new Error('showcase_unavailable');
   return photoRows(result.data.results);
 }

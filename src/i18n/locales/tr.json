@@ -1,4 +1,16 @@
 {
+  "publicShowcase": {
+    "seoTitle": "Ev dekorasyonu ve mobilya fikirleri",
+    "description": "Eviniz için fikir alın, ürünleri kategorilere göre inceleyin ve listelenen fiyatları karşılaştırın.",
+    "loading": "Görseller yükleniyor…",
+    "guide": {
+      "heading": "Ev eşyası seçme rehberi",
+      "rugs": { "label": "Halılar", "tip": "Salon halısı seçmeden önce koltukların arasını ölçün. Koltukların ön ayakları halının üzerinde durduğunda oturma alanı daha bütünlüklü görünür." },
+      "window_coverings": { "label": "Perdeler", "tip": "Gün ışığı almak istediğiniz pencerelerde yarı saydam bir kumaş tercih edin. Yatak odasını karanlık tutmak öncelikliyse daha kalın bir perde seçin." },
+      "lighting": { "label": "Aydınlatma", "tip": "Koltuk yanında kitap okumak için ışığı belli bir noktaya yönelten bir lamba seçin. Tüm odayı aydınlatmak için ışığı daha eşit yayan bir lamba tercih edin." },
+      "bedding": { "label": "Yatak tekstili", "tip": "Lastikli çarşaf seçmeden önce yatağın enini, boyunu ve yüksekliğini ölçün. Böylece çarşaf yatağın köşelerini tamamen sarar." }
+    }
+  },
   "studioIntro": {
     "studio": "Homa Stüdyo",
     "guide": "Stüdyo nasıl yardımcı olur?",

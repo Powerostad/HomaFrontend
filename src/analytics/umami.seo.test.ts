@@ -66,3 +66,23 @@ it('attributes and deduplicates Studio milestones without sending private identi
   ]);
   expect(JSON.stringify(payloads)).not.toMatch(/private/i);
 });
+
+it('sends Explore funnel events with a fixed route and no referrer or private fields', async () => {
+  history.replaceState({}, '', '/explore?category=private#private');
+  const { umamiTrackAggregate } = await import('../utils/umami');
+  const payloads: Record<string, unknown>[] = [];
+  window.umami = { track: event => {
+    if (typeof event === 'function') payloads.push(event({
+      url: location.href,
+      referrer: 'https://google.com/?q=private',
+      title: 'Private title',
+      id: 'private-account-id',
+    }));
+  } };
+  document.querySelector('script[data-website-id="synthetic-site"]')?.dispatchEvent(new Event('load'));
+  payloads.length = 0;
+  umamiTrackAggregate('explore_category_selected', { source: 'other' }, '/explore');
+  expect(payloads).toEqual([{
+    name: 'explore_category_selected', data: { source: 'other' }, title: 'Homa Explore', url: '/explore',
+  }]);
+});
