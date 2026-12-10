@@ -1021,21 +1021,37 @@
         "title": "Sık sorulan sorular",
         "description": "Fotoğraflar, alışveriş, kredi ve tasarım sonuçlarını öğrenin.",
         "support": "Yardım ve destek",
-        "start": {
-          "question": "Nasıl bir fotoğrafla başlamalıyım?",
-          "answer": "Ana alanı ve önemli mobilyaları gösteren net ve iyi aydınlatılmış bir fotoğraf seçin. İsteklerinizi ve kalacak parçaları belirtin."
+        "overview": {
+          "question": "Homa nasıl çalışır?",
+          "answer": "Odanızın fotoğrafını yükleyin ve neyi değiştirmek istediğinizi söyleyin. Homa fotoğrafınızda bir tasarım gösterir ve İran’daki mağazalardan uygun ürünler bulur."
         },
-        "buy": {
-          "question": "Tasarımdan alışverişe nasıl geçerim?",
-          "answer": "Önerilerle ilgili belirlenmiş ürünleri inceleyin, seçimleri sepete ekleyin ve satıcıyla devam edin. Görseldeki bazı öğeler kavramsaldır ve ilgili ürünün bulunması gerekir."
+        "audience": {
+          "question": "Homa kimler için?",
+          "answer": "Yeni taşındıysanız, evinizi döşüyorsanız veya bir odayı tamamlıyorsanız Homa, satın almadan önce neyin odanıza uyduğunu görmenize yardımcı olur."
         },
-        "cost": {
-          "question": "Tasarım ve alışveriş maliyeti nasıl hesaplanır?",
-          "answer": "Fotoğrafını ve tercihlerini giriş yapmadan hazırla. Ana sayfadaki örneği de hesap açmadan deneyebilirsin. Analizi başlatmak için giriş yap. Tasarım oluşturma ve düzenleme, kredine ve hesabındaki özelliklere bağlıdır. Ürün ücretleri tasarım kredisinden ayrıdır. Fiyatı, stoku ve teslimatı satıcıdan kontrol et."
+        "app": {
+          "question": "Homa bir tasarım uygulaması mı?",
+          "answer": "Homa çevrimiçi bir tasarım ve alışveriş stüdyosudur. Odanızın fotoğrafında yeni düzeni görün, uyumlu ürünleri bulun ve seçili paketlerde tasarım ve alışveriş desteği alın."
+        },
+        "availability": {
+          "question": "Homa nerede kullanılabilir?",
+          "answer": "Web sitesi üzerinden odanızı tasarlayabilirsiniz. Alışveriş önerileri İran’daki mağazalardan gelir. Şehrinize teslimat satıcının koşullarına bağlıdır."
         },
         "accuracy": {
-          "question": "Tasarım görseli ne kadar doğrudur?",
-          "answer": "Görsel fikirleri ve görsel uyumu keşfetmenizi sağlar. Satın almadan veya uygulamadan önce ölçüleri, özellikleri, stoku ve satıcı koşullarını doğrulayın."
+          "question": "Homa gerçek odama göre tasarım yapar mı?",
+          "answer": "Evet. Tasarım odanızın fotoğrafına dayanır. Nelerin kalacağını, nelerin değişeceğini ve bütçenizi belirtin. Satın almadan önce odanızı ölçün ve ürün boyutlarını kontrol edin."
+        },
+        "buy": {
+          "question": "Önerilen ürünler gerçek mi, satın alabilir miyim?",
+          "answer": "Öneriler İran’daki mağazalarda satılan gerçek ürünlere veya benzer seçeneklere bağlantı verir. Güncel fiyatı ve stoku kontrol edin ve doğrudan satıcıdan alın."
+        },
+        "human": {
+          "question": "Homa ekibinden biriyle konuşabilir miyim?",
+          "answer": "Evet. Pro ve Max paketlerinde bir Homa tasarımcısına danışabilirsiniz. Paketinize göre tasarımı değerlendirirken, değişiklikleri önceliklendirirken ve ürün seçerken destek alabilirsiniz."
+        },
+        "membership": {
+          "question": "Homa paketleri neleri içerir?",
+          "answer": "Paketler oda fotoğrafınız üzerinde tasarım, değişiklik planı, ürün önerileri ve tasarımı düzenleme imkânı sunar. Proje sayısı ve tasarımcı desteği pakete göre değişir. Ürünlerin bedeli satıcıya ayrıca ödenir."
         }
       },
       "closing": {
@@ -1228,10 +1244,10 @@
       "wardrobe": {
         "name": "Gömme dolap",
         "question": "Bu köşeye nasıl bir dolap olur?",
-        "answer": "Askılığın yerinde tavana uzanan iki kapaklı bir dolap gör. Ölçü ve fiyat teklifi için tasarımı ustaya göster.",
-        "before": "Lacivert örtülü yatağın yanında açık askılık",
-        "after": "Askılığın yerinde tavana kadar ahşap dolap",
-        "item": "Özel ölçü ahşap görünümlü dolap",
+        "answer": "Yatağının yanındaki boş duvarda tavana kadar uzanan, rafları aydınlatmalı bir dolap gör. Ölçü ve fiyat teklifi için tasarımı ustaya göster.",
+        "before": "Yatağın yanındaki boş duvar",
+        "after": "Yatağın yanında aydınlatmalı rafları olan, tavana kadar uzanan dolap",
+        "item": "Tavana kadar özel ölçü dolap",
         "seller": "Arayan Tarsim’de maliyeti incele"
       },
       "bathroom": {
@@ -1262,9 +1278,79 @@
         "seller": "Extreme Walls’ta benzer deseni gör"
       }
     },
+    "marketJourney": {
+      "label": "Mağazadan eve",
+      "criteria": {
+        "space": "Alanınız",
+        "taste": "Zevkiniz",
+        "budget": "Bütçeniz"
+      },
+      "steps": {
+        "browse": {
+          "tab": "Mağaza aramak",
+          "title": "Bu kadar mağaza arasından ne seçmeli?",
+          "body": "Mağazaları tek tek gezseniz de odanıza neyin uyacağından emin olamayabilirsiniz."
+        },
+        "search": {
+          "tab": "Homa ile arama",
+          "title": "Zevkinizi ve bütçenizi söyleyin, Homa arasın",
+          "body": "Homa, İran’daki mağazalarda evinize uyan seçenekleri bulur."
+        },
+        "select": {
+          "tab": "Öneriler",
+          "title": "Evinize uyan parçalar",
+          "body": "Farklı mağazaların önerilerini yan yana görün ve kolayca karşılaştırın."
+        },
+        "room": {
+          "tab": "Evde",
+          "title": "Satın almadan önce evinizde görün",
+          "body": "Homa’nın önerisini ve satıcıyı görmek için bir ürün seçin."
+        }
+      },
+      "viewSeller": "Mağazada gör"
+    },
+    "furnish": {
+      "headline": "Homa mağazaları",
+      "headlineEnd": "sizin için tarar",
+      "intro": "Homa, İran’daki mağazalardan tasarımınıza uyan parçaları bulur ve fiyatlarıyla satıcı bağlantılarını tek yerde gösterir. Seçenekleri orada karşılaştırabilirsiniz.",
+      "marketsLabel": "İran pazar yerleri ve mağazaları",
+      "markets": {
+        "digikala": "Digikala",
+        "basalam": "Basalam",
+        "torob": "Torob",
+        "rost": "Rost",
+        "parshook": "Parshook",
+        "decorma": "Decorma"
+      },
+      "project": "Sepidar kulübe odasının yeni tasarımı",
+      "cabinBefore": "Turuncu perdeli ve koyu renk yatak örtülü Sepidar kulübesi",
+      "cabinAfter": "Açık renk perdeli, dokuma halılı ve abajurlu Sepidar kulübesi",
+      "dragHint": "Farkı görmek için sürükleyin",
+      "listTitle": "Bu tasarım için önerilen parçalar",
+      "priceNote": "Güncel fiyat ve stok için satıcının sitesine bakın",
+      "showProduct": "{{name}} ürününü gör"
+    },
+    "homeBenefits": {
+      "title": "Tasarımdan alışverişe, her şey Homa’da",
+      "design": {
+        "title": "Tasarım ve alışveriş bir arada",
+        "description": "Odanızın fotoğrafına, zevkinize ve bütçenize göre tasarlayın. Uygun ürünleri İran’daki mağazalardan satın alın.",
+        "action": "Tasarıma başla"
+      },
+      "budget": {
+        "title": "Üyelere özel tasarruf",
+        "description": "Üyeler seçili ürünlerde indirim kazanır ve siparişi onaylamadan önce ne kadar tasarruf ettiklerini görür.",
+        "action": "Ürünleri gör"
+      },
+      "designer": {
+        "title": "Tasarımdan satın almaya destek",
+        "description": "Üyelere özel seçili paketlerde Homa tasarımcısı tasarım ve uygulama konusunda sizi yönlendirir, ekibimiz alışverişte destek olur.",
+        "action": "Paketleri gör"
+      }
+    },
     "scroll": {
-      "headline": "Evin için yeni bir tasarım ve alışveriş deneyimi.",
-      "intro": "Homa, iç tasarım asistanın. Fikirleri kendi alanında gör, tasarımı zevkine göre değiştir ve uygun parçaları Homa bulsun.",
+      "headline": "Eviniz için tasarım ve alışveriş, hepsi bir arada.",
+      "intro": "Homa, evine önem verenler için bir tasarım ve alışveriş stüdyosu. Onlarca İranlı marka ve üreticiyi keşfedin, odanızın gerçek fotoğrafına özel tasarımı görün ve bir iç mimardan destek alın. Her şeyi tek bir yerde görün ve satın alın.",
       "tagline": "İlk fikirden, seveceğin bir eve.",
       "discover": "Odanın değişimini izle",
       "storyLabel": "Bir odanın değişim hikâyesi",

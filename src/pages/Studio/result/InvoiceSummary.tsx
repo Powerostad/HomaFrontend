@@ -8,6 +8,7 @@
  * Uses design tokens from globals.css throughout.
  */
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { ShoppingBag, Check, Minus, Plus, Star, ArrowLeft, Loader2 } from 'lucide-react';
 import { formatPriceFromRial, toLocalizedDigits } from '@/utils/formatters';
@@ -37,6 +38,7 @@ interface InvoiceSummaryProps {
   onToggleBasketProduct?: (productId: string) => void;
   onFinalize?: () => void;
   isFinalizing?: boolean;
+  onBrowseRecommendations?: () => void;
   onUpdateQuantity?: (itemId: number, newQuantity: number) => void;
   onUpdateProductQuantity?: (productId: string, newQuantity: number) => void;
   productQuantityOverrides?: Map<string, number>;
@@ -48,11 +50,13 @@ export function InvoiceSummary({
   onToggleBasketProduct,
   onFinalize,
   isFinalizing = false,
+  onBrowseRecommendations,
   onUpdateQuantity,
   onUpdateProductQuantity,
   productQuantityOverrides = new Map(),
 }: InvoiceSummaryProps) {
   const { siteText, siteValue } = useSiteTranslation();
+  const { t } = useTranslation();
   // Build flat list of all products in the basket
   const basketItems = useMemo<BasketItem[]>(() => {
     const items: BasketItem[] = [];
@@ -87,7 +91,7 @@ export function InvoiceSummary({
   return (
     <section
       className="studio-invoice studio-invoice-editorial"
-      aria-label={siteText("لیست خرید شما")}
+      aria-label={t('studioDecision.shoppingList')}
       style={{
         fontFamily: FONT,
         marginTop: 'var(--spacing-xl)',
@@ -122,7 +126,7 @@ export function InvoiceSummary({
               fontFamily: FONT,
               color: 'var(--editorial-charcoal)',
             }}
-          >{siteText("لیست خرید شما")}</h3>
+          >{t('studioDecision.shoppingList')}</h3>
         </div>
         {hasItems && (
           <span
@@ -140,45 +144,9 @@ export function InvoiceSummary({
 
       {/* Items / Empty state */}
       {!hasItems ? (
-        <div
-          className="flex flex-col items-center justify-center"
-          style={{
-            padding: 'var(--spacing-lg) var(--spacing-md)',
-            borderRadius: 'var(--radius-card)',
-            border: '1px dashed var(--editorial-hairline)',
-            background: 'rgba(0,0,0,0.01)',
-          }}
-        >
-          <ShoppingBag
-            size={24}
-            strokeWidth={1}
-            style={{
-              color: 'var(--editorial-taupe)',
-              opacity: 0.3,
-              marginBottom: '12px',
-            }}
-          />
-          <p
-            style={{
-              fontSize: 'var(--text-caption-size)',
-              fontWeight: 'var(--font-weight-regular)',
-              fontFamily: FONT,
-              color: 'var(--editorial-taupe)',
-              textAlign: 'center',
-              lineHeight: 1.7,
-            }}
-          >{siteText("هنوز محصولی انتخاب نکردید")}</p>
-          <p
-            style={{
-              fontSize: '11px',
-              fontWeight: 'var(--font-weight-regular)',
-              fontFamily: FONT,
-              color: 'var(--editorial-taupe)',
-              textAlign: 'center',
-              opacity: 0.6,
-              marginTop: '4px',
-            }}
-          >{siteText("با زدن «افزودن به لیست خرید» روی هر محصول، اینجا نمایش داده می‌شه")}</p>
+        <div className="studio-shopping-empty">
+          <p>{t('studioDecision.listEmpty')}</p>
+          {onBrowseRecommendations && <button type="button" className="studio-text-button" onClick={onBrowseRecommendations}>{t('studioDecision.seeSuggestions')}</button>}
         </div>
       ) : (
         <div

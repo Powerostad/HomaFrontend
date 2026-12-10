@@ -9,6 +9,7 @@ import { StudioStartPage } from './StudioStartPage';
 const auth = vi.hoisted(() => ({ isInitialized: true, user: null as null | { id: string } }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ ...auth, isLoggedIn: !!auth.user }) }));
 vi.mock('@/components/AuthModal', () => ({ AuthModal: () => null }));
+vi.mock('./StudioCreditPurchase', () => ({ StudioCreditPurchase: () => <main>credit purchase</main> }));
 vi.mock('./StudioIntake', () => ({ StudioIntake: ({ introduction }: { introduction: ReactNode }) =>
   <main>{introduction}<input aria-label="draft" /></main> }));
 vi.mock('../RoomRedesignPage', () => ({ RoomRedesignPage: () => null }));
@@ -107,9 +108,16 @@ describe('studio introduction', () => {
     await click('.studio-guide-link');
     expect(document.querySelector('[role=dialog]')).toBeTruthy();
   });
-  it.each(['/studio?view=design', '/studio?creditPurchase=receipt'])('respects directed entry %s', async url => {
-    await mount(url);
+  it('respects direct entry to the design draft', async () => {
+    await mount('/studio?view=design');
     expect(document.querySelector('[role=dialog]')).toBeNull();
     expect(container.querySelector('input')).toBeTruthy();
+  });
+  it('opens the payment receipt without opening the introduction or a draft', async () => {
+    auth.user = { id: 'existing' };
+    await mount('/studio?creditPurchase=receipt');
+    expect(container.textContent).toBe('credit purchase');
+    expect(document.querySelector('[role=dialog]')).toBeNull();
+    expect(container.querySelector('input')).toBeNull();
   });
 });

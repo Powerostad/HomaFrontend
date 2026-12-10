@@ -70,6 +70,11 @@ describe('original Studio result flow with conversation', () => {
       expect(container.querySelector('.homa-loading-screen[data-moment=comparison]')).not.toBeNull();
       expect(container.querySelector('.homa-loading-personal [src="data:image/jpeg;base64,original"]')).not.toBeNull();
       expect(container.querySelector('.studio-invoice')).toBeNull();
+      testState.processing = false;
+      testState.failed = true;
+      await render();
+      expect(container.querySelector('.homa-loading-personal [src="data:image/jpeg;base64,original"]')).not.toBeNull();
+      expect(container.textContent).toContain('Image failed');
     } finally {
       await act(async () => root.unmount());
       testState.starting = false; testState.accepted = false; testState.failed = false; testState.processing = false;
@@ -99,17 +104,17 @@ describe('original Studio result flow with conversation', () => {
       expect(testState.send).not.toHaveBeenCalled();
     } finally { await ui.cleanup(); }
   });
-  it('keeps utility actions in one disclosure and removes repeated result controls', async () => {
+  it('keeps project actions separate from the design history', async () => {
     const ui = await mount();
     try {
-      const more = ui.container.querySelector<HTMLDetailsElement>('.studio-result-more')!;
-      expect(more.open).toBe(false);
-      expect(more.querySelectorAll('.studio-print-trigger')).toHaveLength(1);
-      expect(more.querySelectorAll('select')).toHaveLength(1);
+      const triggers = Array.from(ui.container.querySelectorAll<HTMLButtonElement>('.studio-result-actions > button'));
+      expect(triggers.map(button => button.textContent)).toEqual(['redesignJourney.history', 'studioDecision.projectActions']);
+      expect(triggers.every(button => button.getAttribute('aria-expanded') === 'false')).toBe(true);
+      expect(document.querySelector('.studio-print-trigger')).toBeNull();
+      expect(document.querySelector('.studio-history-images')).toBeNull();
       expect(ui.container.querySelector('.studio-result-version-row button')).toBeNull();
       expect(ui.container.querySelector('.studio-current-look')).toBeNull();
       expect(ui.container.querySelector('.studio-mobile-update')).toBeNull();
-      expect(ui.container.querySelector('.studio-product-row-actions')?.querySelectorAll('button')).toHaveLength(1);
       expect(testState.send).not.toHaveBeenCalled();
     } finally { await ui.cleanup(); }
   });
@@ -122,7 +127,7 @@ describe('original Studio result flow with conversation', () => {
       expect(ui.container.querySelector('.studio-alternatives .studio-product-select')).toBeNull();
       await act(async () => ui.container.querySelector<HTMLButtonElement>('button.studio-swap-option')!.click());
       expect(ui.container.querySelector('.is-primary .studio-product-name')?.textContent).toBe('Lamp');
-      expect(document.querySelector('.studio-selection-sheet-copy h2')?.textContent).toBe('Alternative lamp');
+      expect(document.querySelector('.studio-selection-sheet-heading h2')?.textContent).toBe('Alternative lamp');
       expect(testState.send).not.toHaveBeenCalled();
       await act(async () => document.querySelector<HTMLButtonElement>('.studio-selection-sheet > button:last-child')!.click());
       expect(ui.container.querySelector('.is-primary .studio-product-name')?.textContent).toBe('Lamp');
@@ -136,13 +141,10 @@ describe('original Studio result flow with conversation', () => {
       expect(testState.send).not.toHaveBeenCalled();
     } finally { await ui.cleanup(); fixturePlan.purchases[0].alternatives = []; }
   });
-  it('places a single combined report last, outside the product, analysis and basket sections', async () => {
+  it('keeps internal diagnostics out of the customer result', async () => {
     const ui = await mount();
     try {
-      const report = ui.container.querySelector('[data-testid=unified-report]')!;
-      expect(ui.container.querySelectorAll('[data-testid=unified-report]')).toHaveLength(1);
-      expect(report.parentElement?.lastElementChild).toBe(report);
-      expect(report.closest('#section-analysis, #section-products, #section-basket, nav')).toBeNull();
+      expect(ui.container.querySelector('[data-testid=unified-report]')).toBeNull();
     } finally { await ui.cleanup(); }
   });
   it('keeps services and free layout changes out of product cards, sourcing and the shopping invoice', async () => {
@@ -158,7 +160,7 @@ describe('original Studio result flow with conversation', () => {
       await act(async () => service.click());
       expect(service.getAttribute('aria-pressed')).toBe('true');
       expect(ui.container.querySelector('.studio-invoice')?.textContent).not.toContain('Paint wall');
-      expect(ui.container.querySelector('.studio-invoice')?.textContent).toContain('هنوز محصولی انتخاب نکردید');
+      expect(ui.container.querySelector('.studio-invoice')?.textContent).toContain('studioDecision.listEmpty');
     } finally { await ui.cleanup(); fixturePlan.free_actions = []; fixturePlan.surface_actions = []; }
   });
   beforeEach(() => {
@@ -226,15 +228,24 @@ describe('original Studio result flow with conversation', () => {
     } finally { await ui.cleanup(); }
   });
   it('opens a linked recommendation from the separate analysis view', async () => {
+    fixturePlan.studio_documents = { sc1: {
+      room_analysis: { function_diagnosis: { functional_issues: [{ function_issue_id: 'light', evidence: 'The corner lacks a lamp' }] } },
+      product_recommendations: [{ item_id: 'lamp', product_name_generic: 'Lamp', placement_instruction: 'Place by chair', related_issue_ids: ['light'] }],
+    } } as unknown as ExecutionPlan['studio_documents'];
+    fixturePlan.purchases[0].source_item_id = 'sc1:lamp';
     const ui = await mount();
     try {
       const analysis = Array.from(ui.container.querySelectorAll<HTMLButtonElement>('.studio-summary-nav button')).find(button => button.textContent === 'studio.result.v2.phase.analysis')!;
       await act(async () => analysis.click());
       expect(ui.container.querySelector('#section-products')?.hasAttribute('hidden')).toBe(true);
-      await act(async () => ui.container.querySelector<HTMLButtonElement>('.studio-diagnosis-action button')!.click());
+      await act(async () => ui.container.querySelector<HTMLButtonElement>('.studio-room-review li button')!.click());
       expect(ui.container.querySelector('#section-products')?.hasAttribute('hidden')).toBe(false);
       expect(ui.container.querySelector('#section-analysis')?.hasAttribute('hidden')).toBe(true);
-    } finally { await ui.cleanup(); }
+    } finally {
+      await ui.cleanup();
+      delete fixturePlan.studio_documents;
+      delete fixturePlan.purchases[0].source_item_id;
+    }
   });
   it('only an explicit preview sends the selected item/product, without fabricated text', async () => {
     testState.send.mockClear();

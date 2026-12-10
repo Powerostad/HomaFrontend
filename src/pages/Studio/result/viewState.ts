@@ -24,7 +24,28 @@ export type StudioResultViewState = Pick<UseStudioResultReturn,
   | 'updateProductQuantity' | 'makePrimaryProduct'
 > & Partial<Pick<UseStudioResultReturn, 'harmonyScore' | 'projectedScore' | 'liveProjectedScore'>>;
 
+export interface ProductDraftRow {
+  action?: 'replace' | 'remove';
+  selectedName?: string;
+  keeps?: { id: string; name: string; kept: boolean; toggle: () => void }[];
+  selectedUnavailable?: boolean;
+  disabled: boolean;
+  onRemove: () => void;
+  onRestore: () => void;
+  searchNotice?: string;
+  onSearch: (text: string) => Promise<{ products: Product[]; message?: string } | null>;
+}
+
 export interface StudioResultConversation {
+  projectStatus?: ReactNode;
+  productDraft?: {
+    drawerSummary?: ReactNode;
+    disabled: boolean;
+    row: (elementId: string) => ProductDraftRow | undefined;
+    onChoose: (product: Product) => Promise<boolean>;
+    summary: ReactNode;
+    imageNotice: ReactNode;
+  };
   conceptImage?: string;
   open: boolean;
   compact: boolean;
@@ -33,12 +54,15 @@ export interface StudioResultConversation {
   onExit: () => void;
   panel: ReactNode;
   toolbar: ReactNode;
+  history?: ReactNode;
   status: ReactNode;
   details: ReactNode;
   afterReport: ReactNode;
   busy: boolean;
   priceUnknown: boolean;
   onImageError: () => void;
+  onResultVisible?: () => void;
+  onProductsVisible?: () => void;
   onPreview: (product: Product) => void;
   onRefineProduct?: RefineProduct;
   printReview?: DiscoveryReview;

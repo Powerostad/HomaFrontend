@@ -49,6 +49,7 @@ export function loadGoogleIdentity(): Promise<GoogleIdentity> {
 }
 
 interface GoogleSignInProps {
+  unavailableLabel?: string;
   disabled: boolean;
   onBusyChange: (busy: boolean) => void;
   onSuccess: (user: User, tokens: AuthTokens) => void;
@@ -60,7 +61,7 @@ export function GoogleSignIn(props: GoogleSignInProps) {
   const currentProps = useRef(props);
   currentProps.current = props;
   const pending = useRef(false);
-  const [status, setStatus] = useState<'loading' | 'disabled' | 'ready' | 'error'>('loading');
+  const [status, setStatus] = useState<'loading' | 'disabled' | 'ready' | 'error' | 'unavailable'>('loading');
   const [retry, setRetry] = useState(0);
   const language = i18n.resolvedLanguage || i18n.language;
 
@@ -111,7 +112,7 @@ export function GoogleSignIn(props: GoogleSignInProps) {
         });
         setStatus('ready');
       } catch {
-        if (!disposed) setStatus('error');
+        if (!disposed) setStatus(currentProps.current.unavailableLabel ? 'unavailable' : 'error');
       }
     }
     void initialize();
@@ -132,9 +133,10 @@ export function GoogleSignIn(props: GoogleSignInProps) {
         className={`${status === 'ready' ? 'flex' : 'hidden'} min-h-11 justify-center ${props.disabled ? 'pointer-events-none opacity-50' : ''}`}
       />
       {status === 'loading' && <p role="status" className="text-center text-sm text-content-secondary">{t('auth.googleLoading')}</p>}
-      {status === 'error' && (
+      {(status === 'error' || status === 'unavailable') && (
         <div className="space-y-2 text-center text-sm">
-          <p role="alert" className="text-destructive">{t('auth.googleError')}</p>
+          {status === 'unavailable' ? <p role="status">{props.unavailableLabel}</p>
+            : <p role="alert" className="text-destructive">{t('auth.googleError')}</p>}
           <button type="button" disabled={props.disabled} onClick={() => setRetry(value => value + 1)}
             className="rounded-md px-4 py-2 text-content-primary underline focus-visible:outline focus-visible:outline-2 disabled:opacity-50">
             {t('auth.googleRetry')}

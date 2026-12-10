@@ -1,6 +1,7 @@
+import { trackPostDesign } from '@/analytics/postDesign';
 import { siteText } from '@/i18n/siteCopy';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createChatSession, loadChatSession, loadChatSessionStatus, requestRender, streamChatTurn, type DesignOperation, type DesignVersion, type ExecutionPlan, type SessionPayload, type StreamTurnParams } from '../services/redesignChatService';
+import { createChatSession, loadChatSession, loadChatSessionStatus, requestRender, streamChatTurn, type DesignOperation, type DesignVersion, type ExecutionPlan, type SessionPayload, type ServicePackage, type StreamTurnParams } from '../services/redesignChatService';
 import { chipGroupsFromQuestions, rebuildSessionView } from '../services/transformers';
 import type { ChatMessage, ChipGroup } from '../types';
 import type { AnalysisPreview } from '../services/discoveryReview';
@@ -27,13 +28,20 @@ export interface SendTurnArgs {
   variantId?: number | null;
   placementId?: string | null;
   reviewKind?: StreamTurnParams['reviewKind'];
+  draftRevision?: number;
+  revisionApproval?: string;
+  initialRecoveryId?: number;
+  baseVersionId?: string;
 }
-export function useRedesignChat(path?: string) {
+export function useRedesignChat(path?: string, servicePurchaseId?: string) {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [chipGroups, setChipGroups] = useState<ChipGroup[]>([]);
   const [versions, setVersions] = useState<DesignVersion[]>([]);
+  const [usesPublishedVersions, setUsesPublishedVersions] = useState(false);
+  const [servicePackage, setServicePackage] = useState<ServicePackage>();
   const [currentExecution, setCurrentExecution] = useState<ExecutionPlan | null>(null);
+  const [projectRoom, setProjectRoom] = useState<string | null>(null);
   const [analysisPreview, setAnalysisPreview] = useState<AnalysisPreview | null>(null);
   const [currentBaseVersionId, setCurrentBaseVersionId] = useState('original');
   const [originalImage, setOriginalImage] = useState<string | null>(null);
@@ -57,6 +65,7 @@ export function useRedesignChat(path?: string) {
   const completed = useRef(false);
   const operation = useRef<DesignOperation | null>(null);
   const versionsRef = useRef<DesignVersion[]>([]);
+  const publishedRef = useRef(false);
   const renderOperationId = useRef<string | null>(null);
   const generation = useRef(0);
   const recovery = useRef<{ signal: AbortSignal; promise: Promise<void> } | null>(null);
@@ -70,17 +79,32 @@ export function useRedesignChat(path?: string) {
       text: failedIntent.text, imageUrl: failedIntent.images?.[0] }] : rebuilt.messages);
     setChipGroups(rebuilt.chipGroups);
     setCurrentExecution(data.current_execution || null);
+    setServicePackage(data.service_package);
+    setProjectRoom(data.prefs?.room_type ?? null);
     setAnalysisPreview(data.analysis_preview || null);
     setConceptPreview(data.concept_preview?.url || null);
     setCurrentBaseVersionId(data.current_base_version_id || 'original');
-    setOriginalImage(data.original_image || rebuilt.versions[0]?.imageUrl || null);
-    const next = data.versions?.length ? data.versions : rebuilt.versions.slice(1).map(v => ({ version_id: v.id, base_version_id: 'original', image_url: v.imageUrl, explanation: '', execution: null, legacy_incomplete: true }));
-    if (next.length > versionsRef.current.length && !following.current) setReadyId(next[next.length - 1].version_id);
+    const opening = intent.current;
+    const acceptedUpload = opening?.sessionId === data.session_id && data.operations?.some(op =>
+      op.upload_accepted && op.idempotency_key === opening.idempotencyKey) ? opening.images?.[0] : null;
+    const historicalUpload = rebuilt.messages.find(message => message.role === 'user' && message.imageUrl)?.imageUrl;
+    setOriginalImage(data.original_image || historicalUpload || acceptedUpload || null);
+    const published = data.published_versions;
+    publishedRef.current = !!published?.length;
+    const next: DesignVersion[] = published?.length ? published : data.versions?.length ? data.versions : rebuilt.versions.slice(1).map(v => ({ version_id: v.id, base_version_id: 'original', image_url: v.imageUrl, explanation: '', execution: null, legacy_incomplete: true }));
+    setUsesPublishedVersions(!!published?.length);
+    const latest = next[next.length - 1];
+    if ((versionsRef.current.length || viewedRef.current === 'original') && next.length > versionsRef.current.length && !following.current &&
+      latest?.image_url && !latest.image_pending && (!latest.image_status || latest.image_status === 'ready')) setReadyId(latest.version_id);
     versionsRef.current = next;
     setVersions(next);
     if (following.current && next.length) {
-      viewedRef.current = data.current_execution ? 'current' : next[next.length - 1].version_id;
+      viewedRef.current = data.current_execution && !published?.length ? 'current' : next[next.length - 1].version_id;
       setViewedId(viewedRef.current);
+      if (published?.length) {
+        following.current = false;
+        try { sessionStorage.setItem(`redesign-view:${data.session_id}`, viewedRef.current); } catch { /* Optional. */ }
+      }
     }
   }, []);
 
@@ -102,6 +126,7 @@ export function useRedesignChat(path?: string) {
     });
     const run = async () => {
       const deadline = Date.now() + RECONCILE_MAX_MS;
+      const observedJobs = new Set<string>();
       let previousStamp: string | null = null;
       for (let i = 0; i < RECONCILE_MAX_ATTEMPTS && Date.now() < deadline && current(); i++) {
         const loaded = await loadChatSessionStatus(sid);
@@ -126,9 +151,28 @@ export function useRedesignChat(path?: string) {
         const tracked = key ? ops.find(o => o.idempotency_key === key || o.operation_id === key) : undefined;
         const active = ops.find(o => o.status === 'running');
         const child = ops.find(o => o.operation_id === tracked?.render_operation_id);
+        for (const op of ops) {
+          if (op.kind !== 'render' || op.draft_revision == null) continue;
+          if (op.status === 'running' || op.operation_id === tracked?.render_operation_id || op.operation_id === key) {
+            observedJobs.add(op.operation_id);
+          }
+          if (!observedJobs.has(op.operation_id)) continue;
+          trackPostDesign('job_started', op.operation_id);
+          if (op.status === 'succeeded' || op.status === 'failed') {
+            trackPostDesign(op.status === 'succeeded' ? 'job_succeeded' : 'job_failed', op.operation_id);
+            if (op.status === 'succeeded' && op.result_version_id && op.base_version_id && op.base_version_id !== 'original') {
+              trackPostDesign('revision_published', op.operation_id);
+            }
+          }
+        }
+        if (tracked?.upload_accepted || tracked?.status === 'succeeded') setTurnAccepted(true);
         const failed = child?.status === 'failed' ? child : tracked?.status === 'failed' ? tracked : !key ? ops[0]?.status === 'failed' ? ops[0] : undefined : undefined;
         if (failed) { operation.current = failed; setError(localizedFailure(failed.error)); break; }
-        if (tracked?.status === 'succeeded') setTurnAccepted(true);
+        if (active?.recovery_review_required) {
+          operation.current = active;
+          setError(siteText('نتیجهٔ درخواست نیاز به بررسی دارد. آخرین طرح ذخیره‌شده همچنان در دسترس است.'));
+          break;
+        }
         if (!active) {
           if (tracked?.render_operation_id && !child) { await pause(); continue; }
           if (key && !tracked) {
@@ -162,7 +206,11 @@ export function useRedesignChat(path?: string) {
     sidRef.current = path || null; setSessionId(path || null);
     setMessages([]); setVersions([]); versionsRef.current = []; setChipGroups([]);
     setCurrentExecution(null);
+    setServicePackage(undefined);
+    setUsesPublishedVersions(false);
+    publishedRef.current = false;
     setTurnAccepted(false);
+    setProjectRoom(null);
     setAnalysisPreview(null);
     setOriginalImage(null); setError(null); setUnavailable(false); setStatus('idle'); setStageKey(null); locked.current = false;
     viewedRef.current = 'original'; following.current = true; setViewedId('original');
@@ -176,28 +224,43 @@ export function useRedesignChat(path?: string) {
       if (!loaded.success) { setUnavailable(loaded.statusCode === 403 || loaded.statusCode === 404); setStatus('error'); setError(loaded.error || siteText("این گفتگو در دسترس نیست.")); return; }
       try {
         const saved = sessionStorage.getItem(`redesign-view:${path}`);
-        if (!(loaded.data as SessionPayload).current_execution && saved && (saved === 'current' || saved === 'original' || (loaded.data as SessionPayload).versions?.some(v => v.version_id === saved))) { viewedRef.current = saved; setViewedId(saved); following.current = saved === (loaded.data as SessionPayload).versions?.slice(-1)[0]?.version_id; }
+        const snapshot = loaded.data as SessionPayload;
+        const history = snapshot.published_versions?.length ? snapshot.published_versions : snapshot.versions;
+        if (saved && (snapshot.published_versions?.length ? history?.some(v => v.version_id === saved)
+          || (saved === 'current' && !snapshot.operations?.some(op => op.status === 'running' || op.status === 'failed'))
+          : !snapshot.current_execution && (saved === 'current' || saved === 'original' || history?.some(v => v.version_id === saved)))) {
+          viewedRef.current = saved;
+          setViewedId(saved);
+          following.current = !snapshot.published_versions?.length && saved === history?.slice(-1)[0]?.version_id;
+        }
       } catch { /* optional view memory */ }
       apply(loaded.data as SessionPayload);
       locked.current = true;
       await reconcile(path, ac.signal);
     })();
   }, [path, apply, reconcile]);
-  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => () => {
+    generation.current += 1;
+    controller.current?.abort();
+  }, []);
 
   const selectVersion = useCallback((id: string) => {
+    if (id === 'current' && usesPublishedVersions) {
+      id = versionsRef.current[versionsRef.current.length - 1]?.version_id || id;
+    }
     viewedRef.current = id; setViewedId(id);
     if (id === 'current' || id === versionsRef.current[versionsRef.current.length - 1]?.version_id) setReadyId(null);
     try { sessionStorage.setItem(`redesign-view:${sidRef.current}`, id); } catch { /* optional view memory */ }
-    following.current = id === 'current' || id === versionsRef.current[versionsRef.current.length - 1]?.version_id;
+    following.current = id === 'current' || !usesPublishedVersions && id === versionsRef.current[versionsRef.current.length - 1]?.version_id;
     const sid = sidRef.current;
     if (sid) void loadChatSession(sid, id).then(load => {
       if (load.success && sidRef.current === sid && viewedRef.current === id) {
         const data = load.data as SessionPayload;
-        if (data.versions) { setVersions(data.versions); versionsRef.current = data.versions; }
+        const history = data.published_versions?.length ? data.published_versions : data.versions;
+        if (history) { setVersions(history); versionsRef.current = history; }
       }
     });
-  }, []);
+  }, [usesPublishedVersions]);
 
   const execute = useCallback(async (params: StreamTurnParams): Promise<boolean> => {
     const ac = new AbortController();
@@ -213,7 +276,11 @@ export function useRedesignChat(path?: string) {
     const messageId = crypto.randomUUID();
     setChipGroups([]);
     const transport = await streamChatTurn(params, {
-      onSession: () => { if (isCurrent()) setTurnAccepted(true); },
+      onSession: () => {
+        if (!isCurrent()) return;
+        setTurnAccepted(true);
+        if (params.baseVersionId === 'original' && params.images?.[0]) setOriginalImage(params.images[0]);
+      },
       onSay: delta => {
         if (!isCurrent()) return;
         setMessages(old => old.some(m => m.id === messageId)
@@ -227,7 +294,7 @@ export function useRedesignChat(path?: string) {
       onResult: event => {
         if (!isCurrent()) return;
         if (event.execution) setCurrentExecution(event.execution);
-        if (event.design_version_id) {
+        if (event.design_version_id && params.draftRevision == null && !publishedRef.current) {
           following.current = true;
           viewedRef.current = 'current'; setViewedId('current');
         }
@@ -274,20 +341,31 @@ export function useRedesignChat(path?: string) {
     locked.current = true; setStatus('creating');
     let sid = sidRef.current;
     if (!sid) {
-      const created = await createChatSession(args.imageOutputMode);
+      const creating = generation.current;
+      const created = await createChatSession(args.imageOutputMode, servicePurchaseId);
+      if (creating !== generation.current) return false;
       if (!created.success || !created.data) { setError(created.error || siteText("خطا در ایجاد گفتگو")); setStatus('error'); locked.current = false; return false; }
       sid = created.data.sessionId; sidRef.current = sid; setSessionId(sid);
     }
     const { imageOutputMode: _imageOutputMode, ...turnArgs } = args;
-    const params: StreamTurnParams = { ...turnArgs, sessionId: sid, images: args.images || [], baseVersionId: versionsRef.current.length || currentExecution ? 'current' : viewedRef.current, idempotencyKey: crypto.randomUUID() };
-    following.current = true;
+    const baseVersionId = args.baseVersionId ??
+      (versionsRef.current.length || currentExecution ? 'current' : viewedRef.current);
+    const params: StreamTurnParams = { ...turnArgs, sessionId: sid, images: args.images || [], baseVersionId, idempotencyKey: crypto.randomUUID() };
+    following.current = args.draftRevision == null && !publishedRef.current;
+    if (publishedRef.current && viewedRef.current === 'current' && versionsRef.current.length) {
+      viewedRef.current = versionsRef.current[versionsRef.current.length - 1].version_id;
+      setViewedId(viewedRef.current);
+    }
+    if (publishedRef.current) {
+      try { sessionStorage.setItem(`redesign-view:${sid}`, viewedRef.current); } catch { /* optional view memory */ }
+    }
+    if (params.action === 'revise_design_draft' || params.action === 'render_product_draft') trackPostDesign('revision_request', params.idempotencyKey);
     intent.current = params;
-    if (args.images?.[0]) setOriginalImage(args.images[0]);
     if (args.text.trim() || args.images?.length) {
       setMessages(old => [...old, { id: params.idempotencyKey, role: 'user', text: args.text, imageUrl: args.images?.[0] }]);
     }
     return execute(params);
-  }, [execute, unavailable, currentExecution]);
+  }, [execute, unavailable, currentExecution, servicePurchaseId]);
 
   const retry = useCallback(async () => {
     const sid = sidRef.current;
@@ -341,7 +419,8 @@ export function useRedesignChat(path?: string) {
         // The server restores the original durable request for this key. Only
         // the user's explicit Retry action can resubmit it after a reload.
         await execute({ sessionId: sid, idempotencyKey: failed.idempotency_key,
-          text: '', images: [], baseVersionId: failed.base_version_id || 'original' });
+          text: '', images: [], action: failed.action, baseVersionId: failed.base_version_id || 'original', draftRevision: failed.draft_revision,
+          revisionApproval: failed.revision_approval, initialRecoveryId: failed.initial_recovery_id });
       }
       else {
         setError(siteText("جزئیات درخواست قبلی مشخص نیست؛ دوباره تلاش کن."));
@@ -369,8 +448,17 @@ export function useRedesignChat(path?: string) {
 
   const selectChip = (groupId: string, chipId: string) => {
     if (chipId.endsWith(':open-chat')) { window.dispatchEvent(new Event('homa-redesign-focus-composer')); return; }
-    const label = chipGroups.find(g => g.id === groupId)?.chips.find(c => c.id === chipId)?.label;
+    const group = chipGroups.find(g => g.id === groupId);
+    if (group?.revisionApproval) return;
+    const label = group?.chips.find(c => c.id === chipId)?.label;
     if (label) void sendTurn({ text: label });
   };
-  return { conceptPreview, sessionId, messages, chipGroups, versions, currentExecution, analysisPreview, currentBaseVersionId, originalImage, viewedId, selectVersion, selectedVersion: versions.find(v => v.version_id === viewedId), status, stage, stageKey, error, unavailable, hydrating, turnAccepted, busy: ['creating', 'streaming', 'rendering'].includes(status), sendTurn, selectChip, retry, newVersionReady: !!readyId && viewedId !== readyId };
+  const refreshServicePackage = useCallback(async () => {
+    const sid = sidRef.current;
+    if (!sid) return;
+    const result = await loadChatSessionStatus(sid);
+    if (result.success && sidRef.current === sid) setServicePackage((result.data as SessionPayload).service_package);
+  }, []);
+
+  return { servicePackage, refreshServicePackage, conceptPreview, sessionId, projectRoom, messages, chipGroups, versions, usesPublishedVersions, currentExecution, analysisPreview, currentBaseVersionId, originalImage, viewedId, selectVersion, selectedVersion: versions.find(v => v.version_id === viewedId), status, stage, stageKey, error, unavailable, hydrating, turnAccepted, busy: ['creating', 'streaming', 'rendering'].includes(status), sendTurn, selectChip, retry, readyId, newVersionReady: !!readyId && viewedId !== readyId };
 }

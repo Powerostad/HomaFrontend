@@ -1,5 +1,5 @@
 // Existing React routes only; no catalogue data is fetched.
-const publicPaths = new Set(['/', '/hosts', '/explore', '/collaboration', '/contact', '/faq', '/support', '/privacy', '/terms']);
+const publicPaths = new Set(['/', '/how-it-works', '/hosts', '/explore', '/collaboration', '/contact', '/faq', '/support', '/privacy', '/terms']);
 const redirects = { '/gallery': '/explore', '/shop': '/explore', '/studio/start': '/studio', '/try-on': '/explore', '/try-on/upload': '/explore', '/try-on/progress': '/explore', '/try-on/result': '/explore' };
 const privatePaths = /^(?:\/(?:upload|precheck|processing|confirmation|result|error|product-not-found|basket)|\/redesign(?:\/[^/]+)?|\/s\/[^/]+|\/studio(?:\/(?:hosts|upload|progress|projects|accommodation-test)|\/(?:chat|result|project)\/[^/]+)?|\/try-on\/[^/]+\/(?:upload|progress|result)|\/account\/(?:gallery(?:\/[^/]+)?|orders|settings))$/;
 export function documentRoute(pathname) {

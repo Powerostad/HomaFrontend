@@ -17,7 +17,7 @@ describe('original static Studio shopping list', () => {
     const services: CategoryGroup[] = [{ ...group, itemId: 2, categoryDisplay: 'رنگ‌آمیزی', actionStatus: 'architectural', products: [] }, { ...group, itemId: 3, categoryDisplay: 'سفارش خارج فروشگاه', actionStatus: 'custom_order', products: [] }];
     await act(async () => root.render(<InvoiceSummary categoryGroups={[group, ...services]} acceptedItems={new Set([2, 3])} basketProductIds={new Set(['main', 'alt', 'unknown'])} selectedPrice={999999999} productQuantityOverrides={new Map([['alt', 3]])} onToggleBasketProduct={remove} onUpdateQuantity={mainQuantity} onUpdateProductQuantity={altQuantity} onFinalize={finalize} />));
     try {
-      expect(container.textContent).toContain('لیست خرید شما');
+      expect(container.textContent).toContain('لیست خرید');
       expect(container.textContent).not.toContain('رنگ‌آمیزی');
       expect(container.textContent).not.toContain('سفارش خارج فروشگاه');
       expect(container.textContent).toContain('جمع بالا فقط شامل قیمت‌های مشخص است');

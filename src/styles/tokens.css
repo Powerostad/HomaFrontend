@@ -38,7 +38,7 @@
      SURFACE/BACKGROUND COLORS
      Reduced from 149 variations to 5 semantic tokens
      ======================================== */
-  --color-surface-page: #F7F7F5;         /* Main page background (was: bg-[#F7F7F5]) */
+  --color-surface-page: #FFFFFF;         /* Main page background */
   --color-surface-default: #FFFFFF;      /* Cards, modals, containers */
   --color-surface-elevated: #FDFDFB;     /* Elevated elements, dropdowns */
   --color-surface-muted: #F2F2F7;        /* Subtle backgrounds, disabled states */

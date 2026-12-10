@@ -33,7 +33,7 @@ export function StudioProjectsDashboard() {
   return <div className="min-h-screen bg-surface-page" dir={i18n.dir()}>
     <Header />
     <main className="studio-archive-page">
-      <div className="studio-archive-page-heading"><h1>{t('studioChat.title')}</h1><Button asChild><Link to="/studio"><Plus size={18} aria-hidden="true" />{t('studioChat.new')}</Link></Button></div>
+      <div className="studio-archive-page-heading"><h1>{t('studioDecision.designProjects')}</h1><Button asChild><Link to="/studio"><Plus size={18} aria-hidden="true" />{t('studioChat.new')}</Link></Button></div>
       <ChatSessionArchive />
       {(legacyLoading || legacyError || !!legacy.length) && <details className="studio-legacy-section">
         <summary>{t('studioChat.legacy')}{!!legacy.length && ` · ${legacy.length.toLocaleString(i18n.language)}`}</summary>

@@ -10,7 +10,7 @@ import type { JourneyFinding } from '../../RoomRedesign/services/resultJourney';
 
 vi.mock('@/components/Header', () => ({ Header: () => <header>HOMA</header> }));
 vi.mock('@/i18n/siteCopy', () => ({ useSiteTranslation: () => ({ siteText: (text: string) => text, siteValue: (value: unknown) => value, siteDirection: () => 'rtl' }), siteText: (text: string) => text }));
-vi.mock('react-i18next', async importOriginal => ({ ...await importOriginal<typeof import('react-i18next')>(), useTranslation: () => ({ t: (key: string, fallback?: string) => fallback || key, i18n: { language: 'fa', dir: () => 'rtl' } }) }));
+vi.mock('react-i18next', async importOriginal => ({ ...await importOriginal<typeof import('react-i18next')>(), useTranslation: () => ({ t: (key: string, fallback?: string) => typeof fallback === 'string' ? fallback : key, i18n: { language: 'fa', dir: () => 'rtl' } }) }));
 vi.mock('../../RoomRedesign/components/workspace', () => ({ useImageActions: () => ({}) }));
 const basket = vi.hoisted(() => ({ basket: { shop_groups: [] }, addItem: vi.fn(), openBasket: vi.fn() }));
 vi.mock('@/context/BasketContext', () => ({ useBasket: () => basket }));

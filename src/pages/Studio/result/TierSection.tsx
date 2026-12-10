@@ -5,7 +5,10 @@ import { RecommendationCard } from './RecommendationCard';
 import type { RefineProduct } from './ProductRefinement';
 import { type CategoryGroup, type InterventionTier, TIER_CONFIG } from './types';
 
+import type { ProductDraftRow } from './viewState';
+
 interface TierSectionProps {
+  productDraftRow?: (elementId: string) => ProductDraftRow | undefined;
   tier: InterventionTier;
   items: CategoryGroup[];
   allCategoryGroups: CategoryGroup[];
@@ -32,6 +35,7 @@ interface TierSectionProps {
 export function TierSection({
   tier,
   items,
+  productDraftRow,
   stepStartIndex = 0,
   priorityRankedIds,
   expandedWhyGroups,
@@ -52,7 +56,7 @@ export function TierSection({
   onMakePrimary,
 }: TierSectionProps) {
   const { siteValue } = useSiteTranslation();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const config = TIER_CONFIG[tier];
   const tierTitle = t(`studio.v9.tier.${tier}`, {
     quick_win: 'تغییرهای سریع', enhancement: 'ارتقای فضا', structural: 'تغییرهای اساسی',
@@ -66,13 +70,14 @@ export function TierSection({
           <p className="studio-result-eyebrow">{t(`studio.result.v2.tier.${tier === 'quick_win' ? 'quickWin' : tier}`, config.label)}</p>
           <h3>{tierTitle}</h3>
         </div>
-        <span>{siteValue(items.length)} {t('studio.result.v2.card.options', 'گزینه')}</span>
+        <span>{items.length.toLocaleString(i18n.language)}</span>
       </div>}
       <div className="studio-v9-product-grid">
         {siteValue(items.map((group, index) => (
           <RecommendationCard
             key={group.itemId}
             group={group}
+            productDraft={group.draftElementId ? productDraftRow?.(group.draftElementId) : undefined}
             onMakePrimary={onMakePrimary ? productId => onMakePrimary(group.itemId, productId) : undefined}
             tier={tier}
             isTopPriority={priorityRankedIds[0] === group.itemId}

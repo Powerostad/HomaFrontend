@@ -44,7 +44,7 @@ export interface UseIntakeFlow {
   buildPayload: () => HomaIntakePayload | null;
 }
 
-export function useIntakeFlow(initialImage: IntakeImage | null = null): UseIntakeFlow {
+export function useIntakeFlow(initialImage: IntakeImage | null = null, initialNote = ''): UseIntakeFlow {
   const [step, setStep] = useState<IntakeStep>('photo');
   const [image, setImage] = useState<IntakeImage | null>(initialImage);
   const [imageTooSmall, setImageTooSmall] = useState(false);
@@ -53,7 +53,7 @@ export function useIntakeFlow(initialImage: IntakeImage | null = null): UseIntak
 
   const [roomType, setRoomTypeState] = useState<RoomType | undefined>(undefined);
   const [goals, setGoals] = useState<Set<Goal>>(new Set());
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(initialNote);
 
   const pickImage = useCallback(async (file: File, source: IntakeImage['source']) => {
     setError(null);

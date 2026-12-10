@@ -44,7 +44,7 @@
 @media(max-height:650px) and (max-width:470px){.homa-loading-visual{height:210px}.homa-loading-insight-card{max-height:140px}}
 @media(max-width:470px){
   .homa-loading-screen[data-personal=true] .homa-loading-visual{height:clamp(190px,calc(100svh - 590px),300px)}
-  .homa-loading-screen[data-personal=true] .homa-loading-description,
+  .homa-loading-screen[data-personal=true][data-failed=false] .homa-loading-description,
   .homa-loading-screen[data-personal=true] .homa-loading-bottom>p{display:none}
   .homa-loading-screen[data-personal=true] .homa-loading-insight-card{max-height:150px}
 }

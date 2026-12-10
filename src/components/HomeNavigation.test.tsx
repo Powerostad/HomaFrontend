@@ -19,7 +19,7 @@ it('opens the homepage menu with its links and restores focus when dismissed', a
     await act(async () => trigger.click());
     const menu = document.querySelector<HTMLElement>('[role="dialog"]')!;
     expect(menu.dir).toBe('rtl');
-    expect(menu.querySelector('a[href="#design-steps"]')).toBeTruthy();
+    expect(menu.querySelector('a[href="/how-it-works"]')).toBeTruthy();
     expect(menu.querySelector('a[href="#pricing"]')?.textContent).toBe('تعرفه‌ها');
     expect(menu.querySelector('a[href="/studio"]')).toBeTruthy();
     expect(menu.querySelector('a[href="/basket"]')).toBeTruthy();

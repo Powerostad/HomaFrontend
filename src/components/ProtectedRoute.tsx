@@ -42,6 +42,7 @@ export interface ProtectedRouteProps {
    * Default: "/login"
    */
   redirectTo?: string;
+  authPresentation?: 'editorial';
 }
 
 // =============================================================================
@@ -74,6 +75,7 @@ export function ProtectedRoute({
   children,
   fallback = 'modal',
   redirectTo = '/login',
+  authPresentation,
 }: ProtectedRouteProps) {
   const { siteValue } = useSiteTranslation();
   const navigate = useNavigate();
@@ -165,6 +167,7 @@ export function ProtectedRoute({
         isOpen={showAuthModal}
         onClose={handleModalClose}
         onSuccess={handleLoginSuccess}
+        editorial={authPresentation === 'editorial'}
       />
     </>
   );

@@ -1,5 +1,7 @@
 import { trackStudioResultAction } from '@/analytics/events';
 import { AuthenticatedImage } from '@/components/figma/AuthenticatedImage';
+import { BeforeAfterSlider } from '@/components/BeforeAfterSlider';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import {
   ArrowRight,
@@ -9,7 +11,7 @@ import {
   Maximize2,
   Share2,
 } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { ImagePlacementMarker } from './types';
 import { useSimpleTranslation } from './types';
 
@@ -29,6 +31,7 @@ interface HeroImagePanelProps {
   isSaved?: boolean;
   isDownloading?: boolean;
   analysisOnly?: boolean;
+  compareEnabled?: boolean;
   sessionId?: string;
   markers?: HeroMarker[];
   activeMarkerId?: number;
@@ -41,6 +44,7 @@ interface HeroImagePanelProps {
   showSave?: boolean;
   showActions?: boolean;
   onImageError?: () => void;
+  onResultVisible?: () => void;
 }
 
 function GlassButton({
@@ -84,6 +88,7 @@ export function HeroImageStage({
   isSaved,
   isDownloading,
   analysisOnly = false,
+  compareEnabled = false,
   sessionId,
   markers = [],
   activeMarkerId,
@@ -96,14 +101,30 @@ export function HeroImageStage({
   showSave = true,
   showActions = true,
   onImageError,
+  onResultVisible,
   mobile = false,
+  naturalFrame = false,
   embedded = false,
-}: HeroImagePanelProps & { mobile?: boolean; embedded?: boolean }) {
+}: HeroImagePanelProps & { mobile?: boolean; embedded?: boolean; naturalFrame?: boolean }) {
   const { siteText, siteValue, siteDirection } = useSiteTranslation();
   const { t } = useSimpleTranslation();
+  const [imageRatio, setImageRatio] = useState(4 / 3);
   const [shareState, setShareState] = useState<'idle' | 'copied'>('idle');
   const [selectedConcept, setSelectedConcept] = useState<string>();
   const showingConcept = !!conceptImage && selectedConcept === conceptImage && !showOriginal;
+  const [loaded, setLoaded] = useState<{ source: string; image: HTMLImageElement }>();
+  useEffect(() => {
+    if (!onResultVisible || analysisOnly || showingConcept || showOriginal || loaded?.source !== resultImage ||
+      !loaded.image.complete || !loaded.image.naturalWidth || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(entries => {
+      if (!document.hidden && entries.some(entry => entry.isIntersecting && entry.intersectionRect.height > 0)) {
+        onResultVisible();
+        observer.disconnect();
+      }
+    });
+    observer.observe(loaded.image);
+    return () => observer.disconnect();
+  }, [loaded, resultImage, onResultVisible, analysisOnly, showingConcept, showOriginal]);
   const hasGeneratedImage = !analysisOnly && !!resultImage;
   const visibleMarkers = markers.filter((entry) => entry.marker);
 
@@ -127,7 +148,7 @@ export function HeroImageStage({
   }, [sessionId, t]);
 
   return (
-    <div className="studio-hero-stage" dir={siteDirection()} data-actions={showActions}>
+    <div className="studio-hero-stage" dir={siteDirection()} data-actions={showActions} style={naturalFrame ? { aspectRatio: imageRatio } : undefined}>
       {siteValue(resultImage ? (
         <AuthenticatedImage
           src={resultImage}
@@ -136,6 +157,12 @@ export function HeroImageStage({
             : t('studio.result.v2.hero.generatedAlt', 'تصویر بازطراحی‌شده فضای شما'))}
           skipAuth={resultImage.startsWith('data:')}
           className={`studio-hero-image ${(showOriginal || showingConcept) && hasGeneratedImage ? 'studio-hero-image-hidden' : ''}`}
+          onLoad={event => {
+            const image = event.currentTarget;
+            if (!image.naturalWidth || !image.naturalHeight) return;
+            if (naturalFrame) setImageRatio(image.naturalWidth / image.naturalHeight);
+            if (onResultVisible) setLoaded({ source: resultImage, image });
+          }}
           onError={onImageError}
           loading={embedded ? 'lazy' : undefined}
           aria-hidden={(showOriginal || showingConcept) && hasGeneratedImage ? true : undefined}
@@ -234,6 +261,17 @@ export function HeroImageStage({
           >
             {t('studio.result.v2.before', 'وضعیت موجود')}
           </button>
+          {compareEnabled && originalImage !== resultImage && <Dialog>
+            <DialogTrigger asChild><button type="button">{siteText('مقایسه')}</button></DialogTrigger>
+            <DialogContent className="studio-compare-dialog" dir={siteDirection()}>
+              <DialogTitle>{siteText('مقایسهٔ قبل و بعد')}</DialogTitle>
+              <DialogDescription className="sr-only">{siteText('خط میان دو تصویر رو بکش تا تفاوت‌ها رو ببینی.')}</DialogDescription>
+              <div className="studio-compare-image">
+                <BeforeAfterSlider beforeImage={originalImage} afterImage={resultImage} mobileVariant={false} initialPosition={50}
+                  label={siteText('مقایسهٔ قبل و بعد')} labels={{ before: siteText('قبل'), after: siteText('طرح هما') }} />
+              </div>
+            </DialogContent>
+          </Dialog>}
         </div>
       ))}
 
@@ -276,7 +314,7 @@ export function HeroImageStage({
   );
 }
 
-export function DesktopHeroPanel(props: HeroImagePanelProps) {
+export function DesktopHeroPanel(props: HeroImagePanelProps & { naturalFrame?: boolean }) {
   return (
     <div className="studio-desktop-hero">
       <HeroImageStage {...props} />
@@ -284,7 +322,7 @@ export function DesktopHeroPanel(props: HeroImagePanelProps) {
   );
 }
 
-export function MobileHeroSection(props: HeroImagePanelProps) {
+export function MobileHeroSection(props: HeroImagePanelProps & { naturalFrame?: boolean }) {
   return (
     <div className="studio-mobile-hero">
       <HeroImageStage {...props} mobile />

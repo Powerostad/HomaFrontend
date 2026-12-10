@@ -6,7 +6,7 @@ import { Header } from '@/components/Header';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { useIntakeFlow } from './useIntakeFlow';
 import type { HomaIntakePayload, IntakeImage } from './intakeTypes';
-import { ROOMS, MOODS, ROOM_STYLE_HINTS, HOME_GOALS, HOST_GOALS, initialChoices, budgetAmount, buildOnboardingPayload } from './studioOnboarding';
+import { HOST_BEDROOM_ENTRY, ROOMS, MOODS, ROOM_STYLE_HINTS, HOME_GOALS, HOST_GOALS, initialChoices, budgetAmount, buildOnboardingPayload } from './studioOnboarding';
 import './studio-onboarding.css';
 import { StylePhoto } from './StylePhoto';
 import { StudioCreditPurchase } from './StudioCreditPurchase';
@@ -23,6 +23,7 @@ type StudioIntakeProps = {
   showCreditPurchase?: boolean;
   requiresSignIn?: boolean;
   homeFlow?: boolean;
+  editorial?: boolean;
   accountId?: string;
   submission?: StudioSubmission | null;
   submitting?: boolean;
@@ -58,7 +59,9 @@ function ClassicStudioIntake({ onStartAnalysis, introduction, host = false, show
   const submitting = useRef(false);
   useEffect(() => { if (previousStep.current !== step) { heading.current?.focus(); previousStep.current = step; } }, [step]);
   const update = (part: Partial<typeof choices>) => setChoices(value => ({ ...value, ...part }));
-  const room = ROOMS.find(item => item.id === choices.room);
+  const room = host && new URLSearchParams(location.search).get('room') === HOST_BEDROOM_ENTRY.id
+    ? HOST_BEDROOM_ENTRY
+    : ROOMS.find(item => item.id === choices.room);
   const mood = MOODS.find(item => item.id === choices.mood);
   const goalOptions = choices.audience === 'host' ? HOST_GOALS : HOME_GOALS;
   const titles = ['', 'از کدام فضا شروع کنیم؟', 'همین فضا را به ما نشان بده.', 'چه چیزی برایت مهم‌تر است؟', 'دوست داری چه حسی داشته باشد؟', 'چه چیزهایی را در نظر بگیریم؟', 'طرح از همین‌جا شروع می‌شود.'];

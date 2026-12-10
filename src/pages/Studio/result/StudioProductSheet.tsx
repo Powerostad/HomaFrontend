@@ -9,18 +9,26 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { formatPriceFromRial } from '@/utils/formatters';
 import type { Product } from '../components/ProductDetailSheet';
 import type { RefineProduct } from './ProductRefinement';
+import { useStudioProductImage } from './StudioProductImage';
+import { useStoreObservation } from '@/analytics/campaignMeasurement';
+import { ProductPurchaseInfo, storeDestination } from './ProductPurchaseInfo';
 import { StudioSkuDetails } from './StudioSkuDetails';
 
 /** A single portal above the workspace: photo first, one contextual action. */
-export function StudioProductSheet({ sessionId, product, isOpen, onClose, isAlternative, onMakePrimary, isInBasket, onToggleBasket, onPreview, previewBusy = false, preview = false }: {
+export function StudioProductSheet({ sessionId, product, isOpen, onClose, isAlternative, onMakePrimary, isInBasket, onToggleBasket, onPreview, selectionDisabled, previewBusy = false, preview = false }: {
   sessionId?: string; product: Product; isOpen: boolean; onClose: () => void;
-  isAlternative: boolean; onMakePrimary: () => void;
+  isAlternative: boolean; onMakePrimary: () => void | Promise<boolean>;
+  selectionDisabled?: boolean;
   isInBasket: boolean; onToggleBasket: () => void;
   onRefineProduct?: RefineProduct; onPreview?: () => void; previewBusy?: boolean; preview?: boolean;
 }) {
   const { t, i18n } = useTranslation();
+  const observeStore = useStoreObservation();
+  const [choicePending, setChoicePending] = useState(false);
+  const [choiceFailed, setChoiceFailed] = useState(false);
   const [detail, setDetail] = useState<{ key: string; data?: APIProduct; failed?: boolean }>();
   const [reload, setReload] = useState(0);
+  const photoLoad = useStudioProductImage();
   const [photoIndex, setPhotoIndex] = useState(0);
   const key = product.uniqueLink || product.id;
   useEffect(() => {
@@ -44,20 +52,25 @@ export function StudioProductSheet({ sessionId, product, isOpen, onClose, isAlte
   });
   const photo = Math.min(photoIndex, Math.max(0, gallery.length - 1));
   const information = data?.merchantDetails;
+  const storeLink = storeDestination(product.link);
+  const canList = isInBasket || !!product.uniqueLink && product.catalogAvailable !== false &&
+    (!product.purchaseStatus || product.purchaseStatus === 'ready');
+  const storePrimary = !isAlternative && !canList && !!storeLink;
   const move = (delta: number) => setPhotoIndex((photo + delta + gallery.length) % gallery.length);
 
   return <Dialog open={isOpen} onOpenChange={open => { if (!open) onClose(); }}>
     <DialogContent className="studio-selection-sheet" dir={i18n.dir()}>
-      <header className="studio-selection-sheet-heading"><DialogTitle>{product.category || t('studioProductLayout.details')}</DialogTitle><DialogDescription className="sr-only">{product.name}</DialogDescription></header>
+      <header className="studio-selection-sheet-heading"><DialogTitle>{product.name}</DialogTitle><DialogDescription className="sr-only">{t('studioProductLayout.details')}</DialogDescription></header>
       <div className="studio-selection-sheet-scroll">
-        <div className="studio-merchant-gallery" role="region" aria-label={t('studioMerchant.gallery', 'تصاویر محصول')}
+        <div className="studio-merchant-gallery" data-missing={!gallery.length || photoLoad.failed ? true : undefined} role="region" aria-label={t('studioMerchant.gallery', 'تصاویر محصول')}
           onKeyDown={event => {
             if (gallery.length < 2 || event.target !== event.currentTarget) return;
             if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
               event.preventDefault(); move(event.key === 'ArrowRight' ? 1 : -1);
             }
           }} tabIndex={gallery.length > 1 ? 0 : undefined}>
-          <AuthenticatedImage key={gallery[photo]} src={gallery[photo] || product.image} alt={`${product.name} — ${photo + 1}`} className="studio-selection-sheet-image" />
+          {gallery.length > 0 ? photoLoad.image(gallery[photo], product.name, 'studio-selection-sheet-image') : <small>{t('studioDecision.noPhoto')}</small>}
+          {photoLoad.retry}
           {gallery.length > 1 && <>
             <div className="studio-merchant-gallery-controls" dir="ltr">
               <button type="button" onClick={() => move(-1)} aria-label={t('studioMerchant.previousPhoto', 'تصویر قبلی')}><ChevronLeft size={20} /></button>
@@ -72,9 +85,12 @@ export function StudioProductSheet({ sessionId, product, isOpen, onClose, isAlte
             </div>
           </>}
         </div>
-        <div className="studio-selection-sheet-copy"><h2>{product.name}</h2><strong>{product.priceUnknown ? t('redesignJourney.unpriced') : formatPriceFromRial(product.price, true)}</strong>
+        <div className="studio-selection-sheet-copy"><ProductPurchaseInfo product={product} store={data?.shopName || product.store} storeInFooter={storePrimary} />
+          {product.historicalPrice != null && product.historicalPrice !== product.price && <details>
+            <summary>{t('studioProductDraft.historicalPrice')}</summary>
+            <span>{formatPriceFromRial(product.historicalPrice, true)}</span>
+          </details>}
           <StudioSkuDetails product={product} />
-          {data?.shopName && <p className="studio-merchant-store">{t('studioMerchant.store', 'فروشگاه')}: {data.shopName}</p>}
           {!preview && !!product.uniqueLink && !data && (detail?.key !== key || !detail.failed) && <p role="status">{t('studioMerchant.loading', 'در حال دریافت مشخصات و تصاویر محصول…')}</p>}
           {detail?.key === key && detail.failed && <div className="studio-merchant-error" role="status">
             <p>{t('studioMerchant.loadError', 'مشخصات کامل محصول بارگذاری نشد.')}</p>
@@ -98,9 +114,21 @@ export function StudioProductSheet({ sessionId, product, isOpen, onClose, isAlte
           </div>
         </div>
       </div>
+      {choiceFailed && <p role="alert">{t('studioProductDraft.saveFailed')}</p>}
       <footer className="studio-selection-sheet-footer">
-        {isAlternative ? <Button onClick={onMakePrimary}>{t('studioProductLayout.makePrimary')}</Button> : <Button onClick={onToggleBasket} aria-pressed={isInBasket} disabled={!product.uniqueLink || (!!product.purchaseStatus && product.purchaseStatus !== 'ready' && !isInBasket)}>{t(isInBasket ? 'studio.result.v2.card.removeFromBasket' : 'studio.result.v2.card.addToBasketShort')}</Button>}
-        {product.link && <a href={product.link} target="_blank" rel="noopener noreferrer">{t('product.viewInStore')}</a>}
+        {isAlternative ? <Button disabled={selectionDisabled || choicePending || product.catalogAvailable === false} onClick={async () => {
+          setChoicePending(true);
+          setChoiceFailed(false);
+          try { if (await onMakePrimary() === false) setChoiceFailed(true); }
+          catch { setChoiceFailed(true); }
+          finally { setChoicePending(false); }
+        }}>{t(product.draftAlternative ? 'studioDecision.chooseProduct' : 'studioProductLayout.makePrimary')}</Button> : storePrimary
+          ? <Button asChild><a href={storeLink} target="_blank" rel="noopener noreferrer" onClick={() => observeStore(product)}>
+            {t(product.merchantDestination === 'shop' ? 'studioDecision.storeHome' : 'studioDecision.visitStore')}
+          </a></Button>
+          : <Button onClick={onToggleBasket} aria-pressed={isInBasket} disabled={!canList}>{t(isInBasket ? 'studioDecision.removeFromList' : 'studioDecision.addToList')}</Button>}
+        {isAlternative && product.draftAlternative && <small>{t('studioDecision.temporarySelection')}</small>}
+        {!isAlternative && !canList && !storePrimary && <small>{t('studioDecision.cannotList')}</small>}
       </footer>
     </DialogContent>
   </Dialog>;

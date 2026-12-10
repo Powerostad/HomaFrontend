@@ -3,27 +3,30 @@ import { ArrowLeft, ArrowRight, Check, Clock3, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useSiteTranslation } from '@/i18n/siteCopy';
+import { BEDROOM_EDIT_CODE, BEDROOM_EDIT_PATH, recordCampaignVisit } from '@/analytics/campaignMeasurement';
 import { apiGet, apiPost } from '@/utils/apiClient';
 import './studio-credit-purchase.css';
 
 const endpoint = '/payments/zibal';
-type Offer = { code: string; price_irr: number; credits: number; balance: number };
+type Offer = { code: string; price_irr: number; credits: number; balance: number; service_package?: boolean };
 type Receipt = {
   status: string;
+  service?: string;
+  session_id?: string | null;
   credits: number;
   balance?: number;
   price_irr?: number;
   reference?: string | null;
   paid_at?: string | null;
 };
-type Payment = { payment_url: string };
+type Payment = { payment_url?: string; purchase_id?: string };
 
 export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false }: {
   fullPage?: boolean;
   requiresSignIn?: boolean;
 } = {}) {
   const { siteText: copy, siteDirection, siteLocale } = useSiteTranslation();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const purchaseId = params.get('creditPurchase');
   const selectedPlan = params.get('plan');
   const offerPath = endpoint + '/offer/' + (selectedPlan ? '?plan=' + encodeURIComponent(selectedPlan) : '');
@@ -37,7 +40,11 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
   const statusPath = purchaseId && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(purchaseId)
     ? receiptEndpoint + '/status/' + purchaseId + '/' : null;
   const canRetryReceipt = receiptEndpoint === endpoint && !!statusPath && receipt?.status === 'pending';
-  const paid = receipt?.status === 'paid';
+  const refunded = receipt?.service === 'refunded';
+  const paid = receipt?.status === 'paid' && !refunded;
+  const studioDestination = receipt?.service && purchaseId
+    ? receipt.session_id ? `/studio/chat/${receipt.session_id}` : `/studio?view=design&service_purchase=${purchaseId}`
+    : '/studio';
   const pending = useRef(false);
   const number = new Intl.NumberFormat(siteLocale());
   const formatPrice = (value: number) => copy('{{price}} تومان', { price: number.format(value / 10) });
@@ -63,7 +70,7 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
       });
     } else if (purchaseId) setReceipt({ status: 'unknown', credits: 0 });
     return () => controller.abort();
-  }, [purchaseId, statusPath, requiresSignIn]);
+  }, [purchaseId, statusPath, requiresSignIn, offerPath]);
 
   useEffect(() => {
     const restore = (event: PageTransitionEvent) => {
@@ -81,13 +88,25 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
     setPaying(true);
     setError('');
     const { code, price_irr, credits } = offer;
-    const result = await apiPost<Payment>(endpoint + '/checkout/', { code, price_irr, credits });
-    if (!result.data || !/^https:\/\/gateway\.zibal\.ir\/start\/[1-9][0-9]{0,19}$/.test(result.data.payment_url)) {
+    const visit = offer.service_package ? await Promise.race([
+      recordCampaignVisit('checkout'),
+      new Promise<undefined>(resolve => window.setTimeout(resolve, 200)),
+    ]) : undefined;
+    const result = await apiPost<Payment>(endpoint + '/checkout/', {
+      code, price_irr, credits, ...(visit ? { campaign_visit: visit } : {}),
+    });
+    if (result.data?.purchase_id) {
+      pending.current = false;
+      setPaying(false);
+      setParams({ paymentGateway: 'zibal', creditPurchase: result.data.purchase_id });
+      return;
+    }
+    if (!result.data?.payment_url || !/^https:\/\/gateway\.zibal\.ir\/start\/[1-9][0-9]{0,19}$/.test(result.data.payment_url)) {
       pending.current = false;
       setPaying(false);
       if (result.statusCode === 409) {
         setOffer((await apiGet<Offer>(offerPath)).data);
-        setError('مشخصات بسته تغییر کرده. قیمت و تعداد اعتبار جدید را بررسی کن.');
+        setError(offer.service_package && result.error ? result.error : 'مشخصات بسته تغییر کرده. قیمت و تعداد اعتبار جدید را بررسی کن.');
       } else setError('درگاه پرداخت باز نشد. دوباره امتحان کن.');
       return;
     }
@@ -114,7 +133,7 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
   const direction = siteDirection();
   const Back = direction === 'rtl' ? ArrowRight : ArrowLeft;
   const Next = direction === 'rtl' ? ArrowLeft : ArrowRight;
-  const heading = copy(purchaseId ? 'رسید پرداخت' : 'خرید اعتبار طراحی');
+  const heading = copy(purchaseId ? 'رسید پرداخت' : offer?.service_package ? 'خرید بسته طراحی' : 'خرید اعتبار طراحی');
   const paidAt = receipt?.paid_at ? new Date(receipt.paid_at) : undefined;
   const StatusIcon = paid ? Check : canRetryReceipt || !receipt ? Clock3 : X;
   const content = (
@@ -124,16 +143,16 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
           <div className="scp-receipt-status" data-status={paid ? 'paid' : 'other'} role="status">
             <span className="scp-state-icon"><StatusIcon size={19} aria-hidden="true" /></span>
             <h2>{copy(!receipt ? 'در حال بررسی وضعیت پرداخت…' : paid ? 'پرداخت تأیید شد'
-              : canRetryReceipt ? 'در انتظار تأیید پرداخت' : 'پرداخت تأیید نشده است')}</h2>
+               : refunded ? 'وجه مسترد شد' : canRetryReceipt ? 'در انتظار تأیید پرداخت' : 'پرداخت تأیید نشده است')}</h2>
             {receipt && <p className="scp-muted">{paid
-              ? copy('{{count}} اعتبار به حساب اضافه شد.', { count: number.format(receipt.credits) })
+              ? receipt.service ? copy('بسته طراحی برای یک پروژه فعال شد.') : copy('{{count}} اعتبار به حساب اضافه شد.', { count: number.format(receipt.credits) })
               : copy(canRetryReceipt ? 'اگر پرداخت را انجام داده‌ای، وضعیت را دوباره بررسی کن.'
                 : 'اگر مبلغی کسر شده، وضعیت را با پشتیبانی پیگیری کن.')}</p>}
           </div>
           {paid && receipt && (
             <dl className="scp-details">
               {receipt.price_irr !== undefined && <div><dt>{copy('مبلغ پرداختی')}</dt><dd>{formatPrice(receipt.price_irr)}</dd></div>}
-              {receipt.balance !== undefined && <div><dt>{copy('موجودی اعتبار')}</dt><dd>{copy('{{count}} اعتبار', { count: number.format(receipt.balance) })}</dd></div>}
+              {!receipt.service && receipt.balance !== undefined && <div><dt>{copy('موجودی اعتبار')}</dt><dd>{copy('{{count}} اعتبار', { count: number.format(receipt.balance) })}</dd></div>}
               {receipt.reference && <div><dt>{copy('شماره پیگیری زیبال')}</dt><dd><bdi>{receipt.reference}</bdi></dd></div>}
               {paidAt && !Number.isNaN(paidAt.getTime()) && <div>
                 <dt>{copy('زمان پرداخت')}</dt>
@@ -149,26 +168,31 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
             </Button>
           ) : receipt && (
             <Button asChild className="scp-action">
-              <Link to={paid ? '/studio' : '/studio?view=credits'}>
-                {copy(paid ? 'ادامه در استودیو' : 'بازگشت به خرید اعتبار')} <Next size={16} aria-hidden="true" />
+              <Link to={paid || refunded && receipt.session_id ? studioDestination : '/studio?view=credits'}>
+                {copy(refunded && receipt.session_id ? 'مشاهدهٔ طرح تحویل‌شده' : paid ? 'ادامه در استودیو' : 'بازگشت به خرید اعتبار')} <Next size={16} aria-hidden="true" />
               </Link>
             </Button>
           )}
         </>
       ) : offer ? (
         <>
-          <h2>{copy(offer.code === 'homa-web-starter' ? 'بستهٔ استارتر' : 'بستهٔ اعتبار طراحی')}</h2>
-          <p className="scp-credit-count">{copy('{{count}} اعتبار طراحی', { count: number.format(offer.credits) })}</p>
-          <p className="scp-muted">{copy('برای شروع هر پروژه یک اعتبار طراحی مصرف می‌شود.')}</p>
+          <h2>{copy(offer.service_package ? 'The Bedroom Edit' : offer.code === 'homa-web-starter' ? 'بستهٔ استارتر' : 'بستهٔ اعتبار طراحی')}</h2>
+          <p className="scp-credit-count">{offer.service_package ? copy('بستهٔ طراحی یک اتاق خواب') : copy('{{count}} اعتبار طراحی', { count: number.format(offer.credits) })}</p>
+          {!offer.service_package && <p className="scp-muted">{copy('برای شروع هر پروژه یک اعتبار طراحی مصرف می‌شود.')}</p>}
           <dl className="scp-details">
-            <div><dt>{copy('موجودی اعتبار')}</dt><dd>{copy('{{count}} اعتبار', { count: number.format(offer.balance) })}</dd></div>
+            {!offer.service_package && <div><dt>{copy('موجودی اعتبار')}</dt><dd>{copy('{{count}} اعتبار', { count: number.format(offer.balance) })}</dd></div>}
             <div><dt>{copy('مبلغ قابل پرداخت')}</dt><dd className="scp-price">{formatPrice(offer.price_irr)}</dd></div>
           </dl>
           <Button type="button" className="scp-action" onClick={buy} disabled={paying}>
             {copy(paying ? 'در حال اتصال به درگاه…' : 'پرداخت با زیبال')} <Next size={16} aria-hidden="true" />
           </Button>
         </>
-      ) : <p role="status" className="scp-muted">{copy(loadingOffer ? 'در حال دریافت بستهٔ طراحی…' : 'خرید اعتبار فعلاً در دسترس نیست.')}</p>}
+      ) : <div>
+        <p role="status" className="scp-muted">{copy(loadingOffer ? 'در حال دریافت بستهٔ طراحی…' :
+          selectedPlan === BEDROOM_EDIT_CODE ? 'خرید جدید بستهٔ اتاق خواب فعلاً در دسترس نیست.' : 'خرید اعتبار فعلاً در دسترس نیست.')}</p>
+        {!loadingOffer && selectedPlan === BEDROOM_EDIT_CODE &&
+          <Link to={BEDROOM_EDIT_PATH}>{copy('دیدن وضعیت و شرایط بستهٔ اتاق خواب')}</Link>}
+      </div>}
       {error && <p role="alert" className="scp-error">{copy(error)}</p>}
     </section>
   );

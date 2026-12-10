@@ -23,6 +23,7 @@ const PrecheckPage = lazy(() => import("./pages/Precheck").then(m => ({ default:
 const ProcessingPage = lazy(() => import("./pages/Processing").then(m => ({ default: m.ProcessingPage })));
 
 const ProductFallbackPage = lazy(() => import("./pages/ProductFallback").then(m => ({ default: m.ProductFallbackPage })));
+import { HowItWorksPage } from './pages/ProductLanding/HowItWorksPage';
 import { HostsLandingPage } from './pages/ProductLanding/HostsPage';
 import { ProductLandingPage } from "./pages/ProductLanding/Page";
 import { PublicShowcase } from "./pages/Explore/PublicShowcase";
@@ -66,18 +67,24 @@ const LocalModelCompare = LocalStudioCompare ? lazy(() => import('./pages/Studio
 const LocalDiscoveryPreview = (LocalStudioCompare || LocalStudioPreview) ? lazy(() => import('./pages/Studio/dev/DiscoveryPreview')) : null;
 const LocalCatalogue = LocalStudioCompare ? lazy(() => import('./pages/Catalogue/CataloguePage')) : null;
 
+import { BEDROOM_EDIT_PATH, CampaignLandingMeasurement } from '@/analytics/campaignMeasurement';
+const BedroomEditPage = lazy(() => import('./pages/ProductLanding/BedroomEditPage'));
+
 export default function App() {
   const { siteText } = useSiteTranslation();
   return (
     <ErrorBoundary>
       <Router>
         <ScrollToTop />
+        <CampaignLandingMeasurement />
         <AppProvider>
           <Suspense fallback={<PageLoader />}>
             <RouterRoutes>
             <RouterRoute path="/" element={<Layout />}>
               <RouterRoute index element={LocalStudioPreview ? <Navigate to="/studio" replace /> : <ProductLandingPage />} />
               {LocalPricingPreview && <RouterRoute path="pricing-preview" element={<LocalPricingPreview />} />}
+              <RouterRoute path={BEDROOM_EDIT_PATH} element={<BedroomEditPage />} />
+              <RouterRoute path="how-it-works" element={<HowItWorksPage />} />
               <RouterRoute path="hosts" element={<HostsLandingPage />} />
               <RouterRoute path="gallery" element={<Navigate to="/explore" replace />} />
               <RouterRoute path="explore" element={<PublicShowcase />} />
@@ -129,7 +136,7 @@ export default function App() {
               <RouterRoute path="studio/result/:jobId" element={<StudioResultPage />} />
               {/* Studio Projects - requires login */}
               <RouterRoute path="studio/projects" element={
-                LocalStudioPreview ? <Navigate to="/studio" replace /> : <ProtectedRoute fallback="modal">
+                LocalStudioPreview ? <Navigate to="/studio" replace /> : <ProtectedRoute fallback="modal" authPresentation="editorial">
                   <StudioProjectsDashboard />
                 </ProtectedRoute>
               } />

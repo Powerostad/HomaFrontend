@@ -11,7 +11,7 @@ import { siteText } from '@/i18n/siteCopy';
  * (see backend `apps/recommendations/chat/harness/runner.py`). Prices are in
  * Toman and products carry no `unique_link` unless the backend exposes it.
  */
-import { apiGet, apiPost } from '@/utils/apiClient';
+import { apiGet, apiPost, apiPut } from '@/utils/apiClient';
 import { runChatCommand, type ChatErrorKind, type ChatSocketEvent } from './chatWebSocket';
 import type { MotherProduct, StudioMotherDocument } from './motherDocument';
 
@@ -34,6 +34,10 @@ export interface BackendQuestion {
   recommendation_reason_fa?: string;
   allow_open_chat?: boolean;
   open_chat_label_fa?: string;
+  revision_approval?: string;
+  initial_recovery_id?: number;
+  base_version_id?: string;
+  draft_revision?: number;
 }
 
 export interface QuestionsEvent {
@@ -41,6 +45,7 @@ export interface QuestionsEvent {
 }
 
 export interface BackendProduct {
+  catalog?: { available: boolean; price_rial: number | null; stock_count?: number | null };
   variant_id?: number | null;
   variant_label?: string;
   dimensions_cm?: Record<string, number>;
@@ -241,7 +246,10 @@ export interface StreamTurnParams {
   images: string[];
   prefsUpdate?: unknown;
   baseVersionId?: string;
-  action?: 'chat' | 'preview_product' | 'select_product' | 'retry_search' | 'review_product';
+  draftRevision?: number;
+  revisionApproval?: string;
+  initialRecoveryId?: number;
+  action?: 'chat' | 'preview_product' | 'select_product' | 'retry_search' | 'review_product' | 'render_product_draft' | 'revise_design_draft';
   itemId?: string;
   productId?: number;
   variantId?: number | null;
@@ -259,11 +267,12 @@ export interface CreateSessionResult {
   error?: string;
 }
 
-export async function createChatSession(imageOutputMode?: 'export' | 'api'): Promise<CreateSessionResult> {
+export async function createChatSession(imageOutputMode?: 'export' | 'api', servicePurchaseId?: string): Promise<CreateSessionResult> {
   const res = await apiPost<{ session_id: string; status: string }>(
     '/recommendations/chat/sessions/',
     {
       search_version: 'studio-search-v1',
+      ...(servicePurchaseId ? { service_purchase_id: servicePurchaseId } : {}),
       ...(imageOutputMode ? { image_output_mode: imageOutputMode } : {}),
       ...(import.meta.env.VITE_STUDIO_PRODUCT_TAXONOMY_V1 === 'true' ? { product_taxonomy_version: 'product-taxonomy-v1' } : {}),
       prompt_split: 'server-split-v1',
@@ -288,6 +297,10 @@ export interface ChatSessionListItem {
   title: string;
   status: 'active' | 'rendering' | 'failed';
   turn_count: number;
+  has_pending_changes?: boolean;
+  latest_image_url?: string;
+  room_type?: string;
+  latest_version_number?: number;
   created_at: string;
   updated_at: string;
 }
@@ -439,7 +452,7 @@ export async function requestRender(params: {
 /** Shape of the GET session payload, for hydration and REST recovery. */
 export interface SessionTurnEvent {
   event: string;
-  data?: { url?: string; scene_id?: string; image_object_name?: string };
+  data?: { url?: string; scene_id?: string; image_object_name?: string; operation_id?: string };
 }
 export interface SessionTurn {
   role: string;
@@ -449,7 +462,25 @@ export interface SessionTurn {
   images?: string[];
   events?: SessionTurnEvent[];
 }
+export interface ServicePackage {
+  state: string;
+  terms: { price_irr: number; revisions: number; searches: number; revision_days: number; satisfaction_hours: number; system_warranty_days: number; access_months: number };
+  revision_until?: string;
+  satisfaction_until?: string;
+  system_warranty_until?: string;
+  access_until?: string;
+  revisions_remaining: number;
+  searches_remaining: number;
+  revision_recoveries: number;
+  initial_recovery?: { id: number; base_version_id: string } | null;
+  search_recoveries: number;
+  satisfaction_active: boolean;
+  system_warranty_active: boolean;
+  changes_open: boolean;
+}
+
 export interface SessionPayload {
+  service_package?: ServicePackage;
   concept_preview?: {url: string; operation_id: string} | null;
   analysis_preview?: import('./discoveryReview').AnalysisPreview | null;
   design_version?: string;
@@ -457,14 +488,63 @@ export interface SessionPayload {
   session_id: string;
   status: string;
   title: string;
+  prefs?: { room_type?: string | null };
   turns: SessionTurn[];
   versions?: DesignVersion[];
+  published_versions?: DesignVersion[];
   /** Validated design/retrieval, available before or despite image failure. */
   current_execution?: ExecutionPlan | null;
   current_base_version_id?: string;
   operations?: DesignOperation[];
   original_image?: string | null;
 }
+
+export interface ProductDraftChange {
+  action: 'replace' | 'remove' | 'keep';
+  element_id: string;
+  product_id?: number;
+  variant_id?: number | null;
+  product?: BackendProduct;
+}
+export interface ProductDraftCost {
+  currency: 'IRR';
+  known_subtotal_rial: number;
+  unknown_item_ids: string[];
+}
+export interface ProductDraftSearch {
+  status: 'found' | 'no_result' | 'clarification';
+  products: BackendProduct[];
+  reason: 'price_conflict' | 'dimensions_unverified' | 'reference_price_unknown' | null;
+}
+
+export interface DesignDraft {
+  product_changes?: ProductDraftChange[];
+  keepable_items?: { element_id: string; name: string; related_item_ids?: string[] }[];
+  editable_item_ids?: string[];
+  catalog?: { product_id: number; variant_id: number | null; available: boolean; price_rial: number | null; stock_count?: number | null }[];
+  base_cost?: ProductDraftCost;
+  base_current_cost?: ProductDraftCost;
+  element_names?: Record<string, string>;
+  selected_cost?: ProductDraftCost;
+  base_version_id: string;
+  text: string;
+  revision: number;
+}
+
+const draftPath = (sessionId: string, versionId: string) =>
+  `/recommendations/chat/sessions/${encodeURIComponent(sessionId)}/drafts/${encodeURIComponent(versionId)}/`;
+
+export const loadDesignDraft = (sessionId: string, versionId: string) =>
+  apiGet<DesignDraft>(draftPath(sessionId, versionId));
+
+export const saveDesignDraft = (sessionId: string, versionId: string, revision: number, text: string, changes?: ProductDraftChange[]) =>
+  apiPut<DesignDraft>(draftPath(sessionId, versionId), {
+    revision, text,
+    ...(changes ? { product_changes: changes.map(({ product: _product, ...change }) => change) } : {}),
+  });
+
+export const searchDraftProducts = (sessionId: string, versionId: string, elementId: string, text: string) =>
+  apiPost<ProductDraftSearch>(draftPath(sessionId, versionId) + 'alternatives/', { element_id: elementId, text }, { headers: { 'Idempotency-Key': crypto.randomUUID() } });
 
 /** All rendered images (presigned) across the session, in order. */
 export function extractRenderImages(payload: SessionPayload): { url: string; sceneId: string | null }[] {
@@ -545,6 +625,9 @@ export async function streamChatTurn(
       images: params.images,
       prefs_update: params.prefsUpdate ?? null,
       base_version_id: params.baseVersionId,
+      draft_revision: params.draftRevision,
+      revision_approval: params.revisionApproval,
+      initial_recovery_id: params.initialRecoveryId,
       action: params.action ?? 'chat',
       item_id: params.itemId,
       product_id: params.productId,
@@ -615,6 +698,8 @@ export interface PurchaseCheckResult {
 export const checkStudioPurchase = (sessionId: string, versionId: string, lines: StudioPurchaseLine[]) =>
   apiPost<PurchaseCheckResult>(`/recommendations/chat/sessions/${encodeURIComponent(sessionId)}/purchase-check/`, { version_id: versionId, lines });
 export interface DesignVersion {
+  request_excerpt?: string;
+  created_at?: string;
   image_status?: 'pending' | 'failed' | 'ready' | 'exported' | 'not_requested';
   image_pending?: boolean;
   render_version_id?: string | null;
@@ -626,6 +711,12 @@ export interface DesignVersion {
   legacy_incomplete: boolean;
 }
 export interface DesignOperation {
+  upload_accepted?: boolean;
+  recovery_review_required?: boolean;
+  draft_revision?: number;
+  revision_approval?: string;
+  initial_recovery_id?: number;
+  action?: StreamTurnParams['action'];
   operation_id: string;
   kind: string;
   status: string;

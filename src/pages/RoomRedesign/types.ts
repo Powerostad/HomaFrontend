@@ -65,6 +65,7 @@ export interface Chip {
 
 export interface ChipGroup {
   id: string;
+  revisionApproval?: { id: string; versionId: string; revision: number; initialRecoveryId?: number };
   question: string;
   chips: Chip[];
   selectedId?: string;

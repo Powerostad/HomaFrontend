@@ -4,6 +4,7 @@ export type Audience = 'home' | 'host';
 export type VisualRoom = 'living_room' | 'bedroom' | 'accommodation_room' | 'accommodation_test' | 'kitchen' | 'balcony';
 export const ROOMS = ROOM_TYPES.map(room => ({ id: room.value as VisualRoom, label: room.label,
   hint: room.value === 'accommodation_test' ? 'اول طراحی تصویر، بعد پیدا کردن محصول' : 'فضایی برای اقامت مهمان', row: 0 }));
+export const HOST_BEDROOM_ENTRY = { id: 'bedroom', label: 'اتاق خواب', hint: 'آرامش، نور و لایه‌های نرم', row: 0 } as const;
 export const MOODS = [
   { id: 'quiet', name: 'مدرنِ آرام', description: 'خطوط ساده، رنگ‌های روشن و جزئیات کم', preference: 'مدرن آرام؛ رنگ‌های خنثی روشن، خطوط ساده و جزئیات کم', col: 0 },
   { id: 'natural', name: 'گرمای طبیعی', description: 'چوب، بافت‌های طبیعی و رنگ‌های خاکی', preference: 'طبیعی گرم؛ چوب، بافت طبیعی، رنگ‌های خاکی و نور ملایم', col: 1 },

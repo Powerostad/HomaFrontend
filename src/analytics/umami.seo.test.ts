@@ -19,7 +19,15 @@ it('queues one initial pageview, preserves event names and redacts shared/query 
   expect(records).toHaveLength(2);
   expect(records[0].data?.url).toBe('/s');
   expect(records[1].event).toBe('product_viewed');
-  expect(records[1].data?.landing_path).toBe('/s');
+  expect(records[1].data).toEqual({ landing_path: '/s' });
+  const clean = window.homaAnalyticsBeforeSend?.('event', {
+    id: 'secret-user', url: '/studio/chat/private-order?sig=private#token',
+    title: 'private room', referrer: 'https://private-shop.example/path?account=private',
+    data: { campaign: 'the-bedroom-edit', sku: 'private', url: 'signed-url', payment: 'private',
+      message: 'private', source: 'token-within-allowed-key' },
+  });
+  expect(clean).toEqual({ title: 'Homa', url: '/studio/chat', referrer: 'external',
+    data: { campaign: 'the-bedroom-edit' } });
   history.replaceState({}, '', '/s/secret-token?different=private');
   expect(records).toHaveLength(2);
   history.pushState({}, '', '/gallery');

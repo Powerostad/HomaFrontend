@@ -81,6 +81,33 @@ describe('mobile room photo', () => {
     } finally { await ui.cleanup(); }
   });
 
+  it('counts a version only after its successful load and visible intersection', async () => {
+    const onResultVisible = vi.fn();
+    let intersection: IntersectionObserverCallback | undefined;
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(callback: IntersectionObserverCallback) { intersection = callback; }
+      observe() {}
+      disconnect() {}
+    });
+    const ui = await mount({ onResultVisible });
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    try {
+      const photo = ui.container.querySelector<HTMLImageElement>('img[src="render.jpg"]')!;
+      expect(intersection).toBeUndefined();
+      await act(async () => photo.dispatchEvent(new Event('load')));
+      expect(onResultVisible).not.toHaveBeenCalled();
+      expect(intersection).toBeUndefined();
+      Object.defineProperties(photo, { naturalWidth: { value: 100 }, naturalHeight: { value: 100 }, complete: { value: true } });
+      await act(async () => photo.dispatchEvent(new Event('load')));
+      intersection?.([{ isIntersecting: false, intersectionRect: { height: 0 } }] as IntersectionObserverEntry[],
+        {} as IntersectionObserver);
+      expect(onResultVisible).not.toHaveBeenCalled();
+      intersection?.([{ isIntersecting: true, intersectionRect: { height: 80 } }] as IntersectionObserverEntry[],
+        {} as IntersectionObserver);
+      expect(onResultVisible).toHaveBeenCalledTimes(1);
+    } finally { hidden.mockRestore(); vi.unstubAllGlobals(); await ui.cleanup(); }
+  });
+
   it('does not offer a generated-image viewer or comparison before an image exists', async () => {
     const ui = await mount({ analysisOnly: true });
     try {

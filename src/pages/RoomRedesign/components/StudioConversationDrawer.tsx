@@ -5,8 +5,12 @@ import { Button } from '@/components/ui/button';
 import { ConversationPanel } from './ConversationPanel';
 
 /** One composer across desktop and mobile. Closed history never receives focus. */
-export function StudioConversationDrawer({ open, onOpenChange, compact, error, onRetry, ...conversation }: ComponentProps<typeof ConversationPanel> & {
+export function StudioConversationDrawer({ open, onOpenChange, compact, error, onRetry, summary, versionNumber, notice, onViewNew, ...conversation }: ComponentProps<typeof ConversationPanel> & {
   open: boolean; onOpenChange: (open: boolean) => void; compact: boolean;
+  summary?: React.ReactNode;
+  versionNumber?: number;
+  notice?: string;
+  onViewNew?: () => void;
   error?: string | null; onRetry?: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -33,11 +37,13 @@ export function StudioConversationDrawer({ open, onOpenChange, compact, error, o
         }}
         onCloseAutoFocus={event => { event.preventDefault(); returnFocus.current?.focus(); }}>
         <div className="studio-conversation-drawer-heading">
-          <Dialog.Title>{t('studioChat.chat')}</Dialog.Title>
+          <Dialog.Title>{versionNumber ? t('studioDecision.editingVersion', { n: versionNumber.toLocaleString(i18n.language) }) : t('studioChat.chat')}</Dialog.Title>
           <Dialog.Close asChild><Button variant="outline">{t('studioFlow.backToDesign')}</Button></Dialog.Close>
         </div>
         <Dialog.Description className="sr-only">{t('studioChat.chatHint')}</Dialog.Description>
         {error && <div className="studio-flow-error" role="alert"><p>{error}</p><Button variant="outline" disabled={conversation.busy} onClick={onRetry}>{t('redesignJourney.retry')}</Button></div>}
+        {notice && <div className="studio-drawer-notice" role="status"><Button type="button" variant="outline" onClick={onViewNew}>{notice}</Button></div>}
+        {summary}
         <ConversationPanel {...conversation} active={open} />
       </Dialog.Content>;
   return <Dialog.Root open={open} onOpenChange={onOpenChange} modal={compact}>

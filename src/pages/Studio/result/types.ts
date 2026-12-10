@@ -113,6 +113,7 @@ export const LEVEL_BAR_WIDTHS: Record<string, string> = { low: '33%', medium: '6
 
 // --- Category Group type ---
 export interface CategoryGroup {
+  draftElementId?: string;
   conceptAlternatives?: boolean;
   imageFirstAlternatives?: boolean;
   sourcingSpecs?: string[];

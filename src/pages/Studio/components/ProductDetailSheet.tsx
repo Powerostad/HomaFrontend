@@ -12,12 +12,19 @@ import type { StudioOrderQuote } from '../../RoomRedesign/services/redesignChatS
 
 export interface Product {
   studioItemId?: string;
+  draftElementId?: string;
+  draftAlternative?: boolean;
+  catalogAvailable?: boolean;
+  historicalPrice?: number | null;
   studioPlacementId?: string | null;
   studioProductId?: number;
   variantId?: number | null;
   variantLabel?: string;
   dimensionsCm?: Record<string, number>;
+  stockCount?: number | null;
+  merchantDestination?: string;
   purchaseStatus?: 'ready' | 'needs_verification' | 'unavailable';
+  designMatch?: 'reference' | 'similar';
   orderQuote?: StudioOrderQuote | null;
   id: string;
   name: string;

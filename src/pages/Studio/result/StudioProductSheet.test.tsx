@@ -15,7 +15,7 @@ vi.mock('@/components/ui/dialog', () => ({
   DialogDescription: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
 }));
 vi.mock('react-i18next', async importOriginal => ({ ...await importOriginal<typeof import('react-i18next')>(), useTranslation: () => ({ i18n: { dir: () => 'rtl', language: 'fa' },
-  t: (_key: string, fallback: string) => fallback || _key }) }));
+  t: (_key: string, fallback: string) => typeof fallback === 'string' ? fallback : _key }) }));
 
 const product = { id: 'one', uniqueLink: 'one', name: 'ست روتختی', category: 'روتختی', price: 20000,
   image: 'https://merchant.test/cover.jpg?v=1', description: 'VISION_TEXT_MUST_NOT_APPEAR', persianReason: 'برای هماهنگی با اتاق شما' };

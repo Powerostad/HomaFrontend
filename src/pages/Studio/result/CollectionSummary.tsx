@@ -35,7 +35,7 @@ export function CollectionSummary({
   const tabs = [
     { id: 'analysis' as const, icon: LayoutGrid, label: t('studio.result.v2.phase.analysis', 'تحلیل فضا') },
     { id: 'recommendations' as const, icon: Sparkles, label: t('studio.result.v2.phase.recommendations', 'پیشنهادها') },
-    { id: 'basket' as const, icon: ShoppingBag, label: t('studio.result.v2.phase.basket', 'سبد خرید') },
+    { id: 'basket' as const, icon: ShoppingBag, label: t('studioDecision.shoppingList') },
   ];
 
   useEffect(() => {

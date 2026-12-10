@@ -93,7 +93,7 @@ function useConversationResultState({ plan, previousPlan = null, sessionId, vers
     });
     canonicalProducts.current = next;
     canonicalQuantities.current = new Map(baseGroups.map(group => [group.workspaceKey || String(group.itemId), group.quantity]));
-    setSelectedProduct(previous => previous && !baseGroups.some(group => group.products.some(product => product.id === previous.id)) ? null : previous);
+    setSelectedProduct(previous => previous && !previous.draftAlternative && !baseGroups.some(group => group.products.some(product => product.id === previous.id)) ? null : previous);
     if (changed.length || quantityChanged.length) setSelection(previous => ({ ...previous,
       primary: Object.fromEntries(Object.entries(previous.primary).filter(([id]) => !changed.some(group => group.itemId === Number(id)))),
       quantities: Object.fromEntries(Object.entries(previous.quantities).filter(([id]) => !quantityChanged.some(group => group.itemId === Number(id)))) }));

@@ -40,25 +40,49 @@ function sanitizeAnalyticsUrl(value: unknown): unknown {
   if (typeof value !== 'string') return value;
   try {
     const parsed = new URL(value, window.location.origin);
-    const pathname = parsed.origin === window.location.origin
-      ? parsed.pathname
-      : parsed.origin;
+    if (parsed.origin !== window.location.origin) return 'external';
+    const pathname = parsed.pathname;
     // Shared-page URLs contain a token after /s/. Keep the route useful for
     // aggregate analytics while dropping the token and all query fragments.
-    return pathname
-      .replace(/^\/s\/[^/]+(?:\/.*)?$/, '/s')
-      .replace(/^(\/studio\/(?:chat|result|project)|\/redesign)\/[^/]+.*$/, '$1');
+    if (/^\/studio\/(chat|result|projects?)(?:\/|$)/.test(pathname)) return '/' + pathname.split('/').slice(1, 3).join('/');
+    const root = '/' + (pathname.split('/')[1] || '');
+    return ['/', '/s', '/studio', '/redesign', '/store', '/blog', '/gallery', '/explore', '/how-it-works',
+      '/hosts', '/account', '/basket', '/contact', '/faq', '/terms', '/the-bedroom-edit'].includes(root) ? root : '/other';
   } catch {
-    return value.split(/[?#]/, 1)[0] || '/';
+    return '/other';
   }
 }
 
+function sanitizeReferrer(value: unknown) {
+  try {
+    const source = new URL(String(value));
+    if (source.origin === window.location.origin) return sanitizeAnalyticsUrl(value);
+    if (/^(www\.)?google\.com$/i.test(source.hostname)) return 'https://google.com';
+    if (/^(www\.)?bing\.com$/i.test(source.hostname)) return 'https://bing.com';
+    return 'external';
+  } catch { return ''; }
+}
+
+const allowedValues: Record<string, readonly string[]> = {
+  source: ['organic_search', 'other'], campaign: ['the-bedroom-edit'],
+  phase: ['design', 'analysis', 'recommendations'], action: ['phase_navigation', 'original', 'compare'],
+};
+
+function safeData(data: unknown) {
+  return Object.fromEntries(Object.entries((data && typeof data === 'object' ? data : {}) as Record<string, unknown>)
+    .filter(([key, value]) => typeof value === 'string' && Object.prototype.hasOwnProperty.call(allowedValues, key) &&
+      allowedValues[key].includes(value)));
+}
+
 function sanitizeAnalyticsPayload(_type: string, payload: Record<string, unknown>) {
-  const { id: _identifiedUser, ...anonymousPayload } = payload;
+  const { id: _identifiedUser, title, url, referrer, data, ...metadata } = payload;
   return {
-    ...anonymousPayload,
-    ...(payload.url !== undefined ? { url: sanitizeAnalyticsUrl(payload.url) } : {}),
-    ...(payload.referrer !== undefined ? { referrer: sanitizeAnalyticsUrl(payload.referrer) } : {}),
+    ...Object.fromEntries(Object.entries(metadata).filter(([key]) =>
+      ['website', 'language', 'hostname', 'screen', 'name', 'tag'].includes(key))),
+    ...(title !== undefined ? { title: 'Homa' } : {}),
+    ...(url !== undefined ? { url: sanitizeAnalyticsUrl(url) } : {}),
+    ...(referrer !== undefined ? { referrer: sanitizeReferrer(referrer) } : {}),
+    ...(data !== undefined ? { data: safeData(data) } : {}),
   };
 }
 
@@ -104,6 +128,7 @@ if (isEnabled) {
   script.defer = true;
   script.src = UMAMI_SRC;
   script.setAttribute('data-auto-track', 'false');
+  script.setAttribute('data-before-send', 'homaAnalyticsBeforeSend');
   script.setAttribute('data-website-id', UMAMI_WEBSITE_ID);
   script.addEventListener('load', flushQueue);
   script.addEventListener('error', () => {
@@ -125,16 +150,12 @@ if (isEnabled) {
 
 // ── Public API ────────────────────────────────────────────────────────────
 
-const privateEventKeys = new Set([
-  'session_id', 'task_id', 'result_image_id', 'image_id', 'item_id', 'token', 'error_message', 'fileName',
-]);
-
 /** Track a custom event with a redacted landing path and event fields. */
 export function umamiTrack(event: string, data?: Record<string, unknown>) {
   if (!isEnabled) return;
   const payload = {
     landing_path: sanitizeAnalyticsUrl(window.location.href),
-    ...Object.fromEntries(Object.entries(data ?? {}).filter(([key]) => !privateEventKeys.has(key))),
+    ...safeData(data),
   };
   runOrQueue(() => window.umami?.track(event, payload));
 }
@@ -148,6 +169,6 @@ export function umamiTrackAggregate(event: string, data: Record<string, string>)
     url,
     title: url === '/' ? 'Homa homepage' : 'Homa Studio',
     name: event,
-    data,
+    data: safeData(data),
   })));
 }

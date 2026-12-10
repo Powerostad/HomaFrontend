@@ -19,6 +19,8 @@ interface SpatialDiagnosisProps {
   headlineText?: string;
   detailsContent?: React.ReactNode;
   priceUnknown?: boolean;
+  costsInProductSummary?: boolean;
+  evidenceOnly?: boolean;
   totalPrice: number;
   selectedPrice: number;
   selectedCount: number;
@@ -55,21 +57,27 @@ export function SpatialDiagnosis({
   headlineText,
   detailsContent,
   priceUnknown = false,
+  costsInProductSummary = false,
+  evidenceOnly = false,
 }: SpatialDiagnosisProps) {
   const { siteValue } = useSiteTranslation();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const findings = evidenceOnly ? diagnosisActions : diagnosisActions.slice(0, 3);
   const headline = headlineText || (harmonyScore != null && harmonyScore >= 75
     ? t('studio.result.v2.diagnosis.headlineGood', 'فضای شما پایه‌ی هماهنگی خوبی دارد')
     : t('studio.result.v2.diagnosis.headlinePotential', 'فضای شما ظرفیت زیادی برای یک تغییر حساب‌شده دارد'));
   const detail = diagnosisDetail || t('studio.result.v2.diagnosis.defaultDetail', 'با تمرکز روی چند نقطه کلیدی، می‌شود بدون شلوغ کردن فضا، تعادل و کاربرد آن را بهتر کرد.');
 
+  if (evidenceOnly && !diagnosisDetail && !findings.length && harmonyScore == null && !detailsContent) {
+    return <p className="studio-empty-state">{t('studioDecision.analysisMissing')}</p>;
+  }
   return (
     <section className="studio-diagnosis studio-v9-diagnosis" aria-label={t('studio.result.v2.diagnosis.label', 'تحلیل فضا')} style={{ fontFamily: FONT }}>
       <div className="studio-diagnosis-intro">
         <div>
           <p className="studio-result-eyebrow">{t('studio.result.v2.diagnosis.label', 'تحلیل فضا')}</p>
-          <h2>{siteValue(headline)}</h2>
-          <p>{siteValue(detail)}</p>
+          <h2>{siteValue(evidenceOnly ? t('studio.result.v2.diagnosis.label') : headline)}</h2>
+          {(!evidenceOnly || diagnosisDetail) && <p>{siteValue(detail)}</p>}
         </div>
         <button type="button" className="studio-text-button" onClick={onNavigateToRecommendations}>
           {t('studio.result.v2.diagnosis.seeChanges', 'دیدن تغییرها')}
@@ -78,17 +86,17 @@ export function SpatialDiagnosis({
       </div>
 
       <div className="studio-diagnosis-metrics" aria-label={t('studio.result.v2.diagnosis.metrics', 'خلاصه عددی تحلیل')}>
-        <div className="studio-diagnosis-metric">
+        {(!evidenceOnly || harmonyScore != null) && <div className="studio-diagnosis-metric">
           <span>{t('studio.result.v2.diagnosis.harmonyScore', 'امتیاز هماهنگی')}</span>
           <strong dir="ltr">{harmonyScore != null ? <>{siteValue(toLocalizedDigits(harmonyScore))}<small>/۱۰۰</small></> : '—'}</strong>
           <em>{harmonyScore != null ? t('studio.result.v2.diagnosis.scoreMethod', 'ترکیب رنگ، سبک و تناسب') : t('studioDiagnostics.unknown')}</em>
-        </div>
+        </div>}
         <div className="studio-diagnosis-metric">
           <span>{t('studio.result.v2.diagnosis.changeCount', 'تغییر پیشنهادی')}</span>
           <strong>{siteValue(toLocalizedDigits(totalRecommendations))}</strong>
           <em>{t('studio.result.v2.diagnosis.changeHint', 'قابل بررسی جداگانه')}</em>
         </div>
-        <div className="studio-diagnosis-metric">
+        {!costsInProductSummary && <><div className="studio-diagnosis-metric">
           <span>{t('studio.result.v2.diagnosis.recommendedTotal', 'هزینه همه پیشنهادها')}</span>
           <strong className="studio-price" dir="ltr">{priceUnknown && totalPrice <= 0 ? t('redesignJourney.unpriced') : totalPrice === 0 ? toLocalizedDigits(0) : siteValue(formatPriceFromRial(totalPrice, false))}</strong>
           <em>{t('common.toman', 'تومان')} · {t('studio.result.v2.diagnosis.estimated', 'تخمینی')}</em>
@@ -97,25 +105,25 @@ export function SpatialDiagnosis({
           <span>{t('studio.result.v2.diagnosis.selectedTotal', 'انتخاب فعلی')}</span>
           <strong className="studio-price" dir="ltr">{selectedCount === 0 ? toLocalizedDigits(0) : siteValue(formatPriceFromRial(selectedPrice, false))}</strong>
           <em>{siteValue(toLocalizedDigits(selectedCount))} {t('studio.result.v2.diagnosis.selectedProducts', 'محصول انتخاب شده')}</em>
-        </div>
+        </div></>}
       </div>
 
-      {!!diagnosisActions.length && <div className="studio-diagnosis-actions">
+      {!!findings.length && <div className="studio-diagnosis-actions">
         <div className="studio-subsection-heading">
-          <h3>{t('studio.result.v2.diagnosis.improvementTitle', 'سه فرصت بهبود')}</h3>
+          <h3>{t('studioDecision.findings', { n: findings.length.toLocaleString(i18n.language) })}</h3>
           <span>{t('studio.result.v2.diagnosis.linkHint', 'هر مورد به پیشنهاد متناظر وصل است')}</span>
         </div>
-        {siteValue(diagnosisActions.slice(0, 3).map((action, index) => (
+        {siteValue(findings.map((action, index) => (
           <article key={action.id} className="studio-diagnosis-action">
-            <div className="studio-diagnosis-action-number" aria-hidden="true">{siteValue(String(index + 1).padStart(2, '0'))}</div>
+            <div className="studio-diagnosis-action-number" aria-hidden="true">{siteValue((index + 1).toLocaleString(i18n.language))}</div>
             <div className="studio-diagnosis-action-copy">
               <div className="studio-diagnosis-action-heading">
                 <h4>{siteValue(action.title)}</h4>
                 {action.impactKnown !== false && <span>{siteValue(impactLabel(action.status, t))}</span>}
               </div>
-              <p><strong>{t('studio.result.v2.card.problemStatement', 'مشکل فعلی')}:</strong> {siteValue(action.diagnosis)}</p>
-              <p><strong>{t('studio.result.v2.card.designStrategy', 'راهکار پیشنهادی')}:</strong> {siteValue(action.solution)}</p>
-              <p><strong>{t('studio.result.v2.card.expectedImpact', 'اثر مورد انتظار')}:</strong> {t('studio.result.v2.card.expectedImpactCopy', 'تعادل بیشتر و خوانایی بهتر فضا')}</p>
+              {action.diagnosis && <p><strong>{t('studio.result.v2.card.problemStatement', 'مشکل فعلی')}:</strong> {siteValue(action.diagnosis)}</p>}
+              {action.solution && action.solution !== action.diagnosis && <p><strong>{t('studio.result.v2.card.designStrategy', 'راهکار پیشنهادی')}:</strong> {siteValue(action.solution)}</p>}
+              {!evidenceOnly && <p><strong>{t('studio.result.v2.card.expectedImpact', 'اثر مورد انتظار')}:</strong> {t('studio.result.v2.card.expectedImpactCopy', 'تعادل بیشتر و خوانایی بهتر فضا')}</p>}
               {siteValue(action.placements && action.placements.length > 0 && (
                 <div className="studio-placement-list">
                   {siteValue(action.placements.map((placement) => <span key={placement}>{siteValue(placement)}</span>))}
@@ -145,7 +153,7 @@ export function SpatialDiagnosis({
                 {siteValue(detectedContext.dominantSurfaces && <span>{t('studio.result.v2.diagnosis.surfaces', 'سطوح غالب')}: {siteValue(detectedContext.dominantSurfaces)}</span>)}
               </div>
             ))}
-            {detailsContent ?? <p>{siteValue(detail)}</p>}
+            {detailsContent ?? ((!evidenceOnly || diagnosisDetail) && <p>{siteValue(detail)}</p>)}
             {projectedScore != null && <div className="studio-score-explanation">
               <CheckCircle2 size={16} />
               <span>{t('studio.result.v2.diagnosis.projectedExplanation', 'اگر همه تغییرها اعمال شوند، امتیاز پیش‌بینی‌شده به')} <strong>{siteValue(toLocalizedDigits(projectedScore))}</strong> {t('studio.result.v2.diagnosis.outOf', 'از ۱۰۰ می‌رسد.')}</span>

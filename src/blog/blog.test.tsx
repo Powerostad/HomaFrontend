@@ -7,6 +7,26 @@ import { safeLink, type BlogPost } from './types';
 const post: BlogPost = { title: 'انتخاب پرده', slug: 'curtain-guide', excerpt: 'نور و حریم خصوصی', body: '## نور\n\nمتن با <img src=x onerror=alert(1)> و [لینک](javascript:alert).\n\n## انتخاب\n\n[طراحی](/studio)', category: { title: 'پرده', slug: 'curtains', description: '' }, cover_url: '', cover_alt: '', author_name: 'تحریریه هما', published_at: '2026-10-28T12:00:00Z', updated_at: '2026-10-29T12:00:00Z', reading_minutes: 2, seo_title: 'راهنمای انتخاب پرده', meta_description: 'انتخاب پرده مناسب خانه' };
 const template = '<html><head><title>Old</title><meta name="description" content="old"><script type="module" src="/assets/main.js"></script></head><body><div id="root"></div></body></html>';
 describe('Homa blog', () => {
+  it('links to all three editorial guides from the journal when they are published', () => {
+    const slugs = ['rug-size-before-pattern', 'choose-curtains-for-your-room', 'cozy-bedroom-without-new-bed'];
+    const posts = slugs.map(slug => ({ ...post, slug }));
+    const html = renderBlogDocument(
+      { kind: 'index', posts, categories: [post.category], category: null, page: 1, count: posts.length, has_next: false },
+      'https://homa.test', '/blog', template,
+    );
+    for (const slug of slugs) expect(html).toContain(`href="/blog/${slug}"`);
+  });
+  it('serves both comparisons on the journal landing page with their slider script', () => {
+    const data = { kind: 'index' as const, posts: [post], categories: [post.category], category: null, page: 1, count: 25, has_next: true };
+    const html = renderBlogDocument(data, 'https://homa.test', '/blog', template);
+    expect(html).toContain('id="home-accessories"');
+    expect(html).toContain('/images/home-story/accessories-after.webp');
+    expect(html).toContain('/images/home-story/style-classic.webp');
+    expect(html).toContain('/blog-comparisons.js');
+    const nextPage = renderBlogDocument({ ...data, page: 2 }, 'https://homa.test', '/blog?page=2', template);
+    expect(nextPage).not.toContain('id="home-accessories"');
+    expect(nextPage).not.toContain('/blog-comparisons.js');
+  });
   it('renders full article and navigation without client JavaScript', () => {
     const html = renderBlogDocument({ kind: 'article', post, related: [] }, 'https://homa.test', '/blog/curtain-guide', template);
     expect(html).toContain('lang="fa" dir="rtl"');

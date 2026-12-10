@@ -24,8 +24,8 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 const advance = async (ms: number) => act(async () => { vi.advanceTimersByTime(ms); });
 describe('production V5 discovery integration', () => {
-  it('opens with the sample and makes moodboard the second moment; no private photo before analysis', async () => {
-    const ui = await mount();
+  it('opens with the sample when a private photo is unavailable, then makes moodboard the second moment', async () => {
+    const ui = await mount({ originalImage: null });
     try {
       expect(ui.container.querySelector('main')?.getAttribute('data-moment')).toBe('comparison');
       expect(ui.container.querySelector('[src="private-room.jpg"]')).toBeNull();
@@ -43,7 +43,7 @@ describe('production V5 discovery integration', () => {
     const ui = await mount();
     try {
       await ui.render({ analysisPreview: { studio_documents: { room: { user_facing_summary: { positive_diagnosis: 'Real saved insight' } } } } });
-      expect(ui.container.querySelector('[src="private-room.jpg"]')).toBeNull();
+      expect(ui.container.querySelector('.homa-loading-personal [src="private-room.jpg"]')).not.toBeNull();
       await advance(8000); await advance(1800);
       expect(ui.container.querySelector('main')?.getAttribute('data-moment')).toBe('room');
       expect(ui.container.querySelector('[src="private-room.jpg"]')).not.toBeNull();
@@ -102,6 +102,7 @@ describe('production V5 discovery integration', () => {
     try {
       await ui.render({ busy: false, error: 'Actual failure', plan });
       expect(ui.container.textContent).toContain('Actual failure');
+      expect(ui.container.querySelector('.homa-loading-personal [src="private-room.jpg"]')).not.toBeNull();
       expect(ui.props.onComplete).not.toHaveBeenCalled();
       expect(ui.props.onRetry).not.toHaveBeenCalled();
       const retry = [...ui.container.querySelectorAll('button')].find(button => button.textContent === 'تلاش دوباره')!;
@@ -116,7 +117,8 @@ describe('production V5 discovery integration', () => {
       expect(ui.container.textContent).toContain('Actual move instruction');
       await ui.render({ sessionId: 'job-b', plan: null, analysisPreview: null, originalImage: 'other-room.jpg' });
       expect(ui.container.querySelector('main')?.getAttribute('data-moment')).toBe('comparison');
-      expect(ui.container.querySelector('[src="other-room.jpg"]')).toBeNull();
+      expect(ui.container.querySelector('.homa-loading-personal [src="other-room.jpg"]')).not.toBeNull();
+      expect(ui.container.querySelector('[src="private-room.jpg"]')).toBeNull();
       expect(ui.container.textContent).not.toContain('Actual move instruction');
     } finally { await ui.cleanup(); }
   });
@@ -130,8 +132,21 @@ describe('production V5 discovery integration', () => {
       expect(ui.container.textContent).toContain('بازکردن گفت‌وگو');
     } finally { await ui.cleanup(); }
   });
-  it('supports keyboard comparison without changing job status or invoking an API', async () => {
+  it('keeps the accepted photograph visible during a long analysis and after a connection error', async () => {
     const ui = await mount();
+    try {
+      expect(ui.container.querySelector('.homa-loading-personal [src="private-room.jpg"]')).not.toBeNull();
+      await advance(180000);
+      expect(ui.container.querySelector('.homa-loading-personal [src="private-room.jpg"]')).not.toBeNull();
+      await ui.render({ busy: false, error: 'Connection lost' });
+      expect(ui.container.querySelector('.homa-loading-personal [src="private-room.jpg"]')).not.toBeNull();
+      await ui.render({ busy: true, error: null });
+      expect(ui.container.querySelector('.homa-loading-personal [src="private-room.jpg"]')).not.toBeNull();
+    } finally { await ui.cleanup(); }
+  });
+
+  it('supports keyboard comparison without changing job status or invoking an API', async () => {
+    const ui = await mount({ originalImage: null });
     try {
       const slider = ui.container.querySelector('[role="slider"]')!;
       await act(async () => { slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true })); });
@@ -143,7 +158,7 @@ describe('production V5 discovery integration', () => {
   });
   it('does not start automatic comparison motion when reduced motion is enabled', async () => {
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
-    const ui = await mount();
+    const ui = await mount({ originalImage: null });
     try {
       expect(requestAnimationFrame).not.toHaveBeenCalled();
       const slider = ui.container.querySelector('[role="slider"]')!;

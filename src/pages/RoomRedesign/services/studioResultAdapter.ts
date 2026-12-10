@@ -1,7 +1,39 @@
 import type { Product } from '../../Studio/components/ProductDetailSheet';
 import type { CategoryGroup } from '../../Studio/result/types';
-import type { ExecutionPlan } from './redesignChatService';
+import type { BackendProduct, DesignDraft, ExecutionPlan } from './redesignChatService';
 import { planChanges, purchaseKey } from './planChanges';
+
+type Purchase = ExecutionPlan['purchases'][number];
+export function toStudioDraftOption(product: BackendProduct, item: Purchase): Product {
+  const historical = product.price_rial ?? (product.price_toman != null ? product.price_toman * 10 : null);
+  const price = product.catalog ? product.catalog.price_rial : historical;
+  const variant = product.candidate?.variant_id ?? product.variant_id ?? null;
+  return {
+    id: `${item.item_id}/${product.product_id}/${variant ?? 'parent'}`,
+    draftElementId: item.item_id, draftAlternative: true,
+    studioItemId: item.source_item_id || item.item_id, studioPlacementId: item.placement_id,
+    studioProductId: product.product_id, variantId: variant,
+    name: product.name, image: product.image_url || '', category: product.category_fa || (/^[a-z0-9_ -]+$/i.test(item.category) ? '' : item.category),
+    price: price || 0, priceUnknown: !price || price <= 0, historicalPrice: historical,
+    catalogAvailable: product.catalog?.available, stockCount: product.catalog?.stock_count, merchantDestination: product.merchant_destination,
+    variantLabel: product.candidate?.variant_label || product.variant_label,
+    dimensionsCm: product.candidate?.dimensions_cm || product.dimensions_cm,
+    purchaseStatus: product.candidate?.purchase_status, uniqueLink: product.unique_link,
+    description: product.description, store: product.merchant_name, orderQuote: product.candidate?.order_quote,
+    link: product.merchant_url && /^https?:\/\//i.test(product.merchant_url) ? product.merchant_url : undefined,
+  };
+}
+
+export function withDraftCatalog(plan: ExecutionPlan | null, data: DesignDraft | null) {
+  if (!plan || !data?.catalog) return plan;
+  const quotes = new Map(data.catalog.map(row => [`${row.product_id}/${row.variant_id ?? ''}`, row]));
+  const withQuote = (product: BackendProduct) => ({
+    ...product, catalog: quotes.get(`${product.product_id}/${product.candidate?.variant_id ?? product.variant_id ?? ''}`) ?? product.catalog,
+  });
+  return { ...plan, purchases: plan.purchases.map(item => ({
+    ...item, product: item.product ? withQuote(item.product) : null, alternatives: item.alternatives.map(withQuote),
+  })) };
+}
 
 /** Adapt data only: the original Studio owns every result component and layout. */
 export function toStudioCategoryGroups(plan: ExecutionPlan | null, previousPlan: ExecutionPlan | null = null): CategoryGroup[] {
@@ -20,26 +52,33 @@ export function toStudioCategoryGroups(plan: ExecutionPlan | null, previousPlan:
       return [{
         id: plan.search_version ? `${item.item_id}/${key}` : `${item.item_id}/${product.product_id}`, name: product.name,
         studioItemId: item.source_item_id || item.item_id, studioPlacementId: item.placement_id,
+        draftElementId: item.item_id, catalogAvailable: product.catalog?.available,
+        stockCount: product.catalog?.stock_count, merchantDestination: product.merchant_destination,
+        historicalPrice: product.catalog ? price : undefined,
         studioProductId: product.product_id, variantId: product.candidate?.variant_id ?? product.variant_id,
         variantLabel: product.candidate?.variant_label || product.variant_label, dimensionsCm: product.candidate?.dimensions_cm || product.dimensions_cm,
         orderQuote: product.candidate?.order_quote,
         purchaseStatus: plan.search_version && !item.product ? 'needs_verification' : product.candidate?.purchase_status,
-        image: product.image_url || '', price: price ?? 0, priceUnknown: price == null || price <= 0,
-        category: product.category_fa || item.category, store: product.merchant_name,
+        designMatch: product === item.product && item.relation === 'referenced_product' ? 'reference' : 'similar',
+        image: product.image_url || '',
+        price: (product.catalog ? product.catalog.price_rial : price) ?? 0,
+        priceUnknown: product.catalog ? !product.catalog.price_rial : price == null || price <= 0,
+        category: product.category_fa || (/^[a-z0-9_ -]+$/i.test(item.category) ? '' : item.category), store: product.merchant_name,
         description: product.description,
         // match_notes are search diagnostics, not customer-facing design guidance.
-        persianReason: item.reason_fa || mother?.why_needed,
+        persianReason: product === item.product ? item.reason_fa || mother?.why_needed : undefined,
         uniqueLink: product.unique_link,
         link: product.merchant_url && /^https?:\/\//i.test(product.merchant_url) ? product.merchant_url : undefined,
       }];
     });
     const placement = (plan.search_version ? item.placement_instruction_fa : mother?.placement_instruction) || item.placement_instruction_fa || '';
     return {
+      draftElementId: item.item_id,
       imageFirstAlternatives: Boolean(mother && 'image_first_alternatives' in mother && mother.image_first_alternatives),
       conceptAlternatives: !item.product && Boolean(mother && 'image_first_alternatives' in mother && mother.image_first_alternatives),
       sourcingSpecs: item.sourcing_guidance?.specifications_fa,
       workspaceKey: purchaseKey(item), changeKind: changes.badges.get(purchaseKey(item)),
-      itemId: index + 1, category: item.category, categoryDisplay: mother?.product_name_generic || item.category,
+      itemId: index + 1, category: item.category, categoryDisplay: mother?.product_name_generic || item.product?.category_fa || (/^[a-z0-9_ -]+$/i.test(item.category) ? item.product?.name || '' : item.category),
       recommendationReasonFa: item.reason_fa || mother?.why_needed || '',
       designRationaleFa: placement || mother?.why_needed || '', recommendedSize: '',
       quantity: plan.search_version ? item.quantity : Math.max(1, Math.min(99, item.quantity || 1)), placements: placement ? [placement] : [],

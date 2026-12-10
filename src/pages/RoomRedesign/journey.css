@@ -314,3 +314,17 @@
   .studio-entry-topline { gap:var(--space-2); }
   .studio-brief-goals { grid-template-columns:1fr; }
 }
+
+.studio-session-card .studio-session-thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); }
+
+.studio-archive-page-heading h1 { font-size: clamp(26px,4vw,36px); }
+.studio-session-archive:has(.studio-session-card) .studio-archive-heading { margin-block-end: var(--space-3); }
+.studio-session-archive .studio-session-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); gap: var(--space-5); }
+.studio-session-archive .studio-session-grid:has(> :only-child) { grid-template-columns: minmax(0, min(100%, 480px)); }
+.studio-session-archive .studio-session-card { padding: 0 0 var(--space-3); border-color: transparent; gap: var(--space-2); }
+.studio-session-archive .studio-session-card:is(:hover, :focus-visible) { border-color: var(--color-border-subtle); }
+.studio-session-archive .studio-session-card > :not(.studio-session-thumb) { margin-inline: var(--space-3); }
+.studio-project-card-copy { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.studio-project-card-copy h3 { font-size: 18px; }
+.studio-project-card-status { font-size: 13px; color: var(--color-content-secondary); }
+.studio-project-card-status.studio-session-status-badge--failed { color: var(--color-feedback-error); }

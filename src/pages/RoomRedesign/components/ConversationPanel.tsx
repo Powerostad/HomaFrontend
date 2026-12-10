@@ -33,13 +33,28 @@ interface Props {
   active?: boolean;
   statusText: string;
   value: string;
+  draftLoading?: boolean;
+  applyLabel?: string;
+  submitBlocked?: boolean;
+  guidance?: boolean;
   onChange: (value: string) => void;
   onSend: () => void;
   onSelectChip: (groupId: string, chipId: string) => void;
 }
 
-export function ConversationPanel({ messages, chipGroups, busy, failed = false, active = true, statusText, value, onChange, onSend, onSelectChip }: Props) {
+export function ConversationPanel({ messages, chipGroups, busy, failed = false, active = true, statusText, value, draftLoading, applyLabel, submitBlocked, guidance, onChange, onSend, onSelectChip }: Props) {
   const { t } = useTranslation();
+  const maySubmit = !busy && !draftLoading && !submitBlocked && !!value.trim();
+  const sendLabel = applyLabel || t('studioChat.send');
+  const nonemptyMessages = messages.filter(message => (message.text?.trim() || message.imageUrl) &&
+    (!guidance || message.kind !== 'event'));
+  const visibleMessages = nonemptyMessages.filter((message, index) => {
+    if (!guidance) return true;
+    const previous = nonemptyMessages[index - 1];
+    return !!message.imageUrl || !previous || previous.role !== message.role ||
+      previous.text?.trim() !== message.text?.trim() || !!previous.imageUrl;
+  });
+  const [helpOpen, setHelpOpen] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
   const following = useRef(true);
   const [showJump, setShowJump] = useState(false);
@@ -67,15 +82,15 @@ export function ConversationPanel({ messages, chipGroups, busy, failed = false, 
       <span className="studio-homa-mark" aria-hidden="true"><Sparkles size={20} /></span>
       <div><h2>{t('studioChat.chat')}</h2><p>{t('studioChat.chatHint')}</p></div>
     </div>
-    <div className="studio-chat-log" ref={logRef} role="log" aria-label={t('studioChat.chat')} aria-live="polite" aria-relevant="additions" onScroll={() => {
+    <div className="studio-chat-log" data-revision={guidance || undefined} ref={logRef} role="log" aria-label={t('studioChat.chat')} aria-live="polite" aria-relevant="additions" onScroll={() => {
       const log = logRef.current;
       if (log) {
         following.current = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
         if (following.current) setShowJump(false);
       }
     }}>
-      {!messages.length && <div className="studio-chat-empty"><MessageSquare size={28} aria-hidden="true" /><p>{t(busy ? 'studioChat.emptyChatProcessing' : failed ? 'studioChat.emptyChatFailed' : 'studioChat.emptyChat')}</p></div>}
-      {messages.map(message => message.kind === 'event'
+      {!visibleMessages.length && <div className="studio-chat-empty"><MessageSquare size={28} aria-hidden="true" /><p>{t(busy ? 'studioChat.emptyChatProcessing' : failed ? 'studioChat.emptyChatFailed' : 'studioChat.emptyChat')}</p></div>}
+      {visibleMessages.map(message => message.kind === 'event'
         ? <p className={`studio-chat-event studio-chat-event--${message.eventKind ?? 'info'}`} key={message.id}>{message.text}</p>
         : <article key={message.id} className={`studio-message studio-message--${message.role}`}>
           <div className="studio-message-author"><span>{t(message.role === 'user' ? 'studioChat.you' : 'studioChat.homa')}</span>{message.time && <time>{message.time}</time>}</div>
@@ -90,13 +105,29 @@ export function ConversationPanel({ messages, chipGroups, busy, failed = false, 
       {busy && <div className="studio-processing" role="status"><Loader2 size={18} className="studio-spinner" aria-hidden="true" /><span>{statusText}</span></div>}
     </div>
     {showJump && <Button variant="secondary" className="studio-jump" onClick={scrollToLatest}><ArrowDown size={16} />{t('studioChat.jump')}</Button>}
-    <form className="studio-composer" onSubmit={event => { event.preventDefault(); if (!busy && value.trim()) onSend(); }}>
+    <form className="studio-composer" data-revision={guidance || undefined} onSubmit={event => { event.preventDefault(); if (maySubmit) onSend(); }}>
+      {guidance && <details className="studio-revision-guidance" open={helpOpen} onToggle={event => setHelpOpen(event.currentTarget.open)}>
+        <summary>{t('studioDecision.feedbackHelp')}</summary>
+        <p>{t('studioDecision.feedbackIntro')}</p>
+        <div className="studio-question-options">
+          {(['Mood', 'Layout', 'Items'] as const).map(topic =>
+            <Button type="button" key={topic} variant="outline" disabled={draftLoading}
+              onClick={() => {
+                const prompt = t('studioDecision.prompt' + topic);
+                onChange(value.trim() ? value + '\n' + prompt : prompt);
+                setHelpOpen(false);
+                document.getElementById('studio-message')?.focus();
+              }}>{t('studioDecision.feedback' + topic)}</Button>)}
+        </div>
+      </details>}
       <label htmlFor="studio-message">{t('studioChat.message')}</label>
       <div className="studio-composer-field">
-        <Textarea id="studio-message" value={value} onChange={event => onChange(event.target.value)} placeholder={t('studioChat.placeholder')} rows={2} onKeyDown={event => {
-          if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && !busy && value.trim()) { event.preventDefault(); onSend(); }
+        <Textarea id="studio-message" value={value} readOnly={draftLoading} onChange={event => onChange(event.target.value)} placeholder={draftLoading ? t('studioChat.draftLoading', 'در حال خواندن پیش‌نویس…') : t('studioChat.placeholder')} rows={2} onKeyDown={event => {
+          if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && maySubmit) { event.preventDefault(); onSend(); }
         }} />
-        <Button type="submit" disabled={busy || !value.trim()} className="studio-send" aria-label={t('studioChat.send')}><Send size={18} aria-hidden="true" /><span>{t('studioChat.send')}</span></Button>
+        <Button type="submit" disabled={!maySubmit} className="studio-send" aria-label={sendLabel}>
+          <Send size={16} aria-hidden="true" /><span>{sendLabel}</span>
+        </Button>
       </div>
       <p>{t(busy ? 'studioChat.busyHint' : 'studioChat.composerHint')}</p>
     </form>

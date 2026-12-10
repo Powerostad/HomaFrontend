@@ -267,6 +267,9 @@ export function chipGroupsFromQuestions(evt: QuestionsEvent): ChipGroup[] {
     return {
       id: groupId,
       question: q.text_fa,
+      ...(q.revision_approval && q.base_version_id && typeof q.draft_revision === 'number'
+        ? { revisionApproval: { id: q.revision_approval, versionId: q.base_version_id, revision: q.draft_revision,
+          ...(q.initial_recovery_id ? { initialRecoveryId: q.initial_recovery_id } : {}) } } : {}),
       chips: [
         ...visibleChips.map((label, i) => ({
           id: `${groupId}:${i}`,
@@ -489,13 +492,22 @@ export function rebuildSessionView(payload: SessionPayload): RebuiltSession {
     });
   };
 
-  for (const turn of payload.turns || []) {
+  const turns = payload.turns || [];
+  const approvalRenders = new Set((payload.operations || []).filter(
+    operation => operation.kind === 'text_turn' && operation.revision_approval && operation.render_operation_id,
+  ).map(operation => operation.render_operation_id));
+  for (const [index, turn] of turns.entries()) {
     if (turn.role === 'user') {
       const u = turn as { text?: string; images?: string[] };
       // Seed the uploaded photo as the "before" version (parity with live flow).
       const firstImage = u.images?.[0];
       if (firstImage && versions.length === 0) pushVersion(firstImage, null);
-      messages.push({
+      // A linked approval records a button press in history, rather than a message.
+      const next = turns[index + 1];
+      const approval = next?.role === 'assistant' && next.events?.some(
+        event => event.event === 'render_pending' && event.data?.operation_id && approvalRenders.has(event.data.operation_id),
+      );
+      if (!approval || firstImage) messages.push({
         id: `u:r:${rebuildSeq++}`,
         role: 'user',
         text: restoredUserText(u.text, messages.every(m => m.role !== 'user') && !!firstImage, turn.text_origin),

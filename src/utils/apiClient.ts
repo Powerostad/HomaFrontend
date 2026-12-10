@@ -853,7 +853,7 @@ export async function apiPut<T>(
 
   try {
     const url = buildURL(endpoint);
-    console.log('[API PUT]', url.toString(), body);
+    console.log('[API PUT]', url.toString());
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), apiConfig.timeout);

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ArrowLeft, Menu, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -7,22 +7,15 @@ import { languages, updateDocumentLanguage } from '@/i18n/config';
 export function HomeNavigation({ utilities }: { utilities?: ReactNode }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [overPhoto, setOverPhoto] = useState(true);
-  useEffect(() => {
-    const update = () => setOverPhoto(window.scrollY < window.innerHeight * .82);
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, []);
   const links = [
-    ['#buying-problem', t('landing.experience.nav.designShop')],
-    ['#design-steps', t('landing.experience.nav.how')],
+    ['#design-to-shop', t('landing.experience.nav.designShop')],
+    ['/how-it-works', t('landing.experience.nav.how')],
     ['/blog/', t('landing.experience.examples.all')],
     ['/hosts', t('landing.experience.nav.hosts')],
     ['#pricing', t('landing.experience.nav.pricing')],
   ];
   return <Dialog.Root open={open} onOpenChange={setOpen}>
-    <header className={'homa-editorial-header' + (overPhoto ? ' is-over-photo' : '')}>
+    <header className="homa-editorial-header">
       <a href="/" className="homa-editorial-brand" aria-label="HOMA">HOMA</a>
       <nav className="homa-editorial-desktop-nav" aria-label={t('landing.experience.navigation')}>
         {links.map(([href, label]) => <a key={href} href={href}>{label}</a>)}

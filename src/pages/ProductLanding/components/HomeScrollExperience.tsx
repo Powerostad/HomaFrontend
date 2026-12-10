@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { HomeDesignChoices } from './HomeDesignChoices';
+import { HomeMarketJourney } from './HomeMarketJourney';
 import { useTranslation } from 'react-i18next';
 import { HomeFaq } from './HomeFaq';
+import { HomeBenefits } from './HomeBenefits';
 import { HomeHero } from './HomeHero';
-import { HomeAccessories } from './HomeAccessories';
-import { HomeBeforeBuying } from './HomeBeforeBuying';
-import { HomeStudioExample } from './HomeStudioExample';
+
+import { HomeShoppingPreview } from './HomeShoppingPreview';
 import { HomePricing } from './HomePricing';
-import { HomeWhyHoma } from './HomeWhyHoma';
 import './editorial-home.css';
 import './scroll-experience.css';
 
@@ -65,8 +65,9 @@ export function HomeScrollExperience({ onStudioStart }: { onStudioStart?: () => 
   const step = second > .5 ? 2 : first > .5 ? 1 : 0;
   return <div className="hs-page">
     <HomeHero onStudioStart={onStudioStart} />
-    <HomeBeforeBuying onStudioStart={onStudioStart} />
-    <HomeStudioExample onStudioStart={onStudioStart} />
+    <HomeBenefits onStudioStart={onStudioStart} />
+
+    <HomeShoppingPreview />
 
     <section id="design-to-shop" className="hs-story" ref={story.ref} data-step={story.reduced ? 2 : step} aria-label={text('storyLabel')}>
       <div className="hs-story-sticky">
@@ -92,9 +93,7 @@ export function HomeScrollExperience({ onStudioStart }: { onStudioStart?: () => 
     </section>
 
     <HomeDesignChoices onStudioStart={onStudioStart} />
-    <HomeAccessories />
-    <HomeWhyHoma />
-    <nav className="hs-reading" aria-label={t('landing.experience.examples.all')}><a href="/blog/">{t('landing.experience.examples.all')}</a>{[['rug-size-before-pattern','rug'],['choose-curtains-for-your-room','curtain'],['cozy-bedroom-without-new-bed','bedroom']].map(([slug,key]) => <a key={slug} href={'/blog/' + slug}>{t('landing.home.guides.' + key)}</a>)}</nav>
+    <HomeMarketJourney onStudioStart={onStudioStart} />
     <HomePricing />
     <HomeFaq onStudioStart={onStudioStart} />
   </div>;

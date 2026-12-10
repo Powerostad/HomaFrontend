@@ -46,6 +46,7 @@ export function UnifiedMenu({ isOpen, onClose, onLoginClick }: UnifiedMenuProps)
     { label: t('nav.home'), href: "/", icon: Home, navId: "home" },
     { label: t('nav.stores'), href: "/explore", icon: ShoppingBag, navId: "explore" },
     { label: siteText('هُما برای میزبان‌ها'), href: '/hosts', icon: Home, navId: 'hosts' },
+    { label: t('landing.experience.nav.how'), href: '/how-it-works', icon: Palette, navId: 'how-it-works' },
     { label: t('nav.studio'), href: "/studio", icon: Palette, navId: "studio" },
   ];
 

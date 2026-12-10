@@ -6,7 +6,7 @@ import type { CategoryGroup } from './types';
 import { RecommendationCard } from './RecommendationCard';
 
 vi.mock('@/i18n/siteCopy', () => ({ useSiteTranslation: () => ({ siteValue: (value: unknown) => value, siteText: (value: string) => value, siteDirection: () => 'rtl' }) }));
-vi.mock('react-i18next', async importOriginal => ({ ...await importOriginal<typeof import('react-i18next')>(), useTranslation: () => ({ t: (key: string, fallback: unknown) => typeof fallback === 'string' ? fallback : key }) }));
+vi.mock('react-i18next', async importOriginal => ({ ...await importOriginal<typeof import('react-i18next')>(), useTranslation: () => ({ i18n: { language: 'fa' }, t: (key: string, fallback: unknown) => typeof fallback === 'string' ? fallback : key }) }));
 
 const group: CategoryGroup = { itemId: 2, category: 'rug', categoryDisplay: 'Rug', recommendationReasonFa: 'Reason', designRationaleFa: 'Strategy',
   recommendedSize: '', quantity: 1, placements: [], positionInImage: null, actionStatus: 'available', interventionTier: 'quick_win', impactLevel: 'high',

@@ -37,6 +37,31 @@ beforeEach(() => {
 afterEach(async () => { await act(async () => root.unmount()); vi.useRealTimers(); });
 
 describe('Studio persisted-result recovery', () => {
+  it('keeps the viewed published version while a draft is rendered and announces the new version', async () => {
+    const pending = { ...version, version_id: 'draft-render', image_pending: true };
+    const completed = { ...pending, image_pending: false, image_url: 'https://site/new-image' };
+    let data = { ...payload([], [version, pending]), published_versions: [version] };
+    vi.mocked(service.loadChatSession).mockImplementation(async () => ({ success: true, data }));
+    await mount();
+    expect(chat.viewedId).toBe('rh1');
+    expect(chat.versions.map(v => v.version_id)).toEqual(['rh1']);
+    vi.mocked(service.streamChatTurn).mockImplementation(async (params, handlers) => {
+      expect(params).toMatchObject({ baseVersionId: 'rh1', draftRevision: 2, action: 'revise_design_draft' });
+      handlers.onResult?.({ design_version_id: pending.version_id } as service.ResultEvent);
+      data = {
+        ...payload([{ ...operation('succeeded', 'text'), kind: 'text_turn', idempotency_key: params.idempotencyKey }],
+          [version, completed]), published_versions: [version, completed],
+      };
+      return { ok: true };
+    });
+    await act(async () => { await chat.sendTurn({ text: 'change the lamp', action: 'revise_design_draft', baseVersionId: 'rh1', draftRevision: 2 }); });
+    expect(chat.viewedId).toBe('rh1');
+    expect(chat.newVersionReady).toBe(true);
+    act(() => chat.selectVersion('current'));
+    await flush();
+    expect(chat.selectedVersion?.image_url).toBe('https://site/new-image');
+    expect(service.streamChatTurn).toHaveBeenCalledOnce();
+  });
   it.each([undefined, 'review_product'] as const)('follows a new design after viewing an older version (%s)', async action => {
     const first = { ...version, execution: { purchases: [{ item_id: 'old' }] } as unknown as service.ExecutionPlan };
     const second = { ...version, version_id: 'dv-new', base_version_id: 'rh1', image_pending: true,

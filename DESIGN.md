@@ -5,7 +5,7 @@ description: Persian-first AI furniture visualization and commerce
 colors:
   brand-primary: "#E31E24"
   brand-secondary: "#F5E6D3"
-  surface-page: "#F7F7F5"
+  surface-page: "#FFFFFF"
   surface-default: "#FFFFFF"
   surface-elevated: "#FDFDFB"
   surface-muted: "#F2F2F7"

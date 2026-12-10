@@ -1,3 +1,4 @@
+import { HowItWorksContent } from '../pages/ProductLanding/HowItWorksPage';
 import { HostsLandingContent } from '../pages/ProductLanding/HostsLandingContent';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
@@ -76,7 +77,7 @@ export function PublicPage({
 
   let content: ReactNode;
   if (data.kind === "home") {
-    content = data.path === '/hosts' ? <HostsLandingContent /> : <SeoHome />;
+    content = data.path === '/hosts' ? <HostsLandingContent /> : data.path === '/how-it-works' ? <HowItWorksContent /> : <SeoHome />;
   } else if (data.kind === "explore") {
     content = <SeoExplorePage data={data} />;
   } else if (data.kind === "gallery") {
