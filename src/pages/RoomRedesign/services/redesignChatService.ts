@@ -263,12 +263,12 @@ export interface StreamTurnParams {
 // --------------------------------------------------------------------------- //
 export interface CreateSessionResult {
   success: boolean;
-  data?: { sessionId: string; status: string };
+  data?: { sessionId: string; status: string; resumed?: boolean };
   error?: string;
 }
 
 export async function createChatSession(imageOutputMode?: 'export' | 'api', servicePurchaseId?: string): Promise<CreateSessionResult> {
-  const res = await apiPost<{ session_id: string; status: string }>(
+  const res = await apiPost<{ session_id: string; status: string; resumed?: boolean }>(
     '/recommendations/chat/sessions/',
     {
       search_version: 'studio-search-v1',
@@ -279,7 +279,8 @@ export async function createChatSession(imageOutputMode?: 'export' | 'api', serv
     },
   );
   if (res.success && res.data) {
-    return { success: true, data: { sessionId: res.data.session_id, status: res.data.status } };
+    return { success: true, data: { sessionId: res.data.session_id, status: res.data.status,
+      ...(res.data.resumed ? { resumed: true } : {}) } };
   }
   return { success: false, error: res.error || siteText("خطا در ایجاد گفتگو") };
 }
@@ -488,6 +489,7 @@ export interface SessionPayload {
   session_id: string;
   status: string;
   title: string;
+  room_type?: string | null;
   prefs?: { room_type?: string | null };
   turns: SessionTurn[];
   versions?: DesignVersion[];

@@ -1,70 +1,92 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useSiteTranslation } from '@/i18n/siteCopy';
-import { apiGet, apiPost } from '@/utils/apiClient';
-import { BEDROOM_EDIT_CODE, recordCampaignVisit } from '@/analytics/campaignMeasurement';
+import { apiDelete, apiGet, apiPost } from '@/utils/apiClient';
+import { recordCampaignVisit } from '@/analytics/campaignMeasurement';
 import { Button } from '@/components/ui/button';
+import { AuthModal } from '@/components/AuthModal';
+import { campaignCheckout, campaignEndpoint, campaignOrderLabel, campaignOrderLink, campaignRooms,
+  campaignStateCopy, isCampaignRoom, loadCampaignOffer, type CampaignOffer, type CampaignRoom } from '@/services/campaignAdmission';
 import './bedroom-edit-wireframe.css';
 
-type CampaignTerms = {
-  state: 'invited' | 'open' | 'paused' | 'full' | 'ended';
-  capacity: number;
-  remaining: number;
-  can_buy: boolean;
-  waitlist_available: boolean;
-  price_irr: number;
-  initial_designs: number;
-  revisions: number;
-  searches: number;
-  revision_days: number;
-  satisfaction_hours: number;
-  system_warranty_days: number;
-  access_months: number;
-};
-
-const endpoint = '/recommendations/chat/campaigns/' + BEDROOM_EDIT_CODE + '/';
-const checkout = '/studio?view=credits&plan=' + BEDROOM_EDIT_CODE;
-const stateCopy = {
-  invited: 'پذیرش این مرحله با دعوت انجام می‌شود.',
-  open: 'دسترسی زودهنگام فعال است.',
-  paused: 'پذیرش سفارش جدید موقتاً متوقف است.',
-  full: 'ظرفیت این مرحله تکمیل شده است.',
-  ended: 'دورهٔ دسترسی زودهنگام پایان یافته است.',
-};
+type Waitlist = { phone_verified: boolean; subscribed: boolean; room_type: CampaignRoom | null };
+const waitlistEndpoint = campaignEndpoint + 'waitlist/';
 
 export default function BedroomEditPage() {
   const { siteText: copy, siteDirection, siteLocale } = useSiteTranslation();
-  const { isLoggedIn, isInitialized } = useAuth();
-  const [offer, setOffer] = useState<CampaignTerms>();
+  const { isLoggedIn, isInitialized, user, login } = useAuth();
+  const [params] = useSearchParams();
+  const requestedRoom = params.get('room');
+  const [offer, setOffer] = useState<CampaignOffer>();
   const [unavailable, setUnavailable] = useState(false);
   const [email, setEmail] = useState('');
   const [consent, setConsent] = useState(false);
   const [waiting, setWaiting] = useState<'idle' | 'pending' | 'done' | 'error'>('idle');
+  const [waitlist, setWaitlist] = useState<Waitlist>();
+  const [room, setRoom] = useState<CampaignRoom>(isCampaignRoom(requestedRoom) ? requestedRoom : 'bedroom');
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authAttempt, setAuthAttempt] = useState(0);
+  const [phoneMismatch, setPhoneMismatch] = useState(false);
 
   useEffect(() => {
     if (!isInitialized) return;
-    let current = true;
-    setOffer(undefined);
+    const request = new AbortController();
     setUnavailable(false);
-    void apiGet<CampaignTerms>(endpoint, undefined, { skipAuth: !isLoggedIn }).then(result => {
-      if (!current) return;
+    void loadCampaignOffer(request.signal, isLoggedIn).then(result => {
+      if (request.signal.aborted) return;
       setOffer(result.success ? result.data : undefined);
       setUnavailable(!result.success || !result.data);
     });
-    return () => { current = false; };
-  }, [isInitialized, isLoggedIn]);
+    return () => request.abort();
+  }, [isInitialized, isLoggedIn, user?.id, authAttempt, waitlist?.subscribed]);
+
+  useEffect(() => {
+    if (!isInitialized || !isLoggedIn) { setWaitlist(undefined); return; }
+    const request = new AbortController();
+    void apiGet<Waitlist>(waitlistEndpoint, undefined, { signal: request.signal }).then(result => {
+      if (!request.signal.aborted && result.success) setWaitlist(result.data);
+    });
+    return () => request.abort();
+  }, [isInitialized, isLoggedIn, user?.id, authAttempt]);
+
+  useEffect(() => {
+    if (offer?.waitlist_available && location.hash === '#bedroom-waitlist') {
+      document.getElementById('bedroom-waitlist')?.scrollIntoView?.({ block: 'start' });
+    }
+  }, [offer?.waitlist_available, requestedRoom]);
 
   const number = new Intl.NumberFormat(siteLocale());
   const quantity = (amount: number) => number.format(amount);
   const inviteLogin = offer?.state === 'invited' && !isLoggedIn;
+  const forBedroom = !requestedRoom || requestedRoom === 'bedroom';
+  const phoneFlow = !!offer?.admission_active || isCampaignRoom(requestedRoom);
 
   async function joinWaitlist(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!consent || waiting === 'pending') return;
     setWaiting('pending');
-    const result = await apiPost(endpoint + 'waitlist/', { email, consent }, { skipAuth: true });
+    if (phoneFlow) {
+      const visit = await recordCampaignVisit('landing');
+      const result = await apiPost<Waitlist>(waitlistEndpoint, {
+        consent, room_type: room, ...(visit ? { campaign_visit: visit } : {}),
+      });
+      if (result.success && result.data) {
+        setWaitlist(result.data);
+        setConsent(false);
+      }
+      setWaiting(result.success ? 'done' : 'error');
+      return;
+    }
+    const result = await apiPost(waitlistEndpoint, { email, consent }, { skipAuth: true });
     setWaiting(result.success ? 'done' : 'error');
+  }
+
+  async function withdraw() {
+    setWaiting('pending');
+    const result = await apiDelete<Waitlist>(waitlistEndpoint);
+    if (result.success) setWaitlist(result.data);
+    setWaiting(result.success ? 'idle' : 'error');
   }
 
   return <main className="bedroom-edit-wireframe" dir={siteDirection()}>
@@ -98,7 +120,7 @@ export default function BedroomEditPage() {
     <section id="bedroom-package" className="bedroom-edit-package" aria-labelledby="bedroom-package-title">
       <h2 id="bedroom-package-title">{copy('دسترسی زودهنگام طراحی اتاق خواب')}</h2>
       {offer ? <>
-        <p role="status">{copy(stateCopy[offer.state])}</p>
+        <p role="status">{copy(campaignStateCopy[offer.state])}</p>
         <p>{copy('ظرفیت کمپین {{count}} پروژه', { count: quantity(offer.capacity) })}
           {offer.state === 'open' && <>{' · '}{copy('{{count}} جای قابل رزرو', { count: quantity(offer.remaining) })}</>}</p>
         <p className="bedroom-edit-price">{copy('{{price}} تومان', { price: quantity(offer.price_irr / 10) })}</p>
@@ -113,15 +135,40 @@ export default function BedroomEditPage() {
           <li>{copy('{{count}} ماه دسترسی به خروجی پس از تحویل', { count: quantity(offer.access_months) })}</li>
         </ul>
         <p>{copy('خطای فنی از سهمیه کم نمی‌کند. اگر نقص مطابق شرایط ضمانت احراز شود، هما آن را بررسی و بازیابی می‌کند. در صورت رفع‌نشدن نقص پس از بازیابی، هزینهٔ خدمات طبق شرایط مسترد می‌شود.')}</p>
-        {(offer.can_buy || inviteLogin) && <Button asChild>
-          <Link to={checkout}>{copy(inviteLogin ? 'ورود برای بررسی دعوت' : 'طراحی اتاقم رو شروع کنم')}</Link>
+        {isLoggedIn && offer.order && <Button asChild>
+          <Link to={campaignOrderLink(offer.order)}>{copy(campaignOrderLabel(offer.order))}</Link>
         </Button>}
-        {offer.state === 'open' && !offer.can_buy && <p>{copy('خرید فعلاً در دسترس نیست.')}</p>}
+        {!offer.order && forBedroom && (offer.can_buy || inviteLogin) && <Button asChild>
+          <Link to={campaignCheckout}>{copy(inviteLogin ? 'ورود برای بررسی دعوت' : 'طراحی اتاقم رو شروع کنم')}</Link>
+        </Button>}
+        {offer.invitation === 'expired' && !offer.order && <p>{copy('مهلت دعوتت گذشته است. درخواستت در فهرست انتظار باقی می‌ماند.')}</p>}
+        {offer.state === 'open' && !offer.can_buy && !offer.order && <p>{copy('خرید فعلاً در دسترس نیست.')}</p>}
       </> : <p role="status">{copy(unavailable ? 'اطلاعات بسته فعلاً در دسترس نیست.' : 'در حال دریافت شرایط بسته…')}</p>}
     </section>
-    {offer?.waitlist_available && <section aria-labelledby="bedroom-waitlist">
+    {(offer?.waitlist_available || waitlist?.subscribed) && <section aria-labelledby="bedroom-waitlist">
       <h2 id="bedroom-waitlist">{copy('فهرست انتظار')}</h2>
-      {waiting === 'done' ? <p role="status">{copy('درخواست فهرست انتظار ثبت شد.')}</p> : <form onSubmit={joinWaitlist}>
+      {phoneFlow ? waitlist?.subscribed ? <div>
+        <p role="status">{copy('درخواست فهرست انتظار ثبت شد.')} {' '}
+          {copy(campaignRooms.find(([id]) => id === waitlist.room_type)?.[1] ?? '')}</p>
+        <Button type="button" variant="outline" disabled={waiting === 'pending'} onClick={() => { void withdraw(); }}>
+          {copy('لغو رضایت تماس')}
+        </Button>
+      </div> : <form onSubmit={joinWaitlist}>
+        <label htmlFor="bedroom-room">{copy('نوع فضا')}</label>
+        <select id="bedroom-room" value={room} onChange={event => {
+          if (isCampaignRoom(event.target.value)) setRoom(event.target.value);
+        }}>
+          {campaignRooms.map(([id, label]) => <option value={id} key={id}>{copy(label)}</option>)}
+        </select>
+        <label className="bedroom-edit-consent">
+          <input type="checkbox" required checked={consent} onChange={event => setConsent(event.target.checked)} />
+          {copy('موافقم هما فقط دربارهٔ دسترسی طراحی این فضا با من تماس بگیرد.')}
+        </label>
+        {waitlist?.phone_verified
+          ? <Button type="submit" disabled={!consent || waiting === 'pending'}>{copy('ثبت در فهرست انتظار')}</Button>
+          : <Button type="button" onClick={() => { setPhoneMismatch(false); setAuthOpen(true); }}>{copy('تأیید شمارهٔ همراه')}</Button>}
+        {phoneMismatch && <p role="alert">{copy('شمارهٔ همراه همین حساب را تأیید کن.')}</p>}
+      </form> : waiting === 'done' ? <p role="status">{copy('درخواست فهرست انتظار ثبت شد.')}</p> : <form onSubmit={joinWaitlist}>
         <label htmlFor="bedroom-email">{copy('ایمیل')}</label>
         <input id="bedroom-email" type="email" autoComplete="email" maxLength={254} required
           value={email} onChange={event => setEmail(event.target.value)} />
@@ -130,9 +177,15 @@ export default function BedroomEditPage() {
           {copy('موافقم هما فقط دربارهٔ پذیرش همین کمپین با من تماس بگیرد.')}
         </label>
         <Button type="submit" disabled={!consent || waiting === 'pending'}>{copy('ثبت در فهرست انتظار')}</Button>
-        {waiting === 'error' && <p role="alert">{copy('ثبت انجام نشد. دوباره تلاش کن.')}</p>}
       </form>}
+      {waiting === 'error' && <p role="alert">{copy('تغییر فهرست انتظار ثبت نشد. دوباره تلاش کن.')}</p>}
     </section>}
+    <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} verifyPhone editorial
+      onSuccess={(account, tokens) => {
+        if (user && account.id !== user.id) setPhoneMismatch(true);
+        else { login(account, tokens); setAuthAttempt(attempt => attempt + 1); }
+        setAuthOpen(false);
+      }} />
     <section aria-labelledby="bedroom-support">
       <h2 id="bedroom-support">{copy('راهنما و پشتیبانی')}</h2>
       <p><Link to="/support">{copy('راهنمای پشتیبانی هما')}</Link>{' · '}

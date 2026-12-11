@@ -19,6 +19,8 @@ export type StudioSubmission = { accepted: boolean; busy: boolean; error: string
 type Props = {
   introduction?: ReactNode;
   editorial?: boolean;
+  bedroomPackage?: boolean;
+  draftScope?: string;
   requiresSignIn?: boolean;
   accountId?: string;
   onStartAnalysis?: (payload: HomaIntakePayload) => void;
@@ -42,22 +44,23 @@ const suggestions = ['نور گرم‌تر بشه', 'چیدمان بهتر بش�
 export function StudioHomeIntake(props: Props) {
   const { siteText: copy } = useSiteTranslation();
   const [restored, setRestored] = useState<StudioDraft | null>();
+  const persistDraft = props.editorial || !!props.draftScope;
   useEffect(() => {
-    if (!props.editorial) return;
+    if (!persistDraft) return;
     let active = true;
-    void restoreStudioDraft().then(draft => { if (active) setRestored(draft); });
+    void restoreStudioDraft(props.draftScope).then(draft => { if (active) setRestored(draft); });
     return () => { active = false; };
-  }, [props.editorial]);
-  if (props.editorial && restored === undefined) return <main className="shi-draft-loading" role="status">{copy('در حال بررسی پیش‌نویس…')}</main>;
+  }, [persistDraft, props.draftScope]);
+  if (persistDraft && restored === undefined) return <main className="shi-draft-loading" role="status">{copy('در حال بررسی پیش‌نویس…')}</main>;
   return <StudioHomeIntakeForm {...props} restored={restored} />;
 }
 
-function StudioHomeIntakeForm({ introduction, editorial = false, requiresSignIn, accountId, onStartAnalysis, submission, submitting, onEditSubmission, restored }: Props & { restored?: StudioDraft | null }) {
+function StudioHomeIntakeForm({ introduction, editorial = false, requiresSignIn, accountId, onStartAnalysis, submission, submitting, onEditSubmission, restored, bedroomPackage, draftScope }: Props & { restored?: StudioDraft | null }) {
   const { siteText: copy, siteDirection, siteLocale } = useSiteTranslation();
   const flow = useIntakeFlow(restored?.photo, restored?.note);
   const navigate = useNavigate();
   const [step, setStep] = useState<Step>(restored?.step ?? 1);
-  const [intent, setIntent] = useState(0);
+  const [intent, setIntent] = useState(restored?.intent ?? 0);
   const [preserved, setPreserved] = useState(restored?.preserved ?? '');
   const [budget, setBudget] = useState(restored?.budget ?? '');
   const [draftError, setDraftError] = useState(false);
@@ -87,19 +90,20 @@ function StudioHomeIntakeForm({ introduction, editorial = false, requiresSignIn,
   const Back = rtl ? ArrowRight : ArrowLeft;
   const number = new Intl.NumberFormat(siteLocale());
   const photo = flow.image;
+  const persistDraft = editorial || !!draftScope;
 
   useEffect(() => {
-    if (!editorial || !photo || photo === restored?.photo) return;
+    if (!persistDraft || !photo || photo === restored?.photo) return;
     let active = true;
-    void saveStudioDraftPhoto(photo).then(
+    void saveStudioDraftPhoto(photo, draftScope).then(
       () => { if (active) setDraftError(false); },
       () => { if (active) setDraftError(true); },
     );
     return () => { active = false; };
-  }, [editorial, photo, restored?.photo]);
+  }, [persistDraft, photo, draftScope, restored?.photo]);
   useEffect(() => {
-    if (editorial && photo && !saveStudioDraftFields({ step, note: flow.note, budget, preserved })) setDraftError(true);
-  }, [editorial, photo, step, flow.note, budget, preserved]);
+    if (persistDraft && photo && !saveStudioDraftFields({ step, note: flow.note, budget, preserved, intent }, draftScope)) setDraftError(true);
+  }, [persistDraft, photo, step, flow.note, budget, preserved, intent, draftScope]);
 
   useEffect(() => {
     if (previousStep.current !== step) {
@@ -191,7 +195,7 @@ function StudioHomeIntakeForm({ introduction, editorial = false, requiresSignIn,
         <div className="shi-links">
           {introduction}
           <Link to="/studio/projects">{copy('طراحی‌های من')}</Link>
-          <a href="/studio?view=credits" target="_blank" rel="noopener">{copy('خرید اعتبار طراحی')}</a>
+          {!bedroomPackage && <a href="/studio?view=credits" target="_blank" rel="noopener">{copy('خرید اعتبار طراحی')}</a>}
         </div>
       </div>}
       <div className="shi-layout" data-step={step}>
@@ -202,7 +206,8 @@ function StudioHomeIntakeForm({ introduction, editorial = false, requiresSignIn,
             <span>{copy(['عکس فضا', 'خواسته و محدودیت‌ها', 'مرور و شروع'][step - 1])}</span>
           </div>}
           <h1 id="shi-title" tabIndex={-1} ref={heading}>{copy((editorial ? editorialTitles : titles)[step - 1])}</h1>
-          {editorial && draftError && <p className="shi-note" role="status">{copy('پیش‌نویس توی این مرورگر ذخیره نشد. برای ادامه صفحه رو باز نگه دار.')}</p>}
+          {bedroomPackage && <p className="shi-note">{copy('طراحی اتاق خواب')} · The Bedroom Edit</p>}
+          {persistDraft && draftError && <p className="shi-note" role="status">{copy('پیش‌نویس توی این مرورگر ذخیره نشد. برای ادامه صفحه رو باز نگه دار.')}</p>}
           {step === 1 && <>
             <p className="shi-description">{copy('یه عکس از اتاقت انتخاب کن. هما با همین عکس شروع می‌کنه.')}</p>
             {editorial && !photo && <button type="button" className="sf-collage" onClick={() => openPicker('gallery')}
@@ -219,11 +224,12 @@ function StudioHomeIntakeForm({ introduction, editorial = false, requiresSignIn,
                 <Camera size={17} aria-hidden="true" />{copy('گرفتن عکس با دوربین')}
               </button>}
               {editorial && photo && <button type="button" className="shi-text-button" disabled={flow.preparing} onClick={() => {
-                void clearStudioDraft();
+                void clearStudioDraft(draftScope);
                 flow.removeImage();
                 flow.setNote('');
                 setPreserved('');
                 setBudget('');
+                setIntent(0);
                 setEditing(false);
                 setDraftError(false);
               }}>{copy('حذف پیش‌نویس')}</button>}
@@ -285,7 +291,7 @@ function StudioHomeIntakeForm({ introduction, editorial = false, requiresSignIn,
                   <button type="button" className="shi-text-button" onClick={() => setCreditAttempt(value => value + 1)}>{copy('تلاش دوباره')}</button></>
                 : <p role="status">{copy(!credit ? 'در حال بررسی اعتبار…' : credit.gift ? 'این طراحی با اعتبار هدیه انجام می‌شه.'
                   : credit.can_start ? credit.service_package ? 'طراحی اولیه در بستهٔ خریداری‌شده قرار دارد.' : 'برای شروع یک اعتبار طراحی مصرف می‌شه.' : 'اعتبار کافی برای شروع طراحی نداری.')}</p>}
-              {credit?.can_start === false && <Link to="/studio?view=credits" target="_blank" rel="noopener" className="shi-text-button">
+              {!bedroomPackage && credit?.can_start === false && <Link to="/studio?view=credits" target="_blank" rel="noopener" className="shi-text-button">
                 {copy('خرید اعتبار طراحی')}
               </Link>}
             </div>

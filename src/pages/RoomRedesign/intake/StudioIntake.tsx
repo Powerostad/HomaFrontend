@@ -24,6 +24,8 @@ type StudioIntakeProps = {
   requiresSignIn?: boolean;
   homeFlow?: boolean;
   editorial?: boolean;
+  bedroomPackage?: boolean;
+  draftScope?: string;
   accountId?: string;
   submission?: StudioSubmission | null;
   submitting?: boolean;

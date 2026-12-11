@@ -53,6 +53,7 @@ type AuthStep = "account-phone" | "phone" | "otp" | "password" | "login" | "set-
 
 interface AuthModalProps {
   editorial?: boolean;
+  verifyPhone?: boolean;
   resumeDesign?: boolean;
   isOpen: boolean;
   onClose: () => void;
@@ -63,7 +64,7 @@ interface AuthModalProps {
 // Component
 // =============================================================================
 
-export function AuthModal({ isOpen, onClose, onSuccess, editorial, resumeDesign }: AuthModalProps) {
+export function AuthModal({ isOpen, onClose, onSuccess, editorial, resumeDesign, verifyPhone }: AuthModalProps) {
   const { siteText, siteValue, siteDirection } = useSiteTranslation();
   const { t } = useTranslation();
   const fieldId = React.useId();
@@ -73,7 +74,7 @@ export function AuthModal({ isOpen, onClose, onSuccess, editorial, resumeDesign 
   const [termsError, setTermsError] = useState(false);
 
   // Auth mode from environment variable
-  const authMode = appConfig.authMode;
+  const authMode = verifyPhone ? 'otp' : appConfig.authMode;
 
   // Form state
   const [step, setStep] = useState<AuthStep>("phone");
@@ -722,7 +723,7 @@ export function AuthModal({ isOpen, onClose, onSuccess, editorial, resumeDesign 
 
   if (!isOpen) return null;
 
-  const chooseMethod = editorial && (step === 'phone' || step === 'password');
+  const chooseMethod = editorial && !verifyPhone && (step === 'phone' || step === 'password');
   const description = step === 'phone'
     ? siteText(resumeDesign ? 'برای ادامهٔ همین طراحی، شمارهٔ موبایلت رو وارد کن.' : 'شمارهٔ موبایلت رو وارد کن تا به طرح‌هات دسترسی داشته باشی.')
     : null;
@@ -870,7 +871,7 @@ export function AuthModal({ isOpen, onClose, onSuccess, editorial, resumeDesign 
                   </button>
 
                   {/* Password Login Link */}
-                  {!editorial && <div className="text-center pt-2">
+                  {!editorial && !verifyPhone && <div className="text-center pt-2">
                     <button
                       type="button"
                       onClick={handleGoToPasswordLogin}
@@ -1677,7 +1678,7 @@ export function AuthModal({ isOpen, onClose, onSuccess, editorial, resumeDesign 
               ))}
             </div>
 
-            {(step === 'phone' || step === 'password' || step === 'login') && (
+            {!verifyPhone && (step === 'phone' || step === 'password' || step === 'login') && (
               <div className="mt-6">
                 <GoogleSignIn unavailableLabel={editorial ? siteText('ورود با گوگل فعلاً در دسترس نیست.') : undefined}
                   disabled={isLoading || (!!editorial && !acceptedTerms)} onBusyChange={setIsLoading} onSuccess={(user, tokens) => {

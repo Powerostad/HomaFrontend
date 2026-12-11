@@ -5,10 +5,11 @@ import { Button } from '@/components/ui/button';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { BEDROOM_EDIT_CODE, BEDROOM_EDIT_PATH, recordCampaignVisit } from '@/analytics/campaignMeasurement';
 import { apiGet, apiPost } from '@/utils/apiClient';
+import { campaignOrderLabel, campaignOrderLink, type CampaignOrder } from '@/services/campaignAdmission';
 import './studio-credit-purchase.css';
 
 const endpoint = '/payments/zibal';
-type Offer = { code: string; price_irr: number; credits: number; balance: number; service_package?: boolean };
+type Offer = { code: string; price_irr: number; credits: number; balance: number; service_package?: boolean; order?: CampaignOrder };
 type Receipt = {
   status: string;
   service?: string;
@@ -18,8 +19,10 @@ type Receipt = {
   price_irr?: number;
   reference?: string | null;
   paid_at?: string | null;
+  payment_url?: string;
 };
 type Payment = { payment_url?: string; purchase_id?: string };
+const zibalPaymentUrl = /^https:\/\/gateway\.zibal\.ir\/start\/[1-9][0-9]{0,19}$/;
 
 export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false }: {
   fullPage?: boolean;
@@ -40,6 +43,7 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
   const statusPath = purchaseId && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(purchaseId)
     ? receiptEndpoint + '/status/' + purchaseId + '/' : null;
   const canRetryReceipt = receiptEndpoint === endpoint && !!statusPath && receipt?.status === 'pending';
+  const resumePayment = canRetryReceipt && receipt?.payment_url && zibalPaymentUrl.test(receipt.payment_url) ? receipt.payment_url : null;
   const refunded = receipt?.service === 'refunded';
   const paid = receipt?.status === 'paid' && !refunded;
   const studioDestination = receipt?.service && purchaseId
@@ -101,7 +105,7 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
       setParams({ paymentGateway: 'zibal', creditPurchase: result.data.purchase_id });
       return;
     }
-    if (!result.data?.payment_url || !/^https:\/\/gateway\.zibal\.ir\/start\/[1-9][0-9]{0,19}$/.test(result.data.payment_url)) {
+    if (!result.data?.payment_url || !zibalPaymentUrl.test(result.data.payment_url)) {
       pending.current = false;
       setPaying(false);
       if (result.statusCode === 409) {
@@ -173,6 +177,7 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
               </Link>
             </Button>
           )}
+          {resumePayment && <p><a href={resumePayment}>{copy('ادامهٔ همین پرداخت')}</a></p>}
         </>
       ) : offer ? (
         <>
@@ -183,9 +188,11 @@ export function StudioCreditPurchase({ fullPage = false, requiresSignIn = false 
             {!offer.service_package && <div><dt>{copy('موجودی اعتبار')}</dt><dd>{copy('{{count}} اعتبار', { count: number.format(offer.balance) })}</dd></div>}
             <div><dt>{copy('مبلغ قابل پرداخت')}</dt><dd className="scp-price">{formatPrice(offer.price_irr)}</dd></div>
           </dl>
-          <Button type="button" className="scp-action" onClick={buy} disabled={paying}>
+          {offer.order ? <Button asChild className="scp-action">
+            <Link to={campaignOrderLink(offer.order)}>{copy(campaignOrderLabel(offer.order))}</Link>
+          </Button> : <Button type="button" className="scp-action" onClick={buy} disabled={paying}>
             {copy(paying ? 'در حال اتصال به درگاه…' : 'پرداخت با زیبال')} <Next size={16} aria-hidden="true" />
-          </Button>
+          </Button>}
         </>
       ) : <div>
         <p role="status" className="scp-muted">{copy(loadingOffer ? 'در حال دریافت بستهٔ طراحی…' :

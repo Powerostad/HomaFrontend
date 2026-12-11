@@ -4,6 +4,7 @@ import { HomeMarketJourney } from './HomeMarketJourney';
 import { useTranslation } from 'react-i18next';
 import { HomeFaq } from './HomeFaq';
 import { HomeBenefits } from './HomeBenefits';
+import { HomeBedroomEdit } from './HomeBedroomEdit';
 import { HomeHero } from './HomeHero';
 
 import { HomeShoppingPreview } from './HomeShoppingPreview';
@@ -66,6 +67,7 @@ export function HomeScrollExperience({ onStudioStart }: { onStudioStart?: () => 
   return <div className="hs-page">
     <HomeHero onStudioStart={onStudioStart} />
     <HomeBenefits onStudioStart={onStudioStart} />
+    <HomeBedroomEdit />
 
     <HomeShoppingPreview />
 

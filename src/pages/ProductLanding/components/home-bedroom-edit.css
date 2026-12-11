@@ -1,0 +1,20 @@
+.home-bedroom-edit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  width: min(100% - 2.5rem, 76rem);
+  margin: 0 auto clamp(3rem, 7vw, 6rem);
+  padding-block: clamp(1.25rem, 3vw, 2rem);
+  border-block: 1px solid var(--color-border);
+  color: var(--color-content-primary);
+}
+
+.home-bedroom-edit h2 { font-size: clamp(1.25rem, 2.7vw, 2rem); margin-block: .35rem; }
+.home-bedroom-name { font-size: .88rem; font-weight: 600; }
+.home-bedroom-links { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+.home-bedroom-links a { text-decoration: underline; text-underline-offset: .3em; }
+
+@media (max-width: 700px) {
+  .home-bedroom-edit { align-items: start; flex-direction: column; }
+}

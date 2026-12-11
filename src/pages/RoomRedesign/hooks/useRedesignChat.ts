@@ -80,7 +80,7 @@ export function useRedesignChat(path?: string, servicePurchaseId?: string) {
     setChipGroups(rebuilt.chipGroups);
     setCurrentExecution(data.current_execution || null);
     setServicePackage(data.service_package);
-    setProjectRoom(data.prefs?.room_type ?? null);
+    setProjectRoom(data.room_type ?? data.prefs?.room_type ?? null);
     setAnalysisPreview(data.analysis_preview || null);
     setConceptPreview(data.concept_preview?.url || null);
     setCurrentBaseVersionId(data.current_base_version_id || 'original');
@@ -346,6 +346,12 @@ export function useRedesignChat(path?: string, servicePurchaseId?: string) {
       if (creating !== generation.current) return false;
       if (!created.success || !created.data) { setError(created.error || siteText("خطا در ایجاد گفتگو")); setStatus('error'); locked.current = false; return false; }
       sid = created.data.sessionId; sidRef.current = sid; setSessionId(sid);
+      if (created.data.resumed) {
+        setTurnAccepted(true);
+        setStatus('idle');
+        locked.current = false;
+        return true;
+      }
     }
     const { imageOutputMode: _imageOutputMode, ...turnArgs } = args;
     const baseVersionId = args.baseVersionId ??
