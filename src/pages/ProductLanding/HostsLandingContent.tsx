@@ -6,7 +6,10 @@ import { AudienceNavigation } from './components/AudienceNavigation';
 import { RoomEntrySection } from './components/RoomEntrySection';
 import './components/studio-landing.css';
 
-/** Provider-free content also used by the public HTML renderer. */
+/** Provider-free content also used by the public HTML renderer.
+ * The canvas for this component is at tempo/designs/design-system/public-editorial/index.canvas.tsx.
+ * If you adjust it, keep that canvas and its asset declaration in sync.
+ */
 export function HostsLandingContent() {
   const { siteText: copy, siteDirection } = useSiteTranslation();
   return <div className="hosts-landing" dir={siteDirection()}>

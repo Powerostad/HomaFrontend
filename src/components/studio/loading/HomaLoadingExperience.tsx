@@ -43,6 +43,7 @@ function Moodboard({ active }: { active: boolean }) {
 }
 
 /** Production job shell. Timers rotate inspiration, never complete work or fabricate analysis. */
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function HomaLoadingExperience(props: HomaLoadingProps) {
   return <LoadingJob key={props.jobId} {...props} />;
 }

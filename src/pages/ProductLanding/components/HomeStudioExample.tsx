@@ -6,6 +6,10 @@ import { useSiteTranslation } from '@/i18n/siteCopy';
 import { designShopProducts, featuredDesignShopProducts } from './designShopSample';
 import './home-studio-example.css';
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/public-editorial/index.canvas.tsx.
+ * If you adjust it, keep that canvas and its asset declaration in sync.
+ */
 export function HomeStudioExample(_props: { onStudioStart?: () => void }) {
   const { siteText: t, siteDirection, siteLocale } = useSiteTranslation();
   const [preview, setPreview] = useState<{ id: typeof featuredDesignShopProducts[number]['id']; pinned: boolean } | null>(null);

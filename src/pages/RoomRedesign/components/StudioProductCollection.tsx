@@ -6,6 +6,10 @@ import { useTranslation } from 'react-i18next';
 import type { BackendProduct, ExecutionPlan } from '../services/redesignChatService';
 import { StudioProductCard } from './StudioProductCard';
 
+/**
+ * Studio Results design-system canvas: tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep the component example and asset declaration in sync with this source.
+ */
 export function StudioProductCollection({ items, busy, onPreview }: {
   items: ExecutionPlan['purchases']; busy: boolean; onPreview: (itemId: string, productId: number, variantId?: number | null, placementId?: string | null) => void;
 }) {

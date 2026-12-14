@@ -2,6 +2,7 @@ import { ScanLine } from 'lucide-react';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 
 /** A real pending state: no estimated percentages or invented room findings. */
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function InitialAnalysisLoading() {
   const { siteText: copy } = useSiteTranslation();
   return <section className="studio-initial-loading" aria-labelledby="studio-initial-title" aria-busy="true">

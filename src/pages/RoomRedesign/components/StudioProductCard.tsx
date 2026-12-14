@@ -8,6 +8,10 @@ import type { BackendProduct } from '../services/redesignChatService';
 import { MessageText } from './ConversationPanel';
 
 /** One catalogue presentation for the selected product and its alternatives. */
+/**
+ * Studio Results design-system canvas: tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep the component example and asset declaration in sync with this source.
+ */
 export function StudioProductCard({ product, busy, onPreview, compact = false, rank }: {
   product: BackendProduct; busy: boolean; onPreview: () => void; compact?: boolean; rank?: number;
 }) {

@@ -13,6 +13,7 @@ interface Props {
   note: string; onNoteChange: (value: string) => void; onSubmit: () => void;
   preferences: Preferences; onPreferencesChange: (value: Preferences) => void;
 }
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function PhotoReviewContextScreen(p: Props) {
   const { siteValue } = useSiteTranslation();
   const { t, i18n } = useTranslation();

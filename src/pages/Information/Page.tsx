@@ -8,6 +8,10 @@ interface InformationContent {
   sections: { title: string; paragraphs: string[] }[];
 }
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/public-editorial/index.canvas.tsx.
+ * If you adjust it, keep that canvas and its asset declaration in sync.
+ */
 export function InformationPage({ page }: { page: PageId }) {
   const { t, i18n } = useTranslation('information');
   const language = i18n.language.startsWith('en') ? 'en' : 'fa';

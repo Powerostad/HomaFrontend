@@ -49,6 +49,10 @@ function RoomComparison({ example }: { example: Example }) {
   );
 }
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/public-editorial/index.canvas.tsx.
+ * If you adjust it, keep that canvas and its asset declaration in sync.
+ */
 export function HomeDesignChoices({ onStudioStart }: { onStudioStart?: () => void }) {
   const { t, i18n } = useTranslation();
   const [active, setActive] = useState(0);

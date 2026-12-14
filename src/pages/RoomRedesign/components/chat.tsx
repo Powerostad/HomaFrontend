@@ -72,6 +72,11 @@ function ChipIcon({ name, color, size = 14 }: { name?: string; color: string; si
 }
 
 // ── HeaderBadge ─────────────────────────────────────────────────────
+/**
+ * The canvas for this component is at tempo/designs/design-system/identity-status/index.canvas.tsx.
+ * If you adjust this component in any way, ensure the canvas and its asset
+ * declaration stay consistent.
+ */
 export function HeaderBadge({ tint = RD.green, icon: Icon = Sparkles }: { tint?: string; icon?: LucideIcon }) {
   return (
     <span
@@ -93,6 +98,11 @@ export function SheetHandle() {
 }
 
 // ── HomaAvatar (assistant identity mark — consistent with desktop) ──
+/**
+ * The canvas for this component is at tempo/designs/design-system/identity-status/index.canvas.tsx.
+ * If you adjust this component in any way, ensure the canvas and its asset
+ * declaration stay consistent.
+ */
 export function HomaAvatar({ size = AVATAR_SIZE }: { size?: number }) {
   return (
     <span
@@ -230,6 +240,7 @@ const EVENT_STYLE: Record<ChatEventKind, { bg: string; border: string; text: str
   error: { bg: RD.dangerBg, border: 'rgba(93,13,2,0.20)', text: RD.danger, icon: AlertCircle },
 };
 
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function SystemEvent({ message }: { message: ChatMessage }) {
   const { siteValue, siteDirection } = useSiteTranslation();
   const s = EVENT_STYLE[message.eventKind ?? 'info'];
@@ -258,6 +269,7 @@ export function SystemEvent({ message }: { message: ChatMessage }) {
 // ── ChatBubble (standalone single message — used by the Preview panel) ─
 // A convenience wrapper that renders one message in the correct register:
 // user bubble, system event, or a one-message هما run (avatar + header).
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function ChatBubble({ message }: { message: ChatMessage }) {
   if (message.role === 'user') return <UserBubble message={message} />;
   if (message.kind === 'event') return <SystemEvent message={message} />;
@@ -266,6 +278,11 @@ export function ChatBubble({ message }: { message: ChatMessage }) {
 }
 
 // ── Chip ────────────────────────────────────────────────────────────
+/**
+ * The canvas for this component is at tempo/designs/design-system/identity-status/index.canvas.tsx.
+ * If you adjust this component in any way, ensure the canvas and its asset
+ * declaration stay consistent.
+ */
 export function Chip({
   chip,
   selected = false,
@@ -309,6 +326,11 @@ export function Chip({
 }
 
 // ── ChipRow (question + scroll row or 2-col grid; staggered entrance) ─
+/**
+ * The canvas for this component is at tempo/designs/design-system/identity-status/index.canvas.tsx.
+ * If you adjust this component in any way, ensure the canvas and its asset
+ * declaration stay consistent.
+ */
 export function ChipRow({
   group,
   selectedId,
@@ -368,6 +390,7 @@ export function inputPlaceholder(busy: boolean, rendering: boolean): string {
 // ── MessageInput ────────────────────────────────────────────────────
 // While هما is working (`disabled`) the field is locked and the send button
 // dimmed — the user can't fire a second request mid-generation.
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function MessageInput({
   placeholder,
   value,
@@ -429,6 +452,7 @@ export function MessageInput({
 
 // ── TypingDots (هما is composing) ───────────────────────────────────
 // Inner pill only; the avatar/column is supplied by the AssistantRun wrapper.
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function TypingDots() {
   const { siteValue, siteText } = useSiteTranslation();
   return (
@@ -456,6 +480,7 @@ export function TypingDots() {
 // spinning mark + animated label + shimmer bar so the user knows an image is
 // being built and the conversation is paused. Inner pill only; the avatar/column
 // comes from the AssistantRun wrapper.
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function RenderingIndicator() {
   const { siteText } = useSiteTranslation();
   return (
@@ -507,6 +532,7 @@ function FindingRow({ finding }: { finding: RoomFinding }) {
   );
 }
 
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function FindingsList({ findings }: { findings: RoomFinding[] }) {
   const { siteValue, siteText } = useSiteTranslation();
   if (findings.length === 0) return null;
@@ -539,6 +565,7 @@ export function FindingsList({ findings }: { findings: RoomFinding[] }) {
 // a هما-styled card (current ! / ✓ symbols) anchored to the first turn — NOT a
 // block that trails the latest message every turn. Avatar/column comes from the
 // AssistantRun it is injected into.
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function FindingsMessage({ findings }: { findings: RoomFinding[] }) {
   if (findings.length === 0) return null;
   return (
@@ -585,6 +612,7 @@ function groupMessages(msgs: ChatMessage[]): GroupedItem[] {
 // messages → typing/rendering indicator → chip questions → scroll anchor.
 // Layout shells (sheet vs sidebar) and the message input stay per-surface;
 // everything inside the scroll region lives here so a fix lands once.
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function ChatThread({
   messages,
   chipGroups,

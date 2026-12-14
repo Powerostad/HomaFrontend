@@ -1,3 +1,4 @@
+/** The canvas for this component is at tempo/designs/design-system/public-editorial/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function StylePhoto({ row, col, label, className = '' }: { row: number; col: number; label: string; className?: string }) {
   // Crop one shared contact sheet without stretching rooms in portrait panels.
   return <svg role="img" aria-label={label} className={`studio-mood-photo ${className}`}

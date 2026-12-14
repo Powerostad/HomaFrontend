@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /** Renew an expired signed URL once; never re-run image generation. */
+/**
+ * Studio Results design-system canvas: tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep the component example and asset declaration in sync with this source.
+ */
 export function StudioImage({ image, versionKey, alt, onRefresh }: {
   image: string; versionKey: string; alt: string; onRefresh: () => void;
 }) {

@@ -4,6 +4,9 @@ import { ArrowLeft, Menu, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { languages, updateDocumentLanguage } from '@/i18n/config';
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/app-shell/index.canvas.tsx. If you adjust this component in any way, ensure the canvas and its asset declaration stay consistent.
+ */
 export function HomeNavigation({ utilities }: { utilities?: ReactNode }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);

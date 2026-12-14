@@ -37,6 +37,10 @@ type Phase = 'analysis' | 'recommendations' | 'basket';
 
 const FONT = 'var(--font-family-vazirmatn)';
 
+/**
+ * The Studio Results canvas is at tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep its result shell and asset preview in sync with this component.
+ */
 export function StudioResultView({ state, conversation, journey, onJourneyPhaseChange, preview }: {
   state: StudioResultViewState;
   conversation?: StudioResultConversation;

@@ -13,6 +13,11 @@ interface ZoomParallaxProps {
   images: Image[];
 }
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/content-and-data/index.canvas.tsx.
+ * If you adjust this component in any way, ensure the canvas and its asset
+ * declaration stay consistent.
+ */
 export function ZoomParallax({ images }: ZoomParallaxProps) {
   const container = useRef<HTMLDivElement>(null);
   // Default to desktop scale (2) to prevent hydration mismatch

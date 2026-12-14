@@ -6,6 +6,7 @@ import type { AnalysisPreview } from '../services/discoveryReview';
 import { journeySeen, markJourneyPending, prepareResultImages } from '../services/resultJourney';
 
 /** Existing job owner and route remain unchanged; presentation only. */
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function StudioDiscovery({ plan, analysisPreview, originalImage, sessionId, busy, error,
   resultAvailable, conceptImage, autoRevealImage, onRetry, onComplete, onNew, onDiscuss, panel, tools, stage, stageKey }: {
   plan: ExecutionPlan | null; originalImage: string | null; sessionId: string | null; busy: boolean; error: string | null;

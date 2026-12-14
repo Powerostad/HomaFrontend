@@ -10,6 +10,10 @@ import { useSiteTranslation } from '@/i18n/siteCopy';
 import { Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/navigation/index.canvas.tsx. If you adjust this component in any way, ensure the canvas and its asset declaration stay consistent.
+ */
+
 interface LanguageSwitcherProps {
   variant?: 'default' | 'compact' | 'full';
   className?: string;

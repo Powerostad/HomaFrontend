@@ -12,6 +12,10 @@ const slides = [
   { key: 'cabin', image: '/images/home-hero/cabin-after.webp', before: '/images/home-hero/cabin-before.webp', href: '/hosts' },
 ];
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/public-editorial/index.canvas.tsx.
+ * If you adjust it, keep that canvas and its asset declaration in sync.
+ */
 export function HomeHero({ onStudioStart }: { onStudioStart?: () => void }) {
   const { t, i18n } = useTranslation();
   const [index, setIndex] = useState(0);

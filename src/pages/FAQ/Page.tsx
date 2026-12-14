@@ -86,6 +86,10 @@ function FAQAccordion({ item, isOpen, onToggle, staticDocument = false }: { item
   );
 }
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/public-editorial/index.canvas.tsx.
+ * If you adjust it, keep that canvas and its asset declaration in sync.
+ */
 export function FAQPage({ staticDocument = false }: { staticDocument?: boolean } = {}) {
   const { siteValue, siteText, siteDirection } = useSiteTranslation();
   useSeo({

@@ -10,6 +10,7 @@ import type { UseIntakeFlow } from './useIntakeFlow';
 type Preferences = NonNullable<HomaIntakePayload['prefsUpdate']>;
 
 /** Optional help edits the same draft. Finishing never submits or starts analysis. */
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function IntakeGuide({ flow, preferences, update }: { flow:UseIntakeFlow; preferences:Preferences; update:(part:Partial<Preferences>) => void }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);

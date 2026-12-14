@@ -16,6 +16,7 @@ export interface PhotoTipsBottomSheetProps {
   onClose: () => void;
 }
 
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function PhotoTipsBottomSheet({ open, onClose }: PhotoTipsBottomSheetProps): JSX.Element {
   const { siteValue, siteDirection } = useSiteTranslation();
   const reduce = useReducedMotion();

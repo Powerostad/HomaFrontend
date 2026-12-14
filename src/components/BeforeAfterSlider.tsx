@@ -19,6 +19,11 @@ interface BeforeAfterSliderProps {
   label?: string;
 }
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/content-and-data/index.canvas.tsx.
+ * If you adjust this component in any way, ensure the canvas and its asset
+ * declaration stay consistent.
+ */
 export function BeforeAfterSlider({ beforeImage, afterImage, className = '', priority = false, lazy = false, mobileVariant = true, initialPosition = 35, beforeAlt, afterAlt, label }: BeforeAfterSliderProps) {
   const { t } = useTranslation();
   const [sliderPosition, setSliderPosition] = useState(initialPosition);

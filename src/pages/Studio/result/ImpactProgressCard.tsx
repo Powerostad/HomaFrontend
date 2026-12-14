@@ -18,6 +18,10 @@ function getScoreColor(score: number) {
   return 'var(--color-feedback-error)';
 }
 
+/**
+ * Studio Results design-system canvas: tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep the component example and asset declaration in sync with this source.
+ */
 export function ImpactProgressCard({
   currentScore,
   liveProjectedScore,

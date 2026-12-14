@@ -7,6 +7,10 @@ import { useSiteTranslation } from '@/i18n/siteCopy';
 import type { JourneyFinding } from '../../RoomRedesign/services/resultJourney';
 import './integrated-journey.css';
 
+/**
+ * Studio Results design-system canvas: tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep the ResultReveal example and asset declaration in sync with this source.
+ */
 export function ResultReveal({ before, after, onComplete }: { before: string; after: string; onComplete: () => void }) {
   const { siteText: copy } = useSiteTranslation();
   const [finished, setFinished] = useState(false);
@@ -33,6 +37,10 @@ export function ResultReveal({ before, after, onComplete }: { before: string; af
 }
 
 const labels: Record<string, string> = { keep: 'حفظ', move: 'جابه‌جایی', remove: 'حذف', replace: 'تعویض', add: 'افزودن', restyle: 'بهبود استایل' };
+/**
+ * Studio Results design-system canvas: tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep the AnalysisGuide example and asset declaration in sync with this source.
+ */
 export function AnalysisGuide({ findings, image, onClose, onProduct }: {
   findings: JourneyFinding[]; image: string; onClose: () => void; onProduct?: (key: string) => void;
 }) {

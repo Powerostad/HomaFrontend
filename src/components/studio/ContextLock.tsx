@@ -14,6 +14,7 @@ interface ContextLockProps {
   variant?: 'mobile' | 'desktop';
 }
 
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function ContextLock({
   projectName,
   targetStyle,

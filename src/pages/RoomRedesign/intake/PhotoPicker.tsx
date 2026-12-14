@@ -21,6 +21,7 @@ export interface PhotoPickerProps {
   children: (open: () => void) => ReactNode;
 }
 
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function PhotoPicker({ onPick, disabled, children }: PhotoPickerProps): JSX.Element {
   const { siteValue } = useSiteTranslation();
   const inputRef = useRef<HTMLInputElement>(null);

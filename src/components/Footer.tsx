@@ -4,6 +4,9 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { TrustSeal } from "./TrustSeal";
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/app-shell/index.canvas.tsx. If you adjust this component in any way, ensure the canvas and its asset declaration stay consistent.
+ */
 export function Footer() {
   const { t, i18n } = useTranslation();
   const informationQuery = `?lang=${i18n.language.startsWith('en') ? 'en' : 'fa'}`;

@@ -3,6 +3,9 @@ export interface LogoProps {
   size?: "small" | "medium" | "large";
 }
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/app-shell/index.canvas.tsx. If you adjust this component in any way, ensure the canvas and its asset declaration stay consistent.
+ */
 export function Logo({ color = "white", size = "medium" }: LogoProps) {
   const colorClass = {
     black: "text-foreground",

@@ -13,6 +13,10 @@ interface CompletionChecklistProps {
 }
 
 /** Sourcing choices stay separate from purchasable products and invoice totals. */
+/**
+ * Studio Results design-system canvas: tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep the component example and asset declaration in sync with this source.
+ */
 export function CompletionChecklist({ items, checkedIds, onToggleItem, sessionId }: CompletionChecklistProps) {
   const { siteText, siteValue, siteDirection } = useSiteTranslation();
   const storage = `homa.studio.self-sourcing:${sessionId || 'draft'}`;

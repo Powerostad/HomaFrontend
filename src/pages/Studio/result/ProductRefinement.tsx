@@ -8,6 +8,10 @@ import type { Product } from '../components/ProductDetailSheet';
 export type RefineProduct = (product: Product, text: string) => Promise<boolean>;
 
 /** No request is made until the user explicitly submits a non-empty message. */
+/**
+ * Studio Results design-system canvas: tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep the component example and asset declaration in sync with this source.
+ */
 export function ProductRefinement({ product, busy, onSubmit }: { product: Product; busy: boolean; onSubmit: RefineProduct }) {
   const { t, i18n } = useTranslation();
   const id = useId();

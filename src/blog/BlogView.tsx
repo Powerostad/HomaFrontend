@@ -46,6 +46,10 @@ function PostCard({ post, copy }: { post: BlogPost; copy: BlogCopy }) {
   const image = articleCover(post)?.src;
   return <article className="journal-card"><a href={blogPath(post.slug)} className="journal-cover" tabIndex={-1} aria-hidden="true">{image ? <img src={image} alt="" loading="lazy" width="900" height="675" /> : <span className="journal-type-cover"><span>HOMA JOURNAL</span><b>{post.category.title}</b></span>}</a><div className="journal-card-meta"><a href={categoryPath(post.category.slug)}>{post.category.title}</a><span>{post.reading_minutes.toLocaleString('fa-IR')} {copy.minutes}</span></div><h2><a href={blogPath(post.slug)}>{post.title}</a></h2><p>{post.excerpt}</p><a className="journal-read" href={blogPath(post.slug)}>{copy.read}<span aria-hidden="true">←</span></a></article>;
 }
+/**
+ * The canvas for this component is at tempo/designs/design-system/public-editorial/index.canvas.tsx.
+ * If you adjust it, keep that canvas and its asset declaration in sync.
+ */
 export function BlogView({ data, copy = blogCopy, retryHref = '/blog' }: { data: BlogData; copy?: BlogCopy; retryHref?: string }) {
   const post = data.kind === 'article' ? data.post : null;
   const catalogLink = post ? catalogLinks.get(post.slug) : undefined;

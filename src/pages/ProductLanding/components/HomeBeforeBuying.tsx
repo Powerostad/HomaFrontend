@@ -48,7 +48,10 @@ function RoomPhoto({ scene, alt, height }: { scene: string; alt: string; height:
   </picture>;
 }
 
-/** A photographic ribbon: vertical scrolling moves the story horizontally. */
+/** A photographic ribbon: vertical scrolling moves the story horizontally.
+ * The canvas for this component is at tempo/designs/design-system/public-editorial/index.canvas.tsx.
+ * If you adjust it, keep that canvas and its asset declaration in sync.
+ */
 export function HomeBeforeBuying({ onStudioStart }: { onStudioStart?: () => void }) {
   const { t, i18n } = useTranslation();
   const section = useRef<HTMLElement>(null);

@@ -5,6 +5,10 @@ import { ROOMS } from '@/pages/RoomRedesign/intake/studioOnboarding';
 import '@/pages/RoomRedesign/intake/studio-onboarding.css';
 import './studio-landing.css';
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/public-editorial/index.canvas.tsx.
+ * If you adjust it, keep that canvas and its asset declaration in sync.
+ */
 export function RoomEntrySection({ host = false }: { host?: boolean }) {
   const { siteText: copy, siteDirection } = useSiteTranslation();
   return <section className="landing-room-entry" dir={siteDirection()}>

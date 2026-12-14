@@ -71,6 +71,10 @@ Tailwind CSS v4 with custom design tokens in `tokens.css`. **Always use semantic
 
 **Never use hardcoded values** like `bg-[#F7F7F5]` or `z-[9999]`.
 
+Before designing or building UI, browse Tempo’s Assets tab or call `asset_list_libraries` and `asset_list` in the Tempo design canvas tools. Use the reference canvases under `tempo/designs/design-system/` and check the family’s Design System Debt storyboard before changing a shared primitive.
+
+Before editing `defineControls` or `defineAsset`, read `get_guide({ topic: "tempo-assets-instructions" })`. Keep new component controls with the component and preserve existing control placement. Use `tempo/controls.ts` for newly documented existing components and library canvases for assets. Update controls and presets when public props change.
+
 ### Component Organization
 - `src/components/ui/` - shadcn/ui Radix primitives (Button, Dialog, etc.)
 - `src/components/` - Feature components (FileUpload, ProductGallery, Header, Footer)

@@ -73,6 +73,10 @@ const TABS = [
   { id: 'alternatives', label: 'جایگزین‌ها' },
 ] as const;
 
+/**
+ * Studio Results design-system canvas: tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep the shared/gallery preview and asset declaration in sync with this source.
+ */
 export function ProductDetailSheet({
   product,
   isOpen,

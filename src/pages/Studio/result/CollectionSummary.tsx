@@ -18,6 +18,10 @@ interface CollectionSummaryProps {
   chatOpen?: boolean;
 }
 
+/**
+ * Studio Results design-system canvas: tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep the CollectionSummary example and asset declaration in sync with this source.
+ */
 export function CollectionSummary({
   activePhase = 'analysis',
   onNavigateToPhase,

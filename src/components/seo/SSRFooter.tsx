@@ -25,6 +25,7 @@ interface SSRFooterProps {
  * SSR-safe Footer: renders navigation links with plain <a> tags on server,
  * hydrates to React Router <Link> after mount. An SSR-safe i18n provider
  * supplies the active language; optional translations can override labels.
+ * The canvas for this component is at tempo/designs/design-system/app-shell/index.canvas.tsx. If you adjust this component in any way, ensure the canvas and its asset declaration stay consistent.
  */
 export function SSRFooter({ translations = {} }: SSRFooterProps) {
   const { siteText, siteValue } = useSiteTranslation();

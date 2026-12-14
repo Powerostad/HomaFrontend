@@ -60,6 +60,10 @@ const serviceDetails = [
   },
 ];
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/public-editorial/index.canvas.tsx.
+ * If you adjust it, keep that canvas and its asset declaration in sync.
+ */
 export function HomePricing({ standalone = false }: { standalone?: boolean }) {
   const { siteText: t, siteDirection, siteLocale } = useSiteTranslation();
   const number = new Intl.NumberFormat(siteLocale());

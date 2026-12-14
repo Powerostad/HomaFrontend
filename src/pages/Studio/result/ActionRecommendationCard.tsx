@@ -4,6 +4,10 @@ import { useState } from 'react';
 import { ACTION_DIFFICULTY_MAP, type CategoryGroup } from './types';
 
 /** The static Studio's non-product flow, separate from product cards and checkout. */
+/**
+ * Studio Results design-system canvas: tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep the component example and asset declaration in sync with this source.
+ */
 export function ActionRecommendationCard({ group, selected, onToggle }: {
   group: CategoryGroup; selected: boolean; onToggle: () => void;
 }) {

@@ -54,6 +54,10 @@ export function revealPolygon(progress: number) {
   return `polygon(${[...upper, ...lower].join(',')})`;
 }
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/public-editorial/index.canvas.tsx.
+ * If you adjust it, keep that canvas and its asset declaration in sync.
+ */
 export function HomeScrollExperience({ onStudioStart }: { onStudioStart?: () => void }) {
   const { t } = useTranslation();
   const text = (key: string) => t('landing.scroll.' + key);

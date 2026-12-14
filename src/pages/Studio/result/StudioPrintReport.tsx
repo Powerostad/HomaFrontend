@@ -35,6 +35,10 @@ function ReportImage({ src, label }: { src:string | null; label:string }) {
   return <figure><figcaption>{label}</figcaption>{src && !failed ? <img src={src} alt={label} loading="eager" onError={() => setFailed(true)} /> : <p className="studio-print-missing">{t('studioPrint.missingImage')}</p>}</figure>;
 }
 
+/**
+ * Studio Results design-system canvas: tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep the component example and asset declaration in sync with this source.
+ */
 export function PrintReportDocument({ state, review, date }: { state:PrintReportState; review?:DiscoveryReview; date:string }) {
   const { t, i18n } = useTranslation();
   const report = buildPrintReport(state, review);

@@ -1,4 +1,9 @@
+/**
+ * The canvas for this component is at tempo/designs/design-system/navigation/index.canvas.tsx. If you adjust this component in any way, ensure the canvas and its asset declaration stay consistent.
+ */
+
 import * as React from "react";
+
 import { Slot } from "@radix-ui/react-slot";
 import { ChevronRight, MoreHorizontal } from "lucide-react";
 

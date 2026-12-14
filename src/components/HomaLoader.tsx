@@ -1,3 +1,4 @@
+/** The canvas for this component is at tempo/designs/design-system/feedback/index.canvas.tsx. If you adjust this component in any way, ensure the canvas and its asset declaration stay consistent. */
 import { useSiteTranslation } from '@/i18n/siteCopy';
 import { motion, useReducedMotion } from 'motion/react';
 import { useTranslation } from 'react-i18next';

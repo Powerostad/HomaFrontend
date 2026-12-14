@@ -12,6 +12,10 @@ import type { RefineProduct } from './ProductRefinement';
 import { StudioSkuDetails } from './StudioSkuDetails';
 
 /** A single portal above the workspace: photo first, one contextual action. */
+/**
+ * Studio Results design-system canvas: tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep the component example and asset declaration in sync with this source.
+ */
 export function StudioProductSheet({ sessionId, product, isOpen, onClose, isAlternative, onMakePrimary, isInBasket, onToggleBasket, onPreview, previewBusy = false, preview = false }: {
   sessionId?: string; product: Product; isOpen: boolean; onClose: () => void;
   isAlternative: boolean; onMakePrimary: () => void;

@@ -25,6 +25,11 @@ const badgeVariants = cva(
   },
 );
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/identity-status/index.canvas.tsx.
+ * If you adjust this component in any way, ensure the canvas and its asset
+ * declaration stay consistent.
+ */
 function Badge({
   className,
   variant,

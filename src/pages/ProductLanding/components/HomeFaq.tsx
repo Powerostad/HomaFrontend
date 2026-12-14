@@ -2,6 +2,10 @@ import { ArrowLeft, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/public-editorial/index.canvas.tsx.
+ * If you adjust it, keep that canvas and its asset declaration in sync.
+ */
 export function HomeFaq({ onStudioStart }: { onStudioStart?: () => void }) {
   const { t } = useTranslation();
   return <section id="home-faq" className="homa-editorial-faq" aria-labelledby="homa-home-faq-title">

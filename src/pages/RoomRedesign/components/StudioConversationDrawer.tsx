@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ConversationPanel } from './ConversationPanel';
 
 /** One composer across desktop and mobile. Closed history never receives focus. */
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function StudioConversationDrawer({ open, onOpenChange, compact, error, onRetry, ...conversation }: ComponentProps<typeof ConversationPanel> & {
   open: boolean; onOpenChange: (open: boolean) => void; compact: boolean;
   error?: string | null; onRetry?: () => void;

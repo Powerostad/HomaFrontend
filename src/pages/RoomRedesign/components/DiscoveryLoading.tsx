@@ -2,6 +2,7 @@ import { Layers3 } from 'lucide-react';
 import { useSiteTranslation } from '@/i18n/siteCopy';
 
 /** Explain the next deliverable without pretending a render has already run. */
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function DiscoveryLoading({ hasPlan = false }: { hasPlan?: boolean }) {
   const { siteText: copy } = useSiteTranslation();
   return <div className="studio-discovery-loading" aria-busy="true">

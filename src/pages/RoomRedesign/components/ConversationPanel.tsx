@@ -13,6 +13,7 @@ function Emphasis({ text }: { text: string }) {
     ? <strong key={index}>{part.slice(2, -2)}</strong> : part)}</>;
 }
 
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function MessageText({ text }: { text: string }) {
   const blocks = text.trim().split(/\n\s*\n/);
   return <div className="studio-message-text">{blocks.map((block, index) => {
@@ -38,6 +39,7 @@ interface Props {
   onSelectChip: (groupId: string, chipId: string) => void;
 }
 
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. If you adjust it, keep the canvas and its asset declaration consistent. */
 export function ConversationPanel({ messages, chipGroups, busy, failed = false, active = true, statusText, value, onChange, onSend, onSelectChip }: Props) {
   const { t } = useTranslation();
   const logRef = useRef<HTMLDivElement>(null);

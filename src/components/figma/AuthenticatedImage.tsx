@@ -26,6 +26,9 @@ interface AuthenticatedImageProps extends Omit<React.ImgHTMLAttributes<HTMLImage
  * CDN (public) or via presigned URLs (private) — no Authorization header is
  * needed, so no fetch()/blob indirection. Kept as a thin wrapper purely so the
  * many existing call sites (and their loading/error UX) stay unchanged.
+  * The canvas for this component is at tempo/designs/design-system/content-and-data/index.canvas.tsx.
+ * If you adjust this component in any way, ensure the canvas and its asset
+ * declaration stay consistent.
  */
 export const AuthenticatedImage = forwardRef<HTMLImageElement, AuthenticatedImageProps>(function AuthenticatedImage({
   src,

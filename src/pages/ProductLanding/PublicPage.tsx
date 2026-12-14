@@ -7,7 +7,10 @@ export interface ProductLandingContentProps {
   onStudioStart?: () => void;
 }
 
-/** Shared public content for the initial document and interactive homepage. */
+/** Shared public content for the initial document and interactive homepage.
+ * The canvas for this component is at tempo/designs/design-system/public-editorial/index.canvas.tsx.
+ * If you adjust it, keep that canvas and its asset declaration in sync.
+ */
 export function ProductLandingContent({ onStudioStart }: ProductLandingContentProps) {
   return (
     <main className="flex-grow">

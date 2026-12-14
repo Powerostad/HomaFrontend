@@ -24,6 +24,9 @@ interface OptimizedImageProps {
  *
  * // For below-fold images
  * <OptimizedImage src="/images/comparison/rug/before.jpg" alt="Before" lazy />
+  * The canvas for this component is at tempo/designs/design-system/content-and-data/index.canvas.tsx.
+ * If you adjust this component in any way, ensure the canvas and its asset
+ * declaration stay consistent.
  */
 export function OptimizedImage({
   src,

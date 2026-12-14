@@ -29,6 +29,10 @@ interface TierSectionProps {
   onMakePrimary?: (itemId: number, productId: string) => void;
 }
 
+/**
+ * Studio Results design-system canvas: tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep the component example and asset declaration in sync with this source.
+ */
 export function TierSection({
   tier,
   items,

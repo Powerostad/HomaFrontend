@@ -38,6 +38,10 @@ function impactLabel(level: DiagnosisAction['status'], t: (key: string, fallback
   return t('studio.result.v2.impact.low', 'اثر کم');
 }
 
+/**
+ * Studio Results design-system canvas: tempo/designs/design-system/studio-results/index.canvas.tsx.
+ * Keep the component example and asset declaration in sync with this source.
+ */
 export function SpatialDiagnosis({
   harmonyScore,
   projectedScore,

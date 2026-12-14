@@ -23,6 +23,10 @@ const stories = [
   },
 ] as const;
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/public-editorial/index.canvas.tsx.
+ * If you adjust it, keep that canvas and its asset declaration in sync.
+ */
 export function HomeAccessories() {
   const { t } = useTranslation();
   return (
