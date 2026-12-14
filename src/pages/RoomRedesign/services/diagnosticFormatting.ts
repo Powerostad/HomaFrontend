@@ -1,3 +1,23 @@
+import type { StudioPerformanceReport } from './redesignChatService';
+
+type TimingSpan = StudioPerformanceReport['spans'][number];
+
+// Keep execution order. Interleaved parallel work belongs to its actual parent.
+export function timingRows(spans: TimingSpan[]) {
+  const byId = new Map(spans.map(span => [span.id, span]));
+  return spans.map(span => {
+    let node: TimingSpan | undefined = span;
+    const seen = new Set<string>();
+    while (node && node.name !== 'product.need' && !seen.has(node.id)) {
+      seen.add(node.id);
+      node = node.parent_span_id ? byId.get(node.parent_span_id) : undefined;
+    }
+    const index = node?.name === 'product.need' && /^need_\d+$/.test(String(node.metrics?.step))
+      ? Number(String(node.metrics?.step).slice(5)) : undefined;
+    return { span, index };
+  });
+}
+
 export function stageKey(name: string): string {
   if (/search|retriev|embedding/.test(name)) return 'search';
   if (/server_scene_design/.test(name)) return 'design';

@@ -4,7 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { loadStudioPerformance, type StudioPerformanceReport } from '../services/redesignChatService';
 import { useSessionExpenses } from '../hooks/useSessionExpenses';
-import { durationParts, stageKey } from '../services/diagnosticFormatting';
+import { durationParts, stageKey, timingRows } from '../services/diagnosticFormatting';
 
 export function PerformancePanel({ sessionId, busy, embedded = false }: { sessionId: string; busy: boolean; embedded?: boolean }) {
   const { t, i18n } = useTranslation();
@@ -27,6 +27,9 @@ export function PerformancePanel({ sessionId, busy, embedded = false }: { sessio
   const number = (value: number | null | undefined) => value == null ? t('studioDiagnostics.unknown') : value.toLocaleString(i18n.language, { maximumFractionDigits: 2 });
   const usd = (value: number | string | null | undefined) => value == null ? t('studioDiagnostics.unknown') : Number(value).toLocaleString(i18n.language, { maximumSignificantDigits: 10 });
   const duration = (value: number | null | undefined) => {
+    if (value != null && value >= 0 && value < 1000) {
+      return `${number(value)} ${t('studioAudit.milliseconds')}`;
+    }
     const parts = durationParts(value);
     if (!parts) return t('studioDiagnostics.unknown');
     return `${parts.minutes ? `${number(parts.minutes)} ${t('studioAudit.minutes')} ` : ''}${number(parts.seconds)} ${t('studioAudit.seconds')}`;
@@ -47,7 +50,44 @@ export function PerformancePanel({ sessionId, busy, embedded = false }: { sessio
             <div><dt>{t('studioPerformance.output')}</dt><dd>{number(report.summary.tokens.output_tokens)}</dd></div>
           </dl>
           <div className="studio-audit-table-wrap"><table className="studio-audit-table"><caption>{t('studioAudit.time')}</caption><thead><tr><th>{t('studioAudit.stage')}</th><th>{t('studioAudit.status')}</th><th>{t('studioAudit.duration')}</th></tr></thead><tbody>{report.runs.map((run, index) => <tr key={run.id}><th scope="row"><span>{t(`studioAudit.${stageKey(run.workflow)}`)}</span><small><bdi>{index + 1} · {run.started_at ? new Date(run.started_at).toLocaleTimeString(i18n.language) : ''}</bdi></small></th><td><span className="studio-audit-status" data-status={run.status}>{t(`studioAudit.${run.status}`, { defaultValue: run.status })}</span></td><td title={`${run.duration_ms ?? '—'} ms`}>{duration(run.duration_ms)}</td></tr>)}</tbody></table></div>
-          <details><summary>{t('studioPerformance.stages')}</summary><div className="studio-audit-table-wrap"><table className="studio-audit-table"><thead><tr>{['stage', 'model', 'duration', 'input', 'output'].map(key => <th key={key}>{t(`studioAudit.${key}`)}</th>)}</tr></thead><tbody>{report.spans.map(span => <tr key={span.id}><th scope="row">{t(`studioAudit.${stageKey(String(span.metrics?.step || span.name))}`)}<small><bdi>{span.name}</bdi></small></th><td><bdi>{span.metrics?.model || '—'}</bdi></td><td title={`${span.duration_ms} ms`}>{duration(span.duration_ms)}</td><td>{number(typeof span.metrics?.input_tokens === 'number' ? span.metrics.input_tokens : null)}</td><td>{number(typeof span.metrics?.output_tokens === 'number' ? span.metrics.output_tokens : null)}</td></tr>)}</tbody></table></div></details>
+          <details>
+            <summary>{t('studioPerformance.stages')}</summary>
+            <p className="studio-caption">{t('studioPerformance.nested')}</p>
+            <div className="studio-audit-table-wrap">
+              <table className="studio-audit-table">
+                <thead><tr>{['stage', 'duration', 'status', 'model', 'input', 'output'].map(key =>
+                  <th key={key}>{t(`studioAudit.${key}`)}</th>)}</tr></thead>
+                <tbody>{timingRows(report.spans).map(({ span, index }) => {
+                  const metrics = span.metrics ?? {};
+                  const label = t(`studioPerformance.steps.${span.name.replace(/\./g, '_')}`, {
+                    defaultValue: t(`studioAudit.${stageKey(String(metrics.step || span.name))}`),
+                  });
+                  return <tr key={span.id}>
+                    <th scope="row">
+                      {index != null && <small>{t('studioPerformance.need', { index: number(index) })}</small>}
+                      {label}
+                      <small><bdi>{span.name}</bdi></small>
+                      {metrics.cache_hit === true && <small>{t('studioPerformance.cached')}</small>}
+                      {typeof metrics.result_count === 'number' &&
+                        <small>{t('studioPerformance.results', { total: number(metrics.result_count) })}</small>}
+                    </th>
+                    <td title={`${span.duration_ms} ms`}>
+                      {duration(span.duration_ms)}
+                      {span.name === 'product.retrieval' && typeof metrics.queue_wait_ms === 'number' &&
+                        <small>{t('studioPerformance.poolWait', { duration: duration(metrics.queue_wait_ms) })}</small>}
+                    </td>
+                    <td>{t(`studioAudit.${span.status}`, { defaultValue: span.status })}
+                      {(metrics.error_code || metrics.error_type) &&
+                        <small><bdi>{metrics.error_code || metrics.error_type}</bdi></small>}
+                    </td>
+                    <td><bdi>{metrics.model || '—'}</bdi></td>
+                    <td>{number(typeof metrics.input_tokens === 'number' ? metrics.input_tokens : null)}</td>
+                    <td>{number(typeof metrics.output_tokens === 'number' ? metrics.output_tokens : null)}</td>
+                  </tr>;
+                })}</tbody>
+              </table>
+            </div>
+          </details>
         </>}
         {!busy && expenses && <section>
           <h3>{t('studioDiagnostics.cost')}</h3>

@@ -335,7 +335,7 @@ export interface SessionExpenses {
 export interface StudioPerformanceReport {
   status: 'ready' | 'pending' | 'unavailable' | 'incomplete';
   runs: { id: string; workflow: string; status: string; duration_ms: number | null; started_at?: string; trace_id?: string }[];
-  spans: { id: string; name: string; duration_ms: number; status: string; started_at?: string; run_id?: string; metrics?: Record<string, string | number | null> }[];
+  spans: { id: string; name: string; duration_ms: number; status: string; started_at?: string; run_id?: string; parent_span_id?: string | null; metrics?: Record<string, string | number | boolean | null> }[];
   summary: { trace_elapsed_timestamp_ms: number | null; api_calls: number; estimated_cost_usd: number | null; tokens: Record<string, number | null> } | null;
 }
 export const loadStudioPerformance = (sessionId: string) => apiGet<StudioPerformanceReport>(

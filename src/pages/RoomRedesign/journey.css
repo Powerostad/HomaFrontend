@@ -32,7 +32,10 @@
 .studio-report-trigger { display:flex; width:100%; height:auto; min-height:64px; justify-content:flex-start; gap:var(--space-3); padding:var(--space-5); white-space:normal; text-align:start; font-size:var(--text-base); }
 .studio-report-trigger span { flex:1; }
 .studio-report-trigger[aria-expanded=true] > svg:last-child { transform:rotate(180deg); }
-.studio-unified-report .studio-diagnostics-body { padding:var(--space-5); border-top:1px solid var(--color-border-subtle); overflow:visible; line-height:1.8; }
+.studio-unified-report .studio-diagnostics-body { grid-template-columns:minmax(0,1fr); padding:var(--space-5); border-top:1px solid var(--color-border-subtle); overflow:visible; line-height:1.8; }
+.studio-performance details .studio-audit-table th:first-child { min-width:10rem; }
+.studio-performance details .studio-audit-table td:nth-child(2) { min-width:7rem; }
+.studio-performance details .studio-audit-table-wrap { max-width:100%; }
 .studio-unified-report .studio-caption { color:var(--color-content-secondary); font-size:var(--text-sm); overflow-wrap:anywhere; }
 .studio-unified-report .studio-performance { margin:0; padding:0; border:0; }
 .studio-unified-report .studio-performance [role=tabpanel] { margin:0; padding:0; border:0; }
