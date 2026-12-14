@@ -3,7 +3,7 @@ import { Page, Section } from "./Chrome";
 const exceptions = [
   {
     name: "مسیر فعال Studio intake · wrapper و providerها",
-    evidence: "The production /studio route is App.tsx:92–94 → StudioStartPage.tsx:57–65 → StudioIntake.tsx:32–33 → StudioHomeIntake. Home intake renders Header at StudioHomeIntake.tsx:141; Header calls useAuth and useBasket (Header.tsx:31, 48), so the production provider tree is required (AppProviders.tsx:21–30). BasketProvider hydrates even anonymous sessions after auth initialization (BasketContext.tsx:123–129), issuing GET /api/basket/ (basketService.ts:23–25). This route wrapper is omitted to avoid guest API reads. StudioHomeIntake also checks /recommendations/chat/start-credit/ at step 3 (StudioHomeIntake.tsx:75–86) and forwards a built intake to its route callback on submit (StudioHomeIntake.tsx:123–135). No credit or analysis request is represented here.",
+    evidence: "App.tsx:92–94 → StudioStartPage.tsx:57–65 → StudioIntake.tsx:32–33 mounts StudioHomeIntake. The current intake is available as GuestPhotoIntake and on the Studio Photo Intake canvas. The preview uses its guest mode and local handoff callback. The production header uses Auth and Basket providers; the canvas passes an empty header slot. The signed-in credit check and session creation stay in the application.",
   },
   {
     name: "پرداخت و رسید",

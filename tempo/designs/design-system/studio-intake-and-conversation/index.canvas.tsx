@@ -5,6 +5,8 @@ import "../../../../src/pages/RoomRedesign/workbench.css";
 import "../../../../src/pages/RoomRedesign/studio-conversation.css";
 import "../../../../src/pages/RoomRedesign/discovery.css";
 import { HomaIntakeFlow } from "../../../../src/pages/RoomRedesign/intake/HomaIntakeFlow";
+import { StudioHomeIntake } from "../../../../src/pages/RoomRedesign/intake/StudioHomeIntake";
+import { StudioHomeIntakePreview } from "./StudioHomeIntakePreview";
 import { PhotoPicker } from "../../../../src/pages/RoomRedesign/intake/PhotoPicker";
 import { PhotoIntakeScreen } from "../../../../src/pages/RoomRedesign/intake/PhotoIntakeScreen";
 import { PhotoReviewContextScreen } from "../../../../src/pages/RoomRedesign/intake/PhotoReviewContextScreen";
@@ -95,6 +97,12 @@ export default function StudioIntakeAndConversationCanvas() {
     </Canvas>
   );
 }
+
+defineAsset(StudioHomeIntake, {
+  libraries: ["Design System"],
+  usageInstructions: "The active /studio guest intake for choosing a room photo, describing the request, and reviewing it before sign-in. The local preset stops at the guest handoff and does not upload the image.",
+  variants: { GuestPhotoIntake: { render: () => <StudioHomeIntakePreview /> } },
+});
 
 defineAsset(HomaIntakeFlow, {
   libraries: ["Design System"],

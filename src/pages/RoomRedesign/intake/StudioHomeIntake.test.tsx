@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import '@/i18n/config';
 import { StudioHomeIntake } from './StudioHomeIntake';
+import { prepareIntakeImage } from './intakePhoto';
 
 vi.mock('@/components/Header', () => ({ Header: () => null }));
 vi.mock('@/utils/apiClient', () => ({
@@ -40,8 +41,15 @@ it('shows the guide once, accepts photo-only start and keeps the photo while edi
     await click('انتخاب عکس فضای من');
     expect(gallery).toHaveBeenCalledTimes(2);
     expect(document.querySelector('[role=dialog]')).toBeNull();
-    Object.defineProperty(input, 'files', { value: [new File(['sample'], 'room.png', { type: 'image/png' })] });
+    Object.defineProperty(input, 'files', { configurable: true, value: [new File(['sample'], 'room.png', { type: 'image/png' })] });
     await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
+    const originalPhoto = target.querySelector<HTMLImageElement>('.shi-photo img')?.src;
+    expect(originalPhoto).toBe('data:image/png;base64,AAAA');
+    vi.mocked(prepareIntakeImage).mockRejectedValueOnce(new Error('decode failed'));
+    Object.defineProperty(input, 'files', { value: [new File(['broken'], 'replacement.png', { type: 'image/png' })] });
+    await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
+    expect(target.querySelector('[role=alert]')?.textContent).toBe('عکس جدید باز نشد. عکس قبلی هنوز انتخاب شده.');
+    expect(target.querySelector<HTMLImageElement>('.shi-photo img')?.src).toBe(originalPhoto);
     await click('ادامه با این عکس');
     await click('مرور درخواست');
     expect(target.textContent).toContain('پیشنهاد طراحی با هما');

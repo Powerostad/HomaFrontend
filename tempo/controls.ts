@@ -100,6 +100,7 @@ import { BadPhotoWarning } from "../src/pages/RoomRedesign/intake/BadPhotoWarnin
 import { OptionalUserNoteInput } from "../src/pages/RoomRedesign/intake/OptionalUserNoteInput";
 import { PhotoIntakeScreen } from "../src/pages/RoomRedesign/intake/PhotoIntakeScreen";
 import { PhotoPicker } from "../src/pages/RoomRedesign/intake/PhotoPicker";
+import { StudioHomeIntake } from "../src/pages/RoomRedesign/intake/StudioHomeIntake";
 import { PhotoReviewContextScreen } from "../src/pages/RoomRedesign/intake/PhotoReviewContextScreen";
 import { PhotoTipsBottomSheet } from "../src/pages/RoomRedesign/intake/PhotoTipsBottomSheet";
 import { RoomTypeSelector } from "../src/pages/RoomRedesign/intake/RoomTypeSelector";
@@ -739,6 +740,17 @@ defineControls(PhotoPicker, {
   disabled: { type: "boolean" },
   onPick: false,
   children: false,
+});
+
+defineControls(StudioHomeIntake, {
+  submitting: { type: "boolean" },
+  accountId: false,
+  header: false,
+  introduction: false,
+  requiresSignIn: false,
+  submission: false,
+  onStartAnalysis: false,
+  onEditSubmission: false,
 });
 
 defineControls(PhotoIntakeScreen, {

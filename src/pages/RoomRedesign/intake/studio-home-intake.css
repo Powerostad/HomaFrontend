@@ -99,5 +99,6 @@ body:has(.shi-photo-guide, .shi-preview-dialog) > [data-slot="dialog-overlay"] {
   .shi-links { gap: 8px 12px; font-size: .74rem; }
   .shi-links .studio-guide-link { min-height: auto; font-size: inherit; }
   .shi-pickers, .shi-actions { margin-block-start: 18px; }
+  .shi-pickers .shi-primary { flex-basis: auto; }
   .shi-actions .shi-primary { flex: 1; }
 }

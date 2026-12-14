@@ -15,6 +15,7 @@ type Credit = { gift: boolean; can_start: boolean };
 export type StudioSubmission = { accepted: boolean; busy: boolean; error: string | null; retry: () => void };
 type Props = {
   introduction?: ReactNode;
+  header?: ReactNode;
   requiresSignIn?: boolean;
   accountId?: string;
   onStartAnalysis?: (payload: HomaIntakePayload) => void;
@@ -33,7 +34,8 @@ const intents = [
 ] as const;
 const titles = ['اول فضایی که می‌خوای بهترش کنی رو ببینیم.', 'دوست داری چی توی این فضا بهتر بشه؟', 'آماده‌ایم طراحی فضای تو رو شروع کنیم.'];
 
-export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onStartAnalysis, submission, submitting, onEditSubmission }: Props) {
+/** The canvas for this component is at tempo/designs/design-system/studio-intake-and-conversation/index.canvas.tsx. Keep its asset example in sync with this source. */
+export function StudioHomeIntake({ introduction, header = <Header />, requiresSignIn, accountId, onStartAnalysis, submission, submitting, onEditSubmission }: Props) {
   const { siteText: copy, siteDirection, siteLocale } = useSiteTranslation();
   const flow = useIntakeFlow();
   const [step, setStep] = useState<Step>(1);
@@ -138,7 +140,7 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
   const photo = flow.image;
   const hasCredit = requiresSignIn || credit?.can_start;
   return <div className="shi" dir={siteDirection()}>
-    <Header />
+    {header}
     <main className="shi-main">
       <div className="shi-top">
         <span className="shi-wordmark">{copy('استودیو طراحی')}</span>
@@ -167,8 +169,10 @@ export function StudioHomeIntake({ introduction, requiresSignIn, accountId, onSt
               </button>}
             </div>
             {flow.preparing && <p className="shi-note" role="status">{copy('در حال آماده‌سازی عکس…')}</p>}
-            {flow.error && <p className="shi-error" role="alert">{copy('این عکس باز نشد. یه عکس دیگه انتخاب کن.')}</p>}
-            {flow.imageTooSmall && <p className="shi-note">{copy('عکس واضح‌تر جزئیات بیشتری نشون می‌ده.')}</p>}
+            {flow.error && <p className="shi-error" role="alert">{copy(photo
+              ? 'عکس جدید باز نشد. عکس قبلی هنوز انتخاب شده.'
+              : 'این عکس باز نشد. یه عکس دیگه انتخاب کن.')}</p>}
+            {flow.imageTooSmall && <p className="shi-note" role="status">{copy('عکس واضح‌تر جزئیات بیشتری نشون می‌ده.')}</p>}
           </>}
           {step === 2 && <>
             <p className="shi-description">{copy('اگه هنوز ایده‌ای نداری، هما از روی عکس پیشنهاد می‌ده.')}</p>
