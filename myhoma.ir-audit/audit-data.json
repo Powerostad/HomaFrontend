@@ -1,0 +1,1071 @@
+{
+  "meta": {
+    "domain": "myhoma.ir",
+    "url": "https://myhoma.ir/",
+    "audit_date": "2026-12-05",
+    "pages_crawled": 52,
+    "html_pages": 51,
+    "sitemap_urls": 28,
+    "data_sources": [
+      "Direct robots-aware link crawl",
+      "Direct HTTP HTML",
+      "Lightpanda rendered DOM"
+    ],
+    "unavailable": [
+      "GSC",
+      "GA4",
+      "CrUX",
+      "Lab CWV",
+      "Verified backlinks",
+      "Competitor SERPs",
+      "Live assistant visibility"
+    ]
+  },
+  "summary": {
+    "health_score": "N/A",
+    "business_type": "Persian-first home design platform and shopping discovery with editorial publication",
+    "top_findings": [
+      "Public catalog is sitemap-listed but lacks substantive initial HTML",
+      "English query variants canonicalize to base pages",
+      "Eight blog URLs share description"
+    ],
+    "quick_wins": [
+      "Server-render discoverable catalog body and head",
+      "Update legacy gallery links where they point to the catalog",
+      "Name the standalone trust-seal link"
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "what_works": [
+        "robots.txt and two valid XML sitemaps returned HTTP 200"
+      ],
+      "findings": [
+        {
+          "title": "Initial catalog response is an app shell",
+          "severity": "High",
+          "description": "Sitemap-listed /explore returns generic metadata, six extracted words, no H1 and no canonical before JavaScript, but shows them after hydration.",
+          "recommendation": "Ship unique head and useful category links/content in initial HTML.",
+          "effort": "Medium",
+          "surface": "Codebase/CMS",
+          "verify_check": "Compare raw response and rendered DOM; then inspect Google-rendered HTML separately."
+        }
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "findings": [
+        {
+          "title": "Guide-to-catalog journey could be stronger",
+          "severity": "Medium",
+          "description": "Seventeen article pages discovered; local intent clusters include rugs, curtains, mirrors and lighting.",
+          "recommendation": "Add contextual links to stable relevant categories and original buying examples.",
+          "effort": "Medium",
+          "surface": "Codebase/CMS",
+          "verify_check": "Inspect raw article anchors and measure guide-to-catalog clicks."
+        }
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "findings": [
+        {
+          "title": "Shared descriptions and locale canonicals",
+          "severity": "Medium",
+          "description": "Eight blog URLs share the same description; three English policy/support query URLs canonicalize to non-query bases.",
+          "recommendation": "Customize useful category descriptions; change locale architecture only if English organic landing pages are intended.",
+          "effort": "Medium",
+          "surface": "Codebase/CMS",
+          "verify_check": "Check metadata in raw HTML and confirm selected canonicals after recrawl."
+        }
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "what_works": [
+        "Homepage Organization and WebSite are parseable; BlogPosting detected on 17 URLs"
+      ],
+      "findings": []
+    },
+    {
+      "name": "Performance (CWV)",
+      "findings": [
+        {
+          "title": "Non-hero image receives high-priority preload",
+          "severity": "Medium",
+          "description": "A later bedroom story image is preloaded. LCP, INP and CLS not measured.",
+          "recommendation": "Test the actual LCP element and cold-load waterfall before changing priorities.",
+          "effort": "Medium",
+          "surface": "Codebase/CMS",
+          "verify_check": "Repeat mobile tests and compare load delays and LCP, plus field CWV when available."
+        }
+      ]
+    },
+    {
+      "name": "AI Search Readiness",
+      "findings": [
+        {
+          "title": "Assistant visibility unmeasured",
+          "severity": "Info",
+          "description": "llms.txt returned 404; this optional file is not an indexing requirement.",
+          "recommendation": "Prioritize public HTML and verify entity and crawler observations before adding discovery files.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Verify raw category HTML; measure assistant visibility separately if desired."
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "findings": [
+        {
+          "title": "Trust-seal link has no accessible name",
+          "severity": "Medium",
+          "description": "The standalone homepage footer link contains only an image with empty alt.",
+          "recommendation": "Give the link a concise Persian accessible name.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Check accessibility tree name and visible keyboard focus."
+        }
+      ]
+    }
+  ],
+  "competitor_comparison": {
+    "selection_method": "Not performed; no external project or derived-keyword queries",
+    "competitors": [],
+    "dimensions": []
+  },
+  "ai_readiness": {
+    "summary": "Public HTML evidence only; live assistant visibility and agentic scoring unmeasured",
+    "llms_txt": "404",
+    "score": null,
+    "citability_score": null
+  },
+  "assistant_visibility": {
+    "method": "Not measured",
+    "queries": []
+  },
+  "fix_kit": {
+    "fixes_dir": "fixes/",
+    "unconfirmed_facts": [
+      "TO CONFIRM: indexable category, locale and utility route policy; verified offer and entity facts for new markup"
+    ],
+    "files": [
+      {
+        "filename": "README.md",
+        "type": "md",
+        "title": "Public catalog head snippet and implementation checks",
+        "target": "/explore initial HTML",
+        "impact": "High",
+        "effort": "Medium",
+        "ready_to_paste": false
+      },
+      {
+        "filename": "04-titles-and-descriptions.csv",
+        "type": "csv",
+        "title": "Draft Persian archive metadata",
+        "target": "Selected blog routes",
+        "impact": "Medium",
+        "effort": "Low",
+        "ready_to_paste": false
+      },
+      {
+        "filename": "01-homepage-entity-graph.jsonld",
+        "type": "jsonld",
+        "title": "Optional draft replacement for homepage entity graph",
+        "target": "Homepage head; do not append duplicate graph",
+        "impact": "Low",
+        "effort": "Low",
+        "ready_to_paste": false
+      }
+    ]
+  },
+  "limitations": [
+    "Bounded link crawl is not a full inventory of JS-discovered routes.",
+    "No private analytics, external SERP keyword research, CWV or backlink measurements.",
+    "Lightpanda used for semantic rendered comparison, not pixel-accurate testing.",
+    "Crawler recorded /account/gallery despite a separately captured robots disallow; enforcement discrepancy unresolved; no account data used."
+  ],
+  "recheck": {
+    "target_date": "2027-01-04",
+    "checks": [
+      "Raw catalog HTML and canonical",
+      "Search Console URL inspection",
+      "CWV baseline",
+      "Guide-to-category discovery"
+    ]
+  },
+  "action_plan": {
+    "phases": [
+      {
+        "name": "Quick wins",
+        "timeframe": "Days 1–7",
+        "items": [
+          "Render catalog head and useful body on initial response",
+          "Decide locale indexing policy",
+          "Clean up legacy gallery links"
+        ]
+      },
+      {
+        "name": "Strategic investments",
+        "timeframe": "Weeks 2–8",
+        "items": [
+          "Link guides to stable category routes",
+          "Measure CWV and test media priorities",
+          "Add original purchasing guidance"
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "findings_dir": "findings/",
+    "fixes_dir": "fixes/"
+  },
+  "keyword_opportunities": {
+    "data_source": "First-party crawl and onsite content only",
+    "note": "Intent hypotheses, not demand or ranking estimates",
+    "items": [
+      {
+        "keyword": "طراحی دکوراسیون خانه با هوش مصنوعی",
+        "cluster": "محصول و کاربرد",
+        "intent": "Commercial",
+        "est_difficulty": null,
+        "opportunity": "P1",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "تمرکز صفحه اصلی؛ نمونه طراحی روی عکس واقعی و مسیر شروع را برجسته کنید.",
+        "target_url": "https://myhoma.ir/",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "هزینه طراحی دکوراسیون با هوش مصنوعی",
+        "cluster": "محصول و کاربرد",
+        "intent": "Commercial",
+        "est_difficulty": null,
+        "opportunity": "P1",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "جدول مقایسه بسته‌ها و تفکیک هزینه طراحی از خرید کالا؛ بخش همین صفحه، نه صفحه مستقل.",
+        "target_url": "https://myhoma.ir/#pricing",
+        "target_type": "section"
+      },
+      {
+        "keyword": "طراحی دکوراسیون اقامتگاه برای میزبان‌ها",
+        "cluster": "محصول و کاربرد",
+        "intent": "Commercial",
+        "est_difficulty": null,
+        "opportunity": "P1",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "نمونه واقعی قبل و بعد، محدوده خدمت و مسیر شروع مخصوص میزبان.",
+        "target_url": "https://myhoma.ir/hosts",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "چطور با عکس اتاق دکوراسیون طراحی کنیم",
+        "cluster": "محصول و کاربرد",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P1",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "مراحل تصویری از عکس ورودی تا طرح و گزینه‌های خرید را اضافه کنید.",
+        "target_url": "https://myhoma.ir/how-it-works",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "همکاری فروشگاه‌های دکوراسیون با پلتفرم طراحی",
+        "cluster": "محصول و کاربرد",
+        "intent": "Commercial",
+        "est_difficulty": null,
+        "opportunity": "P3",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "در صورت اولویت جذب فروشنده، شرایط همکاری و مراحل درخواست را روشن کنید.",
+        "target_url": "https://myhoma.ir/collaboration",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "ارتفاع نصب تابلو بالای مبل",
+        "cluster": "چیدمان پذیرایی",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P2",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "جدول ارتفاع را برجسته کنید و به راهنمای چیدمان پذیرایی پیوند دهید.",
+        "target_url": "https://myhoma.ir/blog/art-above-sofa",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "فاصله میز جلو مبلی تا مبل",
+        "cluster": "چیدمان پذیرایی",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P2",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "اندازه‌گیری را محور نگه دارید؛ شکل میز را به‌عنوان معیار فرعی پوشش دهید.",
+        "target_url": "https://myhoma.ir/blog/coffee-table-size-shape",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "فاصله پشت صندلی ناهارخوری",
+        "cluster": "چیدمان پذیرایی",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P2",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "مثال فاصله از دیوار و مسیر عبور را برجسته کنید.",
+        "target_url": "https://myhoma.ir/blog/dining-chair-clearance",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "جای آینه قدی در پذیرایی کوچک",
+        "cluster": "چیدمان پذیرایی",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P2",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "نمونه جای‌گذاری و کنترل بازتاب را برجسته کنید.",
+        "target_url": "https://myhoma.ir/blog/full-length-mirror-placement",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "تغییر دکوراسیون پذیرایی بدون تعویض مبل",
+        "cluster": "چیدمان پذیرایی",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P1",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "نمونه قبل و بعد را نقطه ورود به طراحی روی عکس قرار دهید.",
+        "target_url": "https://myhoma.ir/blog/living-room-before-after",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "فاصله مبل از شوفاژ",
+        "cluster": "چیدمان پذیرایی",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P3",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "نقشه جانمایی و ارجاع به دستور سازنده را اضافه یا بررسی کنید.",
+        "target_url": "https://myhoma.ir/blog/sofa-distance-from-radiator",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "فاصله مبل تا تلویزیون ۵۵ و ۶۵ اینچ",
+        "cluster": "چیدمان پذیرایی",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P2",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "جدول مقایسه فاصله را در ابتدای مطلب پیدا‌کردنی کنید.",
+        "target_url": "https://myhoma.ir/blog/tv-sofa-viewing-distance",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "چطور پذیرایی کمتر شلوغ به نظر برسد",
+        "cluster": "چیدمان پذیرایی",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P2",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "آزمایش رفع شلوغی بصری را از بازطراحی قبل و بعد متمایز کنید.",
+        "target_url": "https://myhoma.ir/blog/visual-clutter-living-room",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "انتخاب پرده بر اساس نور اتاق",
+        "cluster": "پرده و نور",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P2",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "راهنمای عمومی نور و حریم؛ ارجاع به راهنمای موردی پذیرایی کوچک.",
+        "target_url": "https://myhoma.ir/blog/choose-curtains-for-your-room",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "پرده مناسب پذیرایی کوچک و کم‌نور",
+        "cluster": "پرده و نور",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P2",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "روی فضای کوچک و کم‌نور، رنگ و عبور نور متمرکز بمانید.",
+        "target_url": "https://myhoma.ir/blog/curtain-small-living-room",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "نور آفتابی یا مهتابی برای پذیرایی کوچک",
+        "cluster": "پرده و نور",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P2",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "جدول انتخاب دمای رنگ بر اساس کاربرد را برجسته کنید.",
+        "target_url": "https://myhoma.ir/blog/small-living-room-lighting",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "ارتفاع آباژور رومیزی کنار مبل",
+        "cluster": "پرده و نور",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P2",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "نمودار ارتفاع شید نسبت به چشم را در اولویت بگذارید.",
+        "target_url": "https://myhoma.ir/blog/table-lamp-height-beside-sofa",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "راهنمای انتخاب اندازه فرش",
+        "cluster": "فرش",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P2",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "روش عمومی اندازه‌گیری؛ ارجاع به مقایسه ۶ و ۹ متر.",
+        "target_url": "https://myhoma.ir/blog/rug-size-before-pattern",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "فرش ۶ متری یا ۹ متری برای پذیرایی",
+        "cluster": "فرش",
+        "intent": "Commercial",
+        "est_difficulty": null,
+        "opportunity": "P2",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "مقایسه دو گزینه با نقشه چیدمان؛ از تکرار راهنمای عمومی پرهیز کنید.",
+        "target_url": "https://myhoma.ir/blog/rug-size-living-room",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "جلوگیری از سر خوردن فرش روی سرامیک",
+        "cluster": "فرش",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P3",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "انتخاب پد، ترمز یا چسب را بر اساس شرایط کف دسته‌بندی کنید.",
+        "target_url": "https://myhoma.ir/blog/rug-slips-on-tile",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "راهنمای انتخاب روتختی",
+        "cluster": "اتاق خواب",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P2",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "بافت، افت و کاربرد را با مثال قابل مقایسه نشان دهید.",
+        "target_url": "https://myhoma.ir/blog/bedding-beyond-color",
+        "target_type": "existing_page"
+      },
+      {
+        "keyword": "دکوراسیون اتاق خواب بدون تعویض تخت",
+        "cluster": "اتاق خواب",
+        "intent": "Informational",
+        "est_difficulty": null,
+        "opportunity": "P1",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": null,
+        "serp_features": null,
+        "recommended_action": "نمونه قبل و بعد را به شروع طراحی با حفظ وسایل موجود وصل کنید.",
+        "target_url": "https://myhoma.ir/blog/cozy-bedroom-without-new-bed",
+        "target_type": "existing_page"
+      }
+    ]
+  },
+  "paa_and_questions": {
+    "data_source": "local_question_mining_fallback_not_live_paa",
+    "items": [
+      {
+        "question": "چطور از عکس اتاقم یک طرح دکوراسیون بگیرم؟",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "funnel_stage": "consideration",
+        "answered_on_site": true,
+        "target_url": "https://myhoma.ir/",
+        "serp_format": null,
+        "recommended_format": "مراحل تصویری",
+        "evidence_note": "پاسخ مستقیم در FAQ صفحه اصلی؛ برای راهنمای مفصل به /how-it-works ارجاع دهید."
+      },
+      {
+        "question": "هزینه طراحی با هوش مصنوعی چقدر است و خرید وسایل جدا حساب می‌شود؟",
+        "source_type": "inferred_question",
+        "intent": "Commercial",
+        "funnel_stage": "decision",
+        "answered_on_site": true,
+        "target_url": "https://myhoma.ir/#pricing",
+        "serp_format": null,
+        "recommended_format": "جدول تعرفه و پاسخ کوتاه",
+        "evidence_note": "تعرفه در بخش قیمت؛ جدایی هزینه کالا در FAQ صفحه اصلی."
+      },
+      {
+        "question": "آیا می‌توانم وسایل فعلی‌ام را در طرح نگه دارم؟",
+        "source_type": "inferred_question",
+        "intent": "Commercial",
+        "funnel_stage": "consideration",
+        "answered_on_site": true,
+        "target_url": "https://myhoma.ir/",
+        "serp_format": null,
+        "recommended_format": "نمونه قبل و بعد",
+        "evidence_note": "در متن و FAQ صفحه اصلی پاسخ داده شده."
+      },
+      {
+        "question": "آیا وسایل داخل طرح واقعاً قابل خریدند؟",
+        "source_type": "inferred_question",
+        "intent": "Commercial",
+        "funnel_stage": "decision",
+        "answered_on_site": true,
+        "target_url": "https://myhoma.ir/",
+        "serp_format": null,
+        "recommended_format": "پاسخ کوتاه و نمونه محصول",
+        "evidence_note": "FAQ میان محصول واقعی و گزینه مشابه تمایز می‌گذارد."
+      },
+      {
+        "question": "برای طراحی دکوراسیون اقامتگاه چه عکس‌هایی لازم است؟",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "funnel_stage": "consideration",
+        "answered_on_site": null,
+        "target_url": "https://myhoma.ir/hosts",
+        "serp_format": null,
+        "recommended_format": "چک‌لیست عکس",
+        "evidence_note": "از عنوان و توضیح مسیر نمی‌توان پوشش کامل را تأیید کرد."
+      },
+      {
+        "question": "برای پذیرایی کوچک و کم‌نور چه پرده‌ای مناسب است؟",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "funnel_stage": "awareness",
+        "answered_on_site": null,
+        "target_url": "https://myhoma.ir/blog/curtain-small-living-room",
+        "serp_format": null,
+        "recommended_format": "راهنمای انتخاب",
+        "evidence_note": "تطابق عنوان و توضیح؛ متن کامل مقاله بررسی نشد."
+      },
+      {
+        "question": "برای پذیرایی فرش ۶ متری بخرم یا ۹ متری؟",
+        "source_type": "inferred_question",
+        "intent": "Commercial",
+        "funnel_stage": "consideration",
+        "answered_on_site": null,
+        "target_url": "https://myhoma.ir/blog/rug-size-living-room",
+        "serp_format": null,
+        "recommended_format": "جدول مقایسه",
+        "evidence_note": "تطابق عنوان و توضیح؛ متن کامل مقاله بررسی نشد."
+      },
+      {
+        "question": "چطور بدون تعویض مبل پذیرایی را تغییر بدهم؟",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "funnel_stage": "awareness",
+        "answered_on_site": null,
+        "target_url": "https://myhoma.ir/blog/living-room-before-after",
+        "serp_format": null,
+        "recommended_format": "مطالعه موردی تصویری",
+        "evidence_note": "تطابق عنوان و توضیح؛ متن کامل مقاله بررسی نشد."
+      }
+    ]
+  },
+  "content_gaps": [
+    {
+      "topic": "طراحی روی عکس اتاق",
+      "gap_type": "فرصت تکمیل مسیر آموزشی",
+      "funnel_stage": "consideration",
+      "why_it_matters": "روش طراحی در تبلیغات صفحه اصلی روشن است؛ راهنمای جداگانه در خلاصه خزش مختصر است.",
+      "recommended_format": "راهنمای تصویری روی /how-it-works",
+      "priority": "P1",
+      "effort": "medium"
+    },
+    {
+      "topic": "مقایسه بسته‌های طراحی",
+      "gap_type": "شفافیت تصمیم خرید",
+      "funnel_stage": "decision",
+      "why_it_matters": "بسته‌ها موجودند؛ مقایسه سریع تفاوت مشاوره، اعتبار و هزینه کالا مفید است.",
+      "recommended_format": "جدول روی /#pricing؛ بدون صفحه جدید",
+      "priority": "P1",
+      "effort": "low"
+    },
+    {
+      "topic": "طراحی اقامتگاه برای میزبان",
+      "gap_type": "فرصت تقویت نمونه و تبدیل",
+      "funnel_stage": "consideration",
+      "why_it_matters": "صفحه دارای عنوان اختصاصی است اما متن ثبت‌شده کوتاه است؛ نمونه اقامتگاه و آماده‌سازی عکس را بررسی و تکمیل کنید.",
+      "recommended_format": "مطالعه موردی و چک‌لیست روی /hosts",
+      "priority": "P1",
+      "effort": "medium"
+    },
+    {
+      "topic": "پیوند راهنماها به طراحی روی عکس",
+      "gap_type": "فرصت مسیر تبدیل، نیازمند بررسی پیوندهای فعلی",
+      "funnel_stage": "consideration",
+      "why_it_matters": "قبل/بعد پذیرایی و اتاق خواب کاربرد محصول را نشان می‌دهند.",
+      "recommended_format": "دعوت مرتبط در دو مقاله قبل/بعد، پس از بررسی پیوندهای موجود",
+      "priority": "P2",
+      "effort": "low"
+    }
+  ],
+  "supplementary": {
+    "backlinks": {
+      "target": "https://myhoma.ir/",
+      "status": "insufficient_data",
+      "tier_available": 0,
+      "mode_used": "cached first-party evidence only",
+      "live_requests": 0,
+      "sources": {
+        "credentials": {
+          "source": "backlinks_auth.py --check",
+          "moz": "unconfigured",
+          "bing": "unconfigured",
+          "keywordseverywhere": "unconfigured",
+          "common_crawl": "available in principle; not queried",
+          "dataforseo": "not supplied",
+          "verification": "not run; no referring-page URLs supplied"
+        },
+        "crawl": {
+          "source": "raw/crawl-direct.json",
+          "page_records": 52,
+          "complete_as_reported": true,
+          "sitemap_urls_count_as_reported": 28
+        },
+        "sitemap": {
+          "source": "raw/sitemap-direct.json",
+          "valid_urls": [
+            "https://myhoma.ir/sitemap.xml",
+            "https://myhoma.ir/blog/sitemap.xml"
+          ]
+        },
+        "keywords": {
+          "source": "raw/keyword-discovery.json",
+          "data_source": "unmeasured_discovery",
+          "autocomplete_status": "disabled",
+          "onsite_ngrams": 50,
+          "inferred_questions": 16
+        }
+      },
+      "parsed_data": {
+        "source": "raw/homepage.html",
+        "confidence": 0.95,
+        "response_date_source": "raw/homepage.json",
+        "response_date": "Sat, 05 Dec 2026 12:00:40 GMT",
+        "anchor_counts": {
+          "first_party": 28,
+          "fragment": 5,
+          "external": 14,
+          "total": 47,
+          "external_unique_destinations": 13,
+          "external_unique_hostnames": 9
+        },
+        "links": {
+          "external": [
+            {
+              "href": "https://www.digikala.com/",
+              "rel": [
+                "noopener",
+                "noreferrer"
+              ],
+              "occurrences": 1
+            },
+            {
+              "href": "https://basalam.com/",
+              "rel": [
+                "noopener",
+                "noreferrer"
+              ],
+              "occurrences": 1
+            },
+            {
+              "href": "https://torob.com/",
+              "rel": [
+                "noopener",
+                "noreferrer"
+              ],
+              "occurrences": 1
+            },
+            {
+              "href": "https://rost.ir/",
+              "rel": [
+                "noopener",
+                "noreferrer"
+              ],
+              "occurrences": 1
+            },
+            {
+              "href": "https://parshook.com/",
+              "rel": [
+                "noopener",
+                "noreferrer"
+              ],
+              "occurrences": 1
+            },
+            {
+              "href": "https://decormair.com/",
+              "rel": [
+                "noopener",
+                "noreferrer"
+              ],
+              "occurrences": 1
+            },
+            {
+              "href": "https://parshook.com/product/%d8%a2%db%8c%d9%86%d9%87-%d9%82%d8%af%db%8c-%d8%a7%db%8c%d8%b3%d8%aa%d8%a7%d8%af%d9%87-%d9%85%db%8c%d9%84%d9%88%d9%86%d8%a7/",
+              "rel": [
+                "noopener",
+                "noreferrer"
+              ],
+              "occurrences": 2
+            },
+            {
+              "href": "https://www.digikala.com/product/dkp-12295755/",
+              "rel": [
+                "noopener",
+                "noreferrer"
+              ],
+              "occurrences": 1
+            },
+            {
+              "href": "https://decormair.com/product/ست-کاوری-سبز-سیج-شیری-نیاتی",
+              "rel": [
+                "noopener",
+                "noreferrer"
+              ],
+              "occurrences": 1
+            },
+            {
+              "href": "https://magallery.ir/product/آباژور-پایه-سفالی-رومیزی/",
+              "rel": [
+                "noopener",
+                "noreferrer"
+              ],
+              "occurrences": 1
+            },
+            {
+              "href": "https://parshook.com/product/%d9%be%d8%a7%d8%aa%d8%ae%d8%aa%db%8c-%d8%ad%d8%b5%db%8c%d8%b1%db%8c-%d8%aa%d9%88%d8%aa%d8%a7/",
+              "rel": [
+                "noopener",
+                "noreferrer"
+              ],
+              "occurrences": 1
+            },
+            {
+              "href": "https://arayantarsim.com/services/wall-closet",
+              "rel": [
+                "noopener",
+                "noreferrer"
+              ],
+              "occurrences": 1
+            },
+            {
+              "href": "https://trustseal.enamad.ir/?id=731279&Code=pgP9sQsEGONHIBBrO31WWxY6BVAww7Li",
+              "rel": [],
+              "occurrences": 1
+            }
+          ]
+        }
+      },
+      "scoring_factors": {
+        "score": null,
+        "total_factors": 7,
+        "factors_with_data": 0,
+        "scored": [],
+        "skipped": [
+          "referring domain count",
+          "domain quality distribution",
+          "anchor text naturalness",
+          "toxic link ratio",
+          "link velocity trend",
+          "follow/nofollow ratio",
+          "geographic relevance"
+        ]
+      },
+      "findings": [
+        {
+          "priority": "Medium",
+          "rating": "warn",
+          "title": "Inbound backlink profile not assessed",
+          "source": "not-assessed",
+          "verified_backlinks": null,
+          "referring_domains": null,
+          "authority": null,
+          "detail": "Outbound anchors and first-party crawl/sitemap/keyword artifacts cannot establish inbound links, reciprocity, or authority. No backlink data is not evidence of zero backlinks."
+        }
+      ],
+      "verification_criteria": "Use a user-supplied export locally to identify source pages. If later authorized for live checks, confirm a referring-page anchor to the target, record final source URL and link/page-level rel or robots directives, distinguish JS-unconfirmed and 5xx from loss, and use GET-confirmed 404/410 for lost source pages."
+    },
+    "sxo": {
+      "status": "complete",
+      "target": "https://myhoma.ir/",
+      "mode": "cached_direct_no_external_search",
+      "page_type": "Landing Page",
+      "primary_keyword_hypothesis": "طراحی دکوراسیون خانه با هوش مصنوعی",
+      "primary_finding": "The marketing homepage explains the AI design-to-shopping journey, but core CTA destinations provide only generic application-shell content in the raw crawl; this is a confirmed raw-HTML handoff gap, not a confirmed browser failure or Google ranking cause.",
+      "mismatch_severity": null,
+      "serp_consensus": null,
+      "sxo_gap_score": null,
+      "persona_scores": null,
+      "corpus": {
+        "crawl_rows": 52,
+        "http_200_rows": 52,
+        "unique_final_urls": 51,
+        "valid_sitemaps": [
+          "https://myhoma.ir/sitemap.xml",
+          "https://myhoma.ir/blog/sitemap.xml"
+        ],
+        "sitemap_urls_reported": 28,
+        "uncrawled_sitemap_urls": [
+          "https://myhoma.ir/terms"
+        ],
+        "blogposting_rows": 17,
+        "generic_shell_rows": 10
+      },
+      "homepage": {
+        "title": "طراحی دکوراسیون خانه با هوش مصنوعی و انتخاب وسایل | HOMA",
+        "h1": "طراحی و خرید برای خونهات، همه در یک جا.",
+        "words_parser_count": 1071,
+        "schema_types": [
+          "Organization",
+          "WebSite"
+        ],
+        "image_elements": 41,
+        "nondecorative_images_with_empty_alt_parser_count": 18,
+        "faq_items": 8,
+        "hero_cta_target": "https://myhoma.ir/studio"
+      },
+      "shell_examples": [
+        "https://myhoma.ir/studio",
+        "https://myhoma.ir/studio/upload",
+        "https://myhoma.ir/explore",
+        "https://myhoma.ir/gallery",
+        "https://myhoma.ir/studio?plan=starter&view=credits",
+        "https://myhoma.ir/studio?plan=pro&view=credits",
+        "https://myhoma.ir/studio?plan=max&view=credits"
+      ],
+      "serp_features": {
+        "ai_overview": "not assessed",
+        "featured_snippet": "not assessed",
+        "people_also_ask": "not assessed",
+        "video_image_packs": "not assessed",
+        "local_pack": "not assessed",
+        "discussions_forums": "not assessed",
+        "related_searches": "not assessed"
+      },
+      "question_signals": {
+        "source": "first-party on-site n-grams and inferred English templates; not Google PAA",
+        "keywords": 50,
+        "inferred_questions": 16,
+        "autocomplete": "disabled",
+        "candidate_questions_fa": [
+          "چطور با عکس اتاقم طراحی را شروع کنم؟",
+          "آیا وسایل پیشنهادی را می‌توانم بخرم؟",
+          "قبل از بارگذاری عکس، چه اطلاعاتی دربارهٔ حریم خصوصی باید بدانم؟",
+          "کدام بسته برای پروژهٔ من مناسب است؟"
+        ]
+      },
+      "journeys": [
+        {
+          "priority": 1,
+          "persona": "First-time room redesign user",
+          "stage": "consideration",
+          "evidence": "Homepage hero takes users to /studio; /studio and /studio/upload have no H1 or outlinks in raw HTML.",
+          "validation": "Verify logged-out Persian RTL navigation in Lightpanda; confirm the first screen identifies input, output, photo requirements and any sign-in step. Put stable explanatory copy on the public landing or how-it-works page without requiring private flow routes to be indexed."
+        },
+        {
+          "priority": 2,
+          "persona": "Furniture shopper",
+          "stage": "decision",
+          "evidence": "Sepidar example distinguishes items used from alternatives; /gallery resolves to /explore in the crawl, whose raw HTML is generic.",
+          "validation": "Align link wording with what actually opens; verify a public worked example distinguishes original items, substitutes and seller handoff."
+        },
+        {
+          "priority": 3,
+          "persona": "Privacy-conscious uploader or paid-plan evaluator",
+          "stage": "decision",
+          "evidence": "Three homepage plan CTAs enter generic Studio shells; the privacy link is in the footer.",
+          "validation": "Confirm the selected plan and accurate terms appear before commitment; expose the photo policy before upload and verify the link and claim against current policy."
+        },
+        {
+          "priority": 4,
+          "persona": "Decor advice reader",
+          "stage": "awareness",
+          "evidence": "/blog/living-room-before-after and /blog/rug-size-living-room already cover specific practical questions.",
+          "validation": "Verify article body links before adding one relevant next step to a matching example or Studio entry; keep the answer first and avoid duplicate guides."
+        }
+      ],
+      "limitations": [
+        "Only cached response HTML and crawl summaries; no fresh network calls.",
+        "No Google results, rankings, search demand, analytics, or rendered/mobile interaction measurements.",
+        "No confirmed ranking cause, cannibalization, functional failure, or sitewide absence of unobserved content."
+      ]
+    },
+    "visual_mobile": {
+      "scope": {
+        "url": "https://myhoma.ir/",
+        "mode": "direct_corpus_static_only",
+        "homepage_html_documents_inspected": 1,
+        "crawl_records": 52,
+        "crawl_page_records_http_200": 52,
+        "crawl_summary_http_200": 51,
+        "validated_sitemaps_in_saved_discovery": [
+          "https://myhoma.ir/sitemap.xml",
+          "https://myhoma.ir/blog/sitemap.xml"
+        ],
+        "live_requests": 0,
+        "rendered_pages": 0
+      },
+      "supplementary": {
+        "visual_mobile": {
+          "status": "not_verified",
+          "screenshots": [],
+          "accessibility_tree_captured": false,
+          "viewports_not_tested": [
+            [
+              1920,
+              1080
+            ],
+            [
+              1366,
+              768
+            ],
+            [
+              768,
+              1024
+            ],
+            [
+              375,
+              812
+            ]
+          ],
+          "source_signals": [
+            "Persian HTML lang=fa and dir=rtl",
+            "Device-width viewport",
+            "Hero picture has a mobile source at max-width 700px",
+            "Header has a named menu trigger with dialog semantics"
+          ],
+          "validation": [
+            "Confirm H1 and primary CTA are visible without scrolling and usable after hydration",
+            "Check hero loading, contrast, layout shift, clipping, overlap and horizontal overflow",
+            "Measure touch targets against WCAG 2.2 AA 24 by 24 CSS px or applicable exceptions; aim for 48 by 48",
+            "Check body readability at default zoom and reflow at 320 CSS px",
+            "Keyboard-test menu focus, escape and focus return, comparison slider arrows and focus visibility, carousel controls and product pins in RTL; inspect names in the accessibility tree"
+          ]
+        }
+      },
+      "above_the_fold": {
+        "evidence": "static_html_only",
+        "h1": "طراحی و خرید برای خونه‌ات، همه در یک جا.",
+        "h1_count": 1,
+        "cta": "شروع طراحی روی عکس خونه‌ام",
+        "cta_url": "https://myhoma.ir/studio",
+        "location": ".hh-hero .hh-content",
+        "visible_without_scrolling": null,
+        "hero_load_verified": null,
+        "cta_destination_h1_count_in_saved_crawl": 0
+      },
+      "image_alt": {
+        "source_img_count": 41,
+        "missing_alt_attributes": 0,
+        "empty_alt_attributes": 35,
+        "nonempty_alt_attributes": 6,
+        "crawl_reported_missing_alt": 18,
+        "note": "Crawl metric differs from the direct HTML attribute tally. Empty alt is valid for decorative and redundant images; neither count measures violations."
+      },
+      "findings": [
+        {
+          "id": "footer-trust-seal-link-name",
+          "url": "https://myhoma.ir/",
+          "location": "Footer eNAMAD trust-seal image link beside copyright",
+          "status": "confirmed_in_source",
+          "evidence": "The anchor has no text or naming attributes and its sole child image has empty alt.",
+          "recommendation": "Provide a concise Persian accessible name that conveys the link purpose. Verify the name in the accessibility tree and confirm keyboard focus is visible.",
+          "wcag": [
+            "2.4.4",
+            "4.1.2"
+          ]
+        }
+      ]
+    }
+  }
+}

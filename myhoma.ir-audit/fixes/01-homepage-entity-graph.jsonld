@@ -1,0 +1,20 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://myhoma.ir/#organization",
+      "name": "HOMA | هما",
+      "url": "https://myhoma.ir/",
+      "logo": "https://myhoma.ir/icons/homa-icon-512.png"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://myhoma.ir/#website",
+      "name": "HOMA | هما",
+      "url": "https://myhoma.ir/",
+      "inLanguage": "fa-IR",
+      "publisher": { "@id": "https://myhoma.ir/#organization" }
+    }
+  ]
+}

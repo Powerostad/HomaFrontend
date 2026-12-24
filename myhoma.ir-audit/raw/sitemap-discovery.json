@@ -1,0 +1,48 @@
+{
+  "target": "https://myhoma.ir",
+  "robots_url": "https://myhoma.ir/robots.txt",
+  "declared": [],
+  "found": [],
+  "checked": [
+    {
+      "url": "https://myhoma.ir/sitemap.xml",
+      "query_redacted": false,
+      "source": "common_path",
+      "status_code": null,
+      "kind": null,
+      "valid": false,
+      "error": "URL safety validation failed"
+    },
+    {
+      "url": "https://myhoma.ir/sitemap_index.xml",
+      "query_redacted": false,
+      "source": "common_path",
+      "status_code": null,
+      "kind": null,
+      "valid": false,
+      "error": "URL safety validation failed"
+    },
+    {
+      "url": "https://myhoma.ir/sitemap-index.xml",
+      "query_redacted": false,
+      "source": "common_path",
+      "status_code": null,
+      "kind": null,
+      "valid": false,
+      "error": "URL safety validation failed"
+    },
+    {
+      "url": "https://myhoma.ir/wp-sitemap.xml",
+      "query_redacted": false,
+      "source": "common_path",
+      "status_code": null,
+      "kind": null,
+      "valid": false,
+      "error": "URL safety validation failed"
+    }
+  ],
+  "warnings": [
+    "robots.txt could not be fetched safely"
+  ],
+  "error": null
+}

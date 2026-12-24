@@ -1,0 +1,33 @@
+{
+  "category": "Performance",
+  "status": "complete",
+  "url": "https://myhoma.ir/",
+  "mode": "offline analysis of saved direct crawl",
+  "score": null,
+  "core_web_vitals": {
+    "LCP": {"status": "unmeasured", "p75": null, "good_at_or_below_ms": 2500},
+    "INP": {"status": "unmeasured", "p75": null, "good_at_or_below_ms": 200},
+    "CLS": {"status": "unmeasured", "p75": null, "good_at_or_below": 0.1}
+  },
+  "evidence": {
+    "crawl_rows": 52,
+    "rows_with_final_http_200": 52,
+    "distinct_final_urls": 51,
+    "sitemap_urls_reported_by_crawl": 28,
+    "valid_sitemaps": ["https://myhoma.ir/sitemap.xml", "https://myhoma.ir/blog/sitemap.xml"],
+    "homepage_html_file_bytes": 61720,
+    "homepage_img_tags": 41,
+    "homepage_distinct_img_src_values": 28,
+    "lazy_img_tags": 30,
+    "img_tags_without_dimension_pair": 26,
+    "modulepreloads": 4,
+    "stylesheets": 1,
+    "keyword_discovery": "Unmeasured discovery; no performance data."
+  },
+  "findings": [
+    {"priority": 1, "metric": "LCP", "expected_impact": "Highest candidate", "observation": "A high-priority preload targets https://myhoma.ir/images/home-story/bedroom-original.jpg, used by a later lazy story image. The hero already has high fetch priority and selects https://myhoma.ir/images/home-editorial/hero-mobile-poster.webp at up to 700px or https://myhoma.ir/images/home-editorial/hero-desktop-poster.webp otherwise; neither has a preload in the saved markup.", "recommendation": "Remove or deprioritize the story preload and defer noncritical story images. Only add a responsive hero preload if testing shows a meaningful request-start delay and the poster is the LCP element.", "validation": "Compare mobile and desktop cold-load waterfalls; identify the actual LCP element, verify no duplicate or wrong-breakpoint poster fetch, and assess LCP and resource-load delay before and after."},
+    {"priority": 2, "metric": "CLS", "expected_impact": "Potentially medium; depends on CSS", "observation": "26 of 41 img tags lack a width/height pair, including the hero fallback and the eager footer trust badge.", "recommendation": "Keep stable breakpoint-specific aspect ratios or intrinsic dimensions from first paint, and reserve the trust badge footprint before its response arrives; lazy-load the badge if it is below the fold.", "validation": "With slow image delivery, confirm media slots retain their size and shift attribution does not implicate the hero, story or footer."},
+    {"priority": 3, "metric": "INP / LCP", "expected_impact": "Conditional on startup and interaction profiles", "observation": "The document includes a module entry, four vendor modulepreloads, one stylesheet, and a classic https://myhoma.ir/config.js script without async or defer near the end of body.", "recommendation": "Measure startup JS and CSS costs; defer only unused first-view code and preserve config initialization order. Profile the comparison slider and primary CTA before changing handlers.", "validation": "Compare transferred bytes and startup tasks before and after; check interaction latency on mobile and verify configuration still initializes before consumers."}
+  ],
+  "limitations": ["No live requests, browser session, PageSpeed Insights, Lighthouse, or CrUX collection in this lane.", "Saved markup does not establish transfer bytes, cache behavior, TTFB, the actual LCP element, layout shifts, or interaction latency.", "Detailed resource findings apply to the homepage snapshot, not all 51 distinct final URLs."]
+}

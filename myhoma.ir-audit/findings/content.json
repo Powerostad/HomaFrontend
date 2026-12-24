@@ -1,0 +1,391 @@
+{
+  "status": "complete",
+  "target": "https://myhoma.ir/",
+  "scope": {
+    "routing": "direct, proxy environment unset for new samples",
+    "cached_inputs": [
+      "raw/crawl-direct.json",
+      "raw/sitemap-direct.json",
+      "raw/homepage.html",
+      "raw/homepage.json",
+      "raw/keyword-discovery.json"
+    ],
+    "requested_url_rows": 52,
+    "http_200_final_rows": 52,
+    "distinct_final_urls": 51,
+    "redirect_alias": {
+      "url": "https://myhoma.ir/gallery",
+      "final_url": "https://myhoma.ir/explore"
+    },
+    "self_canonical_non_shell_rows": 33,
+    "valid_sitemaps": [
+      "https://myhoma.ir/sitemap.xml",
+      "https://myhoma.ir/blog/sitemap.xml"
+    ],
+    "crawl_sitemap_urls": 28,
+    "fresh_http_attempts": 10,
+    "fresh_http_200": 9,
+    "fresh_timeout": [
+      "https://myhoma.ir/support"
+    ],
+    "browser_rendered": false,
+    "third_party_requests": 0
+  },
+  "content_quality": {
+    "site_score": null,
+    "reason": "Persian phrase and entity coverage is insufficient for a calibrated site score. Individual bundled scores are advisory and not an AI detector.",
+    "page_metrics": {
+      "https://myhoma.ir/blog/bedding-beyond-color": {
+        "overall_quality": 70,
+        "filler_score": 0,
+        "ai_pattern_score": 0,
+        "information_density": 0.105,
+        "repetition_score": 3,
+        "tokens": 285,
+        "coverage": {
+          "script": "non_latin_alphabetic",
+          "entity_density": "not_computed",
+          "phrase_lists": "english_only"
+        }
+      },
+      "https://myhoma.ir/contact": {
+        "overall_quality": 65,
+        "filler_score": 0,
+        "ai_pattern_score": 0,
+        "information_density": 0.0,
+        "repetition_score": 6,
+        "tokens": 118,
+        "coverage": {
+          "script": "non_latin_alphabetic",
+          "entity_density": "not_computed",
+          "phrase_lists": "english_only"
+        }
+      },
+      "https://myhoma.ir/faq": {
+        "overall_quality": 67,
+        "filler_score": 0,
+        "ai_pattern_score": 0,
+        "information_density": 0.034,
+        "repetition_score": 10,
+        "tokens": 297,
+        "coverage": {
+          "script": "non_latin_alphabetic",
+          "entity_density": "not_computed",
+          "phrase_lists": "english_only"
+        }
+      },
+      "https://myhoma.ir/": {
+        "overall_quality": 76,
+        "filler_score": 0,
+        "ai_pattern_score": 0,
+        "information_density": 0.133,
+        "repetition_score": 15,
+        "tokens": 974,
+        "coverage": {
+          "script": "non_latin_alphabetic",
+          "entity_density": "not_computed",
+          "phrase_lists": "english_only"
+        }
+      },
+      "https://myhoma.ir/hosts": {
+        "overall_quality": 65,
+        "filler_score": 0,
+        "ai_pattern_score": 0,
+        "information_density": 0.0,
+        "repetition_score": 3,
+        "tokens": 76,
+        "coverage": {
+          "script": "non_latin_alphabetic",
+          "entity_density": "not_computed",
+          "phrase_lists": "english_only"
+        }
+      },
+      "https://myhoma.ir/how-it-works": {
+        "overall_quality": 74,
+        "filler_score": 0,
+        "ai_pattern_score": 0,
+        "information_density": 0.331,
+        "repetition_score": 1,
+        "tokens": 121,
+        "coverage": {
+          "script": "non_latin_alphabetic",
+          "entity_density": "not_computed",
+          "phrase_lists": "english_only"
+        }
+      },
+      "https://myhoma.ir/blog/living-room-before-after": {
+        "overall_quality": 78,
+        "filler_score": 0,
+        "ai_pattern_score": 0,
+        "information_density": 0.174,
+        "repetition_score": 10,
+        "tokens": 977,
+        "coverage": {
+          "script": "non_latin_alphabetic",
+          "entity_density": "not_computed",
+          "phrase_lists": "english_only"
+        }
+      },
+      "https://myhoma.ir/privacy": {
+        "overall_quality": 68,
+        "filler_score": 0,
+        "ai_pattern_score": 0,
+        "information_density": 0.0,
+        "repetition_score": 3,
+        "tokens": 330,
+        "coverage": {
+          "script": "non_latin_alphabetic",
+          "entity_density": "not_computed",
+          "phrase_lists": "english_only"
+        }
+      },
+      "https://myhoma.ir/blog/sofa-distance-from-radiator": {
+        "overall_quality": 78,
+        "filler_score": 0,
+        "ai_pattern_score": 0,
+        "information_density": 0.224,
+        "repetition_score": 11,
+        "tokens": 891,
+        "coverage": {
+          "script": "non_latin_alphabetic",
+          "entity_density": "not_computed",
+          "phrase_lists": "english_only"
+        }
+      },
+      "https://myhoma.ir/terms?lang=fa": {
+        "overall_quality": 67,
+        "filler_score": 0,
+        "ai_pattern_score": 0,
+        "information_density": 0.0,
+        "repetition_score": 3,
+        "tokens": 269,
+        "coverage": {
+          "script": "non_latin_alphabetic",
+          "entity_density": "not_computed",
+          "phrase_lists": "english_only"
+        }
+      }
+    },
+    "coverage_floors": {
+      "homepage_main_text_words_after_filtering": 981,
+      "homepage_floor": 500,
+      "blog_post_count": 17,
+      "blog_under_1500_crawl_words": 17,
+      "blog_crawl_word_range": [
+        314,
+        1320
+      ],
+      "hosts_crawl_words": 95,
+      "how_it_works_crawl_words": 231,
+      "service_page_floor": 800,
+      "app_shell_rows": 11,
+      "app_shell_distinct_final_urls": 10
+    }
+  },
+  "eeat": {
+    "experience": {
+      "assessment": "mixed",
+      "evidence": "Homepage and living-room article show before/after concepts; no execution record independently verified."
+    },
+    "expertise": {
+      "assessment": "partial",
+      "evidence": "3/3 inspected articles use the same editorial-team byline, with no named author/reviewer credentials; radiator article gives a worked example and qualifies source guidance by appliance type."
+    },
+    "authoritativeness": {
+      "assessment": "not externally verified",
+      "evidence": "IKEA and Viessmann are cited on sampled articles; outbound links, merchant relationships and badge validity were not checked."
+    },
+    "trustworthiness": {
+      "assessment": "partial",
+      "evidence": "Contact path, displayed plan prices and preview caveats are present; privacy leaves retention/provider conditions unverified, and sampled terms do not spell out plan-specific refund or expiry policy."
+    }
+  },
+  "ai_citation_readiness": {
+    "score": null,
+    "assessment": "Promising at passage level on cited articles with direct answers, tables, caveats, visible publication dates and BlogPosting markup; short generic guides and unclear editorial ownership reduce quotability. No citation or ranking visibility was measured."
+  },
+  "metadata_template": {
+    "all": {
+      "pages_checked": 52,
+      "templated_count": 0,
+      "templated_ratio": 0.0,
+      "site_risk": "low",
+      "shared_cta_phrases": {}
+    },
+    "canonical": {
+      "pages_checked": 33,
+      "templated_count": 0,
+      "templated_ratio": 0.0,
+      "site_risk": "low",
+      "shared_cta_phrases": {}
+    }
+  },
+  "metadata_duplicates": {
+    "duplicate_titles": [
+      {
+        "title": "HOMA - مشاهده محصول در فضای شما",
+        "urls": [
+          "https://myhoma.ir/account/gallery",
+          "https://myhoma.ir/basket",
+          "https://myhoma.ir/explore",
+          "https://myhoma.ir/studio",
+          "https://myhoma.ir/studio/hosts",
+          "https://myhoma.ir/studio/hosts?room=accommodation_test",
+          "https://myhoma.ir/studio/upload",
+          "https://myhoma.ir/studio?plan=max&view=credits",
+          "https://myhoma.ir/studio?plan=pro&view=credits",
+          "https://myhoma.ir/studio?plan=starter&view=credits"
+        ]
+      },
+      {
+        "title": "حریم خصوصی هما",
+        "urls": [
+          "https://myhoma.ir/privacy",
+          "https://myhoma.ir/privacy?lang=fa"
+        ]
+      },
+      {
+        "title": "طراحی دکوراسیون خانه با هوش مصنوعی و انتخاب وسایل | HOMA",
+        "urls": [
+          "https://myhoma.ir/",
+          "https://myhoma.ir/?lang=en",
+          "https://myhoma.ir/?lang=fa"
+        ]
+      },
+      {
+        "title": "مجله هما؛ راهنمای طراحی داخلی و انتخاب وسایل خانه | HOMA",
+        "urls": [
+          "https://myhoma.ir/blog",
+          "https://myhoma.ir/blog?page=2"
+        ]
+      },
+      {
+        "title": "پشتیبانی هما",
+        "urls": [
+          "https://myhoma.ir/support",
+          "https://myhoma.ir/support?lang=fa"
+        ]
+      }
+    ],
+    "duplicate_descriptions": [
+      {
+        "meta_description": "HOMA - پلتفرم هوش مصنوعی برای مشاهده محصولات در فضای شما",
+        "urls": [
+          "https://myhoma.ir/account/gallery",
+          "https://myhoma.ir/basket",
+          "https://myhoma.ir/explore",
+          "https://myhoma.ir/studio",
+          "https://myhoma.ir/studio/hosts",
+          "https://myhoma.ir/studio/hosts?room=accommodation_test",
+          "https://myhoma.ir/studio/upload",
+          "https://myhoma.ir/studio?plan=max&view=credits",
+          "https://myhoma.ir/studio?plan=pro&view=credits",
+          "https://myhoma.ir/studio?plan=starter&view=credits"
+        ]
+      },
+      {
+        "meta_description": "از عکس خانه تا طراحی و خرید وسایل؛ با هما طرح را در گفتوگو جلو ببر، محصولات مرتبط و گزینههای جایگزین را بررسی کن و انتخابهایت را تا خرید ادامه بده.",
+        "urls": [
+          "https://myhoma.ir/",
+          "https://myhoma.ir/?lang=en",
+          "https://myhoma.ir/?lang=fa"
+        ]
+      },
+      {
+        "meta_description": "راهنمای استفاده از استودیو، پیگیری خطا و دریافت کمک.",
+        "urls": [
+          "https://myhoma.ir/support",
+          "https://myhoma.ir/support?lang=fa"
+        ]
+      },
+      {
+        "meta_description": "راهنمای طراحی داخلی، انتخاب پرده و روتختی، اندازه فرش و چیدمان خانه با هما.",
+        "urls": [
+          "https://myhoma.ir/blog",
+          "https://myhoma.ir/blog/category/bedding",
+          "https://myhoma.ir/blog/category/curtains",
+          "https://myhoma.ir/blog/category/design-guides",
+          "https://myhoma.ir/blog/category/furniture",
+          "https://myhoma.ir/blog/category/lighting",
+          "https://myhoma.ir/blog/category/rugs",
+          "https://myhoma.ir/blog?page=2"
+        ]
+      },
+      {
+        "meta_description": "چه دادههایی در استفاده از استودیو پردازش میشوند و چطور درخواست مرتبط با آنها را پیگیری کنید.",
+        "urls": [
+          "https://myhoma.ir/privacy",
+          "https://myhoma.ir/privacy?lang=fa"
+        ]
+      }
+    ]
+  },
+  "missing_titles": 0,
+  "missing_descriptions": 0,
+  "on_page": {
+    "rewrite_csv": "/home/amirhossein/Desktop/projects/homa/frontend/myhoma.ir-audit/fixes/04-titles-and-descriptions.csv",
+    "rewrite_rows": 9,
+    "keyword_source": "unmeasured on-site n-grams; excludes search demand, rankings, and proof of cannibalization",
+    "localization_observation": {
+      "url": "https://myhoma.ir/?lang=en",
+      "canonical": "https://myhoma.ir/",
+      "raw_metadata_and_h1": "Persian, identical to homepage; rendered locale unverified"
+    }
+  },
+  "images": {
+    "all_rows_image_instances": 237,
+    "all_rows_crawler_flags": 58,
+    "self_canonical_non_shell_image_instances": 155,
+    "self_canonical_non_shell_crawler_flags": 22,
+    "homepage_raw": {
+      "url": "https://myhoma.ir/",
+      "images": 41,
+      "alt_attribute_missing": 0,
+      "alt_empty": 35,
+      "alt_nonempty": 6,
+      "without_width_and_height_pair": 26,
+      "img_srcset_instances": 0,
+      "picture_source_srcset_instances": 3
+    },
+    "unnamed_trust_badge_link_urls": [
+      "https://myhoma.ir/",
+      "https://myhoma.ir/contact",
+      "https://myhoma.ir/faq",
+      "https://myhoma.ir/hosts",
+      "https://myhoma.ir/how-it-works"
+    ],
+    "limitations": "Do not equate crawler flags or every empty alt with defects; visual correctness, file sizes, layout shift, and badge validity not measured."
+  },
+  "fact_contradictions": [],
+  "cross_page_tensions": [
+    {
+      "urls": [
+        "https://myhoma.ir/",
+        "https://myhoma.ir/faq",
+        "https://myhoma.ir/how-it-works"
+      ],
+      "finding": "Standalone FAQ leads with choosing a product and placing it in a room photo; homepage and how-it-works lead with room redesign and then product discovery. May reflect separate capabilities; label and verify rather than treating as a proven contradiction."
+    },
+    {
+      "urls": [
+        "https://myhoma.ir/faq",
+        "https://myhoma.ir/terms?lang=fa"
+      ],
+      "finding": "FAQ promises completion in seconds for product visualization; terms do not guarantee fixed processing time. Use feature-specific qualified timing only if verified."
+    },
+    {
+      "urls": [
+        "https://myhoma.ir/",
+        "https://myhoma.ir/terms?lang=fa"
+      ],
+      "finding": "Homepage presents prices and limits, but its package terms link jumps to the home FAQ and the sampled terms do not state plan-specific conditions. Checkout totals, feature counts and commitments were not cross-verified."
+    }
+  ],
+  "recommendations": [
+    "Verify operator identity, retention and deletion windows, supported uses of design data, and plan terms with owners; publish verified versioned policies and link them at upload and checkout.",
+    "Synchronize homepage, FAQ, how-it-works and purchase UI from one verified fact sheet; compare price, currency, included and revision project counts, processing scope, and support terms.",
+    "Deploy differentiated Persian archive metadata and verify each unique title and description in raw and rendered HTML; decide locale canonicals and indexability for app routes before editing defaults.",
+    "Name the trust-badge links, preserve decorative empty alt, describe meaningful states in Persian, and test keyboard/screen-reader experience and responsive image loading.",
+    "Add first-hand context or clear concept labels, a linked editorial policy, technical reviewer credentials where applicable, and actionable examples for sparse articles; localize visible dates and use meaningful update dates."
+  ]
+}

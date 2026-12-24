@@ -1,0 +1,432 @@
+{
+  "category": "Schema / Structured Data",
+  "status": "complete",
+  "target": "https://myhoma.ir/",
+  "mode": "direct/no proxy; cached homepage, three raw HTML follow-up GETs; no browser or Google validator",
+  "coverage": {
+    "crawl_rows": 52,
+    "distinct_final_urls": 51,
+    "urls_with_detected_jsonld_types": 28,
+    "rows_without_detected_jsonld_types": 24,
+    "distinct_final_urls_without_detected_jsonld_types": 23,
+    "type_counts": {
+      "Organization": 3,
+      "WebSite": 3,
+      "BreadcrumbList": 25,
+      "BlogPosting": 17
+    },
+    "full_html_pages_checked": 4,
+    "sitemap_urls": [
+      "https://myhoma.ir/sitemap.xml",
+      "https://myhoma.ir/blog/sitemap.xml"
+    ],
+    "sitemap_url_count_from_crawl": 28,
+    "uncrawled_sitemap_urls": [
+      "https://myhoma.ir/terms"
+    ],
+    "redirects": [
+      {
+        "url": "https://myhoma.ir/gallery",
+        "final_url": "https://myhoma.ir/explore"
+      }
+    ],
+    "inventory": [
+      {
+        "url": "https://myhoma.ir/",
+        "types": [
+          "Organization",
+          "WebSite"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/?lang=en",
+        "types": [
+          "Organization",
+          "WebSite"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/?lang=fa",
+        "types": [
+          "Organization",
+          "WebSite"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/account/gallery",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/basket",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/blog",
+        "types": [
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/art-above-sofa",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/bedding-beyond-color",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/category/bedding",
+        "types": [
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/category/curtains",
+        "types": [
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/category/design-guides",
+        "types": [
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/category/furniture",
+        "types": [
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/category/lighting",
+        "types": [
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/category/rugs",
+        "types": [
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/choose-curtains-for-your-room",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/coffee-table-size-shape",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/cozy-bedroom-without-new-bed",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/curtain-small-living-room",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/dining-chair-clearance",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/full-length-mirror-placement",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/living-room-before-after",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/rug-size-before-pattern",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/rug-size-living-room",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/rug-slips-on-tile",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/small-living-room-lighting",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/sofa-distance-from-radiator",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/table-lamp-height-beside-sofa",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/tv-sofa-viewing-distance",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog/visual-clutter-living-room",
+        "types": [
+          "BlogPosting",
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/blog?page=2",
+        "types": [
+          "BreadcrumbList"
+        ]
+      },
+      {
+        "url": "https://myhoma.ir/collaboration",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/contact",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/explore",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/faq",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/gallery",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/hosts",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/how-it-works",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/privacy",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/privacy?lang=en",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/privacy?lang=fa",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/studio",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/studio/hosts",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/studio/hosts?room=accommodation_test",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/studio/upload",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/studio?plan=max&view=credits",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/studio?plan=pro&view=credits",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/studio?plan=starter&view=credits",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/support",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/support?lang=en",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/support?lang=fa",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/terms?lang=en",
+        "types": []
+      },
+      {
+        "url": "https://myhoma.ir/terms?lang=fa",
+        "types": []
+      }
+    ]
+  },
+  "validation": [
+    {
+      "url": "https://myhoma.ir/",
+      "script_block": 1,
+      "result": "pass_local",
+      "checks": {
+        "Organization": "Name, homepage URL, and logo URL present. Logo fetchability not tested.",
+        "WebSite": "Name and domain-root URL present for site-name signals; fa-IR language present."
+      },
+      "microdata_detected": false,
+      "schema_rdfa_detected": false
+    },
+    {
+      "url": "https://myhoma.ir/blog",
+      "script_block": 1,
+      "result": "pass_local",
+      "checks": {
+        "BreadcrumbList": "2 named ListItems with contiguous positions and absolute item URLs; final item matches page URL."
+      },
+      "microdata_detected": false,
+      "schema_rdfa_detected": false
+    },
+    {
+      "url": "https://myhoma.ir/blog/art-above-sofa",
+      "script_block": 1,
+      "result": "pass_local",
+      "checks": {
+        "BreadcrumbList": "4 named ListItems with contiguous positions and absolute item URLs; final item matches page URL.",
+        "BlogPosting": "Headline, image and editorial Organization byline present; dates are ISO 8601 with offsets. Recommended author URL absent; verify an editorial profile before adding it. Image URL matches HTML, but crawlability and size were not tested."
+      },
+      "microdata_detected": false,
+      "schema_rdfa_detected": false
+    },
+    {
+      "url": "https://myhoma.ir/blog/category/design-guides",
+      "script_block": 1,
+      "result": "pass_local",
+      "checks": {
+        "BreadcrumbList": "3 named ListItems with contiguous positions and absolute item URLs; final item matches page URL."
+      },
+      "microdata_detected": false,
+      "schema_rdfa_detected": false
+    }
+  ],
+  "findings": [
+    {
+      "priority": "Info",
+      "urls": [
+        "https://myhoma.ir/",
+        "https://myhoma.ir/?lang=en",
+        "https://myhoma.ir/?lang=fa"
+      ],
+      "detail": "Organization can inform entity details and WebSite can inform the site name; neither is an article or product enhancement. Query variants canonicalize to the root and are not separate site entities. Consolidate the existing root schema without adding a duplicate script."
+    },
+    {
+      "priority": "Medium",
+      "url": "https://myhoma.ir/blog/art-above-sofa",
+      "detail": "Keep BlogPosting on the 17 articles and BreadcrumbList on the 25 detected blog URLs. Validate remaining templates/URLs before claiming eligibility sitewide; check image crawlability and verify an editorial author URL, if one exists. Breadcrumbs are supported on desktop; neither valid syntax nor supported types guarantees display."
+    },
+    {
+      "priority": "Info",
+      "url": "https://myhoma.ir/faq",
+      "detail": "No FAQPage detected in the crawl. Google has no FAQ rich result. The 16 inferred discovery questions are neither page-level Q&A evidence nor grounds for QAPage; reserve that for genuine user-answer pages."
+    },
+    {
+      "priority": "Conditional",
+      "url": "https://myhoma.ir/explore",
+      "detail": "The raw route is an SPA shell. No canonical single-product detail page was observed. Evaluate Product on public, indexable, single-item detail pages only after rendered content is verified. For product snippets Google needs name plus at least one of offers, review or aggregateRating; do not mark up fabricated values. Do not treat outbound referral checkout as evidence of merchant-listing eligibility. If an IRR offer is verified, use the actual rial amount, not the displayed toman figure mislabeled as IRR."
+    },
+    {
+      "priority": "Conditional",
+      "url": "https://myhoma.ir/studio",
+      "detail": "The raw route is an SPA shell. Consider SoftwareApplication for an indexable public app page only if name, actual offer price and a genuine review or aggregate rating are verifiable. Do not assume plan query parameters are eligible pages."
+    }
+  ],
+  "unconfirmed_facts": [
+    {
+      "property": "Organization.logo",
+      "detail": "The URL is declared in the existing homepage block; independent fetchability and image specifications were not checked."
+    },
+    {
+      "property": "BlogPosting.author.url",
+      "detail": "No verified unique URL for the editorial team."
+    },
+    {
+      "property": "BlogPosting.image",
+      "detail": "Verify article image crawlability and dimensions; the sampled URL is present both in HTML and JSON-LD."
+    },
+    {
+      "property": "Product.offers / review / aggregateRating",
+      "detail": "No canonical product detail, matching price/currency/availability, or genuine review data verified."
+    },
+    {
+      "property": "SoftwareApplication.offers.price / review / aggregateRating",
+      "detail": "No offer price or genuine review/rating verified for a public eligible app page."
+    }
+  ],
+  "fixes": [
+    {
+      "path": "/home/amirhossein/Desktop/projects/homa/frontend/myhoma.ir-audit/fixes/01-homepage-entity-graph.jsonld",
+      "url": "https://myhoma.ir/",
+      "types": [
+        "Organization",
+        "WebSite"
+      ],
+      "action": "Optional replacement of the existing homepage block; align root aliases with the same entity IDs. Do not append as a duplicate."
+    }
+  ],
+  "limitations": [
+    "Only four HTML documents were checked for block validity, microdata and Schema.org RDFa. Open Graph was not counted as Schema.org RDFa. Crawl type summaries cannot prove validity, absence of malformed blocks or absence after client rendering.",
+    "No browser rendering, indexation verification, data from analytics, or Google Rich Results Test. Sitemap discovery is not evidence of indexing or eligibility."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "status": "complete",
+  "target": "https://myhoma.ir/",
+  "mode": "cached_direct_no_external_search",
+  "page_type": "Landing Page",
+  "primary_keyword_hypothesis": "طراحی دکوراسیون خانه با هوش مصنوعی",
+  "primary_finding": "The marketing homepage explains the AI design-to-shopping journey, but core CTA destinations provide only generic application-shell content in the raw crawl; this is a confirmed raw-HTML handoff gap, not a confirmed browser failure or Google ranking cause.",
+  "mismatch_severity": null,
+  "serp_consensus": null,
+  "sxo_gap_score": null,
+  "persona_scores": null,
+  "corpus": {"crawl_rows": 52, "http_200_rows": 52, "unique_final_urls": 51, "valid_sitemaps": ["https://myhoma.ir/sitemap.xml", "https://myhoma.ir/blog/sitemap.xml"], "sitemap_urls_reported": 28, "uncrawled_sitemap_urls": ["https://myhoma.ir/terms"], "blogposting_rows": 17, "generic_shell_rows": 10},
+  "homepage": {"title": "طراحی دکوراسیون خانه با هوش مصنوعی و انتخاب وسایل | HOMA", "h1": "طراحی و خرید برای خونهات، همه در یک جا.", "words_parser_count": 1071, "schema_types": ["Organization", "WebSite"], "image_elements": 41, "nondecorative_images_with_empty_alt_parser_count": 18, "faq_items": 8, "hero_cta_target": "https://myhoma.ir/studio"},
+  "shell_examples": ["https://myhoma.ir/studio", "https://myhoma.ir/studio/upload", "https://myhoma.ir/explore", "https://myhoma.ir/gallery", "https://myhoma.ir/studio?plan=starter&view=credits", "https://myhoma.ir/studio?plan=pro&view=credits", "https://myhoma.ir/studio?plan=max&view=credits"],
+  "serp_features": {"ai_overview": "not assessed", "featured_snippet": "not assessed", "people_also_ask": "not assessed", "video_image_packs": "not assessed", "local_pack": "not assessed", "discussions_forums": "not assessed", "related_searches": "not assessed"},
+  "question_signals": {"source": "first-party on-site n-grams and inferred English templates; not Google PAA", "keywords": 50, "inferred_questions": 16, "autocomplete": "disabled", "candidate_questions_fa": ["چطور با عکس اتاقم طراحی را شروع کنم؟", "آیا وسایل پیشنهادی را می‌توانم بخرم؟", "قبل از بارگذاری عکس، چه اطلاعاتی دربارهٔ حریم خصوصی باید بدانم؟", "کدام بسته برای پروژهٔ من مناسب است؟"]},
+  "journeys": [
+    {"priority": 1, "persona": "First-time room redesign user", "stage": "consideration", "evidence": "Homepage hero takes users to /studio; /studio and /studio/upload have no H1 or outlinks in raw HTML.", "validation": "Verify logged-out Persian RTL navigation in Lightpanda; confirm the first screen identifies input, output, photo requirements and any sign-in step. Put stable explanatory copy on the public landing or how-it-works page without requiring private flow routes to be indexed."},
+    {"priority": 2, "persona": "Furniture shopper", "stage": "decision", "evidence": "Sepidar example distinguishes items used from alternatives; /gallery resolves to /explore in the crawl, whose raw HTML is generic.", "validation": "Align link wording with what actually opens; verify a public worked example distinguishes original items, substitutes and seller handoff."},
+    {"priority": 3, "persona": "Privacy-conscious uploader or paid-plan evaluator", "stage": "decision", "evidence": "Three homepage plan CTAs enter generic Studio shells; the privacy link is in the footer.", "validation": "Confirm the selected plan and accurate terms appear before commitment; expose the photo policy before upload and verify the link and claim against current policy."},
+    {"priority": 4, "persona": "Decor advice reader", "stage": "awareness", "evidence": "/blog/living-room-before-after and /blog/rug-size-living-room already cover specific practical questions.", "validation": "Verify article body links before adding one relevant next step to a matching example or Studio entry; keep the answer first and avoid duplicate guides."}
+  ],
+  "limitations": ["Only cached response HTML and crawl summaries; no fresh network calls.", "No Google results, rankings, search demand, analytics, or rendered/mobile interaction measurements.", "No confirmed ranking cause, cannibalization, functional failure, or sitewide absence of unobserved content."]
+}

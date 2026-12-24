@@ -1,0 +1,62 @@
+{
+  "category": "E-commerce SEO",
+  "target": "https://myhoma.ir/",
+  "source": "On-page analysis (static); saved direct corpus, no new requests",
+  "artifacts": ["raw/crawl-direct.json", "raw/sitemap-direct.json", "raw/homepage.html", "raw/keyword-discovery.json", "raw/check-explore.json", "raw/check-gallery.json", "raw/check-terms.json"],
+  "scope": {
+    "crawl_records": 52,
+    "distinct_final_urls": 51,
+    "sitemap_urls_reported_by_crawl": 28,
+    "valid_sitemaps": ["https://myhoma.ir/sitemap.xml", "https://myhoma.ir/blog/sitemap.xml"],
+    "first_party_product_detail_pages_observed": 0,
+    "pages_with_product_productgroup_or_offer_schema_observed": 0,
+    "homepage_schema_types": ["Organization", "WebSite"],
+    "homepage_seller_or_marketplace_homepage_links": 6,
+    "homepage_product_link_occurrences": 6,
+    "homepage_distinct_product_destinations": 5,
+    "homepage_distinct_custom_service_destinations": 1,
+    "homepage_img_elements": 41,
+    "homepage_img_empty_alt": 35,
+    "homepage_example_product_thumbnail_elements_empty_alt": 8,
+    "onsite_keyword_candidates": 50,
+    "autocomplete": "disabled"
+  },
+  "findings": [
+    {
+      "priority": "High",
+      "finding": "The catalog is not discoverable from the sampled initial HTML. Explore returns HTTP 200 with an empty React root, no H1, canonical, product links or schema. Gallery is a 308 alias of Explore. Studio and Basket also have no outlinks or schema in the crawl. Zero product detail pages were observed, not evidence that no client-side pages exist.",
+      "urls": ["https://myhoma.ir/explore", "https://myhoma.ir/gallery", "https://myhoma.ir/studio", "https://myhoma.ir/basket"],
+      "recommendation": "If product discovery is a search goal, expose public category and durable product detail pages with meaningful initial HTML, self-canonicals, crawlable anchors, breadcrumbs and links from relevant guides and the homepage. Include only canonical, public indexable destinations in the sitemap; link directly to Explore rather than its Gallery alias. Keep basket and private workflows out of product indexation.",
+      "expected_impact": "Makes product discovery independent of app flows and client-side rendering."
+    },
+    {
+      "priority": "High",
+      "finding": "Product rich-result eligibility is not evidenced. The homepage is a multi-product editorial/design landing page; shoppers were told to buy from the seller. Neither homepage examples nor the design-plan CTAs establish a HOMA merchandise offer.",
+      "urls": ["https://myhoma.ir/", "https://myhoma.ir/terms"],
+      "recommendation": "Evaluate product snippets only on public pages focused on one product or its variants: Product.name plus at least one valid offers, review or aggregateRating. For a real Offer use an accurate numeric price or priceSpecification.price; use an ISO 4217 currency and aligned visible price, availability and destination. Use IRR only for actual rial amounts, not unconverted toman values. Merchant listings additionally require an eligible direct purchase page and Product image plus valid Offer with price and currency. Do not mark outbound-only pages as HOMA merchant offers, invent ratings or mark estimates/inquiry-only items as priced offers. Once pages ship, verify rendered HTML, indexability and Google Rich Results Test eligibility.",
+      "expected_impact": "Avoids misleading markup and gives qualifying pages a path to product snippets, without guaranteeing display."
+    },
+    {
+      "priority": "Medium",
+      "finding": "Homepage supports a design-to-seller handoff: five unique product destinations and one bespoke service, with a duplicate mirror link, exact/similar labels and indicative pricing. The FAQ says buyers verify current price and stock and buy from the seller. Terms also caution that catalog details can differ from seller information.",
+      "urls": ["https://myhoma.ir/", "https://myhoma.ir/terms", "https://www.digikala.com/product/dkp-12295755/", "https://arayantarsim.com/services/wall-closet"],
+      "recommendation": "At each handoff show seller, exact item versus alternative, price basis and freshness, and clear seller responsibility for stock, delivery and returns. Clearly distinguish paid design packages from product purchases and test basket-to-seller navigation without ordering.",
+      "expected_impact": "Reduces ambiguity before users leave for a seller."
+    },
+    {
+      "priority": "Medium",
+      "finding": "The 50 keyword candidates are onsite n-grams, not measured demand. Curtain and rug phrases are seeds, not ranking evidence.",
+      "urls": ["https://myhoma.ir/blog/choose-curtains-for-your-room", "https://myhoma.ir/blog/rug-size-before-pattern", "https://myhoma.ir/blog/category/curtains", "https://myhoma.ir/blog/category/rugs"],
+      "recommendation": "Use relevant guides to link into matching public categories and products; add original fit, dimensions, materials and exact-versus-similar notes instead of reusing vendor copy.",
+      "expected_impact": "Connects buying research to catalog discovery and gives product pages original value."
+    },
+    {
+      "priority": "Low",
+      "finding": "Eight example thumbnail instances use WebP and empty alt; nearby product names already label links. Original pixel dimensions were not tested. No product-detail images or descriptions were available to grade.",
+      "urls": ["https://myhoma.ir/"],
+      "recommendation": "Keep redundant thumbnails decorative where link text names the item; give informative standalone product images descriptive alt and supply responsive WebP with primary source widths of at least 800 px.",
+      "expected_impact": "Improves accessibility and supports image discovery without duplicating accessible labels."
+    }
+  ],
+  "limitations": ["No live render or runtime interaction", "No checkout or seller destination verification", "No measured demand, pricing medians, seller counts beyond observed links or competitive metrics", "No DataForSEO Merchant, external searches, third-party requests or private analytics", "No scores assigned"]
+}

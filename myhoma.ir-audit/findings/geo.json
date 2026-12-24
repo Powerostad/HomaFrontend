@@ -1,0 +1,84 @@
+{
+  "target": "https://myhoma.ir/",
+  "audit_date": "2026-12-05",
+  "scope": "Cached direct first-party corpus and two direct no-proxy HEAD requests; no browser rendering, homepage refetch or third-party requests.",
+  "geo_readiness_score": null,
+  "score_note": "Not assigned in this bounded lane; no platform visibility or citation rate measured.",
+  "ai_crawler_access": {
+    "robots_url": "https://myhoma.ir/robots.txt",
+    "robots_http_status": 200,
+    "policy": "Wildcard only. All listed agents are allowed at / and public content routes, subject to the same nine path exclusions. This is policy, not proof of bot delivery or indexing.",
+    "disallowed_prefixes": ["/upload", "/precheck", "/processing", "/confirmation", "/result", "/error", "/product-not-found", "/account/", "/login"],
+    "allowed_public_by_capability": {
+      "OAI-SearchBot": "ChatGPT search", "Claude-SearchBot": "Claude search", "PerplexityBot": "Perplexity search", "Googlebot": "Google Search and AI Overviews", "bingbot": "Bing search and Copilot grounding prerequisites", "Applebot": "Siri/Spotlight/Safari discoverability", "GPTBot": "OpenAI training", "ClaudeBot": "Anthropic training", "CCBot": "Common Crawl collection", "Google-Extended": "Gemini/Vertex training and grounding and training for models behind Search generative features; not Google Search or AI Overviews inclusion", "Applebot-Extended": "Apple Intelligence training; not Apple discoverability", "cohere-ai": "Cohere training"
+    },
+    "crawl_policy_discrepancy": "Crawl records https://myhoma.ir/account/gallery as 200 and robots_skipped=0, despite /account/ being disallowed. Verify crawler enforcement; robots.txt is not authentication."
+  },
+  "llms_txt": {"url": "https://myhoma.ir/llms.txt", "status": "missing on HEAD", "http_status": 404, "google_search_ranking_weight": "none"},
+  "rsl_1_0": {"url_tested": "https://myhoma.ir/rsl.xml", "head_http_status": 404, "status": "not discovered", "note": "No license declaration in cached robots or homepage headers/alternate links. Not proof that no license exists elsewhere."},
+  "technical_accessibility": {
+    "sitemaps": ["https://myhoma.ir/sitemap.xml", "https://myhoma.ir/blog/sitemap.xml"],
+    "valid_http_200_urlsets": 2,
+    "sitemap_urls_reported": 28,
+    "uncrawled_sitemap_urls": ["https://myhoma.ir/terms"],
+    "page_rows": 52,
+    "http_200_page_rows": 52,
+    "aggregate_reported_http_200": 51,
+    "raw_homepage_contains_main_content": true,
+    "short_shell_like_page_rows": 11,
+    "shell_examples": ["https://myhoma.ir/explore", "https://myhoma.ir/gallery", "https://myhoma.ir/studio"],
+    "shell_limit": "Six reported words each; consistent with CSR shells, not confirmed by rendering."
+  },
+  "citability": {
+    "sample_url": "https://myhoma.ir/",
+    "method": "Offline Trafilatura extraction from cached raw HTML, cross-checked against raw main DOM; whitespace-token counts.",
+    "extracted_words": 429,
+    "hero_supporting_paragraph_words": 39,
+    "main_h1": 1,
+    "main_h2": 10,
+    "main_h3": 9,
+    "faq_answers": 8,
+    "faq_answer_words_range": [25, 34],
+    "main_images": 40,
+    "main_images_empty_alt": 34,
+    "images_total": 41,
+    "images_empty_alt": 35,
+    "images_missing_alt_attribute": 0,
+    "video_elements": 0,
+    "blog_article_rows_with_blogposting_and_breadcrumblist": 17,
+    "authority_limit": "Homepage main has no visible byline, time element or formal cite element; product links are examples, not substantiation for aggregate claims. Blog author/date/source values not verified from schema-type summaries."
+  },
+  "assistant_visibility": {
+    "status": "not_run",
+    "data_source": null,
+    "tested_date": null,
+    "recheck_date": "2027-01-04",
+    "queries": [],
+    "reason": "Direct first-party scope; no external queries or paid assistant data.",
+    "disclaimer": "Any future snapshot is directional; results vary by model, session and geography."
+  },
+  "offsite_entity": {
+    "status": "not_verified",
+    "homepage_schema_name": "HOMA | هما",
+    "homepage_schema_url": "https://myhoma.ir",
+    "homepage_canonical": "https://myhoma.ir/",
+    "homepage_schema_types": ["Organization", "WebSite"],
+    "declared_sameAs": [],
+    "matrix": [],
+    "fact_contradictions": [],
+    "note": "No off-site profiles fetched; empty contradictions means not assessed, not verified consistent. Retailer and trust-seal outbound links are not declared identity links."
+  },
+  "platform_readiness": {
+    "Google AI Overviews": "Public Googlebot policy and meaningful initial HTML; indexing and AIO inclusion unverified.",
+    "ChatGPT": "OAI-SearchBot allowed on public content; retrieval and citation unverified.",
+    "Perplexity": "PerplexityBot allowed on public content; retrieval and citation unverified.",
+    "Bing Copilot": "bingbot allowed and sitemaps discoverable; Bing indexing and Copilot grounding unverified."
+  },
+  "priorities": [
+    {"surface": "Codebase/CMS", "effort": "1–3 days", "action": "Serve meaningful initial HTML on intentionally indexable app landing routes. Keep auth-only and transient views out of discovery; verify actual auth and crawler policy independently."},
+    {"surface": "Codebase/CMS", "effort": "0.5–1 day", "action": "Keep short FAQ answers; add a plain-language first sentence where headings are promotional, with self-contained eligibility, pricing or workflow qualifiers."},
+    {"surface": "Codebase/CMS", "effort": "1–2 days", "action": "Verify sampled editorial bylines and dates against BlogPosting; cite primary sources for quantitative advice and qualify material business claims."},
+    {"surface": "Codebase/CMS", "effort": "0.5–1 day", "action": "Give informative before/after and product imagery meaningful alt text or nearby captions; preserve empty alt for decorative images."},
+    {"surface": "Off-Site Accounts + Codebase/CMS", "effort": "0.5–1 day", "action": "After verifying controlled profiles, align public naming and reciprocal canonical links, and add verified sameAs links only."}
+  ]
+}

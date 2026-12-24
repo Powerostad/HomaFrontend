@@ -1,0 +1,63 @@
+{
+  "url": "https://myhoma.ir/llms.txt",
+  "status_code": 404,
+  "content": "<!doctype html><html lang=\"fa\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"robots\" content=\"noindex, follow\"><title>\u0635\u0641\u062d\u0647 \u067e\u06cc\u062f\u0627 \u0646\u0634\u062f | \u0647\u0645\u0627</title></head><body><main><h1>\u0627\u06cc\u0646 \u0635\u0641\u062d\u0647 \u067e\u06cc\u062f\u0627 \u0646\u0634\u062f.</h1><a href=\"/\">\u0628\u0627\u0632\u06af\u0634\u062a \u0628\u0647 \u062e\u0627\u0646\u0647</a> \u00b7 <a href=\"/studio\">\u0627\u0633\u062a\u0648\u062f\u06cc\u0648 \u0647\u0645\u0627</a></main></body></html>",
+  "raw_content": null,
+  "is_spa": null,
+  "extracted_text": null,
+  "publication_date": null,
+  "accessibility_tree": null,
+  "accessibility_error": null,
+  "accessibility_partial": false,
+  "headers": {
+    "Date": "Sat, 05 Dec 2026 12:01:42 GMT",
+    "Content-Type": "text/html; charset=utf-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=65",
+    "Vary": "Accept-Encoding, Accept-Encoding",
+    "Cache-Control": "no-store, no-cache, must-revalidate",
+    "Content-Encoding": "gzip",
+    "Referrer-Policy": "no-referrer-when-downgrade",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-Robots-Tag": "noindex, follow",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://myhoma.ir; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://accounts.google.com/gsi/ https://myhoma.ir wss://myhoma.ir https://myhoma.ir https://cdn.myhoma.ir https://myhoma.ir; worker-src 'self' blob:; frame-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self';; upgrade-insecure-requests",
+    "Strict-Transport-Security": "max-age=2592000; includeSubDomains; preload",
+    "Server": "ArvanCloud",
+    "Server-Timing": "total;dur=18",
+    "X-Cache": "BYPASS",
+    "X-Request-ID": "23b96869c5f13e26320ddf1cd3686aeb",
+    "X-SID": "2091"
+  },
+  "redirect_chain": [],
+  "console_errors": [],
+  "render_diagnostics": [],
+  "render_engine": null,
+  "render_ms": null,
+  "mode_used": "raw",
+  "too_large": false,
+  "error": null,
+  "ttfb_ms": 90,
+  "response_time_ms": 90,
+  "fetch_duration_ms": 115,
+  "content_bytes": 401,
+  "structured_data": {
+    "block_count": 0,
+    "processed_count": 0,
+    "total_bytes": 0,
+    "truncated": false,
+    "blocks": []
+  },
+  "truncation": {
+    "limit": null,
+    "fields": {
+      "content": {
+        "original_chars": 350,
+        "returned_chars": 350,
+        "truncated": false
+      }
+    }
+  },
+  "output_written": false
+}

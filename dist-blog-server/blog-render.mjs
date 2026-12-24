@@ -31,9 +31,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// ../../../../Homa_Active/10_Code/Frontend/node_modules/react/cjs/react.production.min.js
+// node_modules/react/cjs/react.production.min.js
 var require_react_production_min = __commonJS({
-  "../../../../Homa_Active/10_Code/Frontend/node_modules/react/cjs/react.production.min.js"(exports) {
+  "node_modules/react/cjs/react.production.min.js"(exports) {
     "use strict";
     var l = Symbol.for("react.element");
     var n = Symbol.for("react.portal");
@@ -304,9 +304,9 @@ var require_react_production_min = __commonJS({
   }
 });
 
-// ../../../../Homa_Active/10_Code/Frontend/node_modules/react/cjs/react.development.js
+// node_modules/react/cjs/react.development.js
 var require_react_development = __commonJS({
-  "../../../../Homa_Active/10_Code/Frontend/node_modules/react/cjs/react.development.js"(exports, module) {
+  "node_modules/react/cjs/react.development.js"(exports, module) {
     "use strict";
     if (process.env.NODE_ENV !== "production") {
       (function() {
@@ -2178,9 +2178,9 @@ var require_react_development = __commonJS({
   }
 });
 
-// ../../../../Homa_Active/10_Code/Frontend/node_modules/react/index.js
+// node_modules/react/index.js
 var require_react = __commonJS({
-  "../../../../Homa_Active/10_Code/Frontend/node_modules/react/index.js"(exports, module) {
+  "node_modules/react/index.js"(exports, module) {
     "use strict";
     if (process.env.NODE_ENV === "production") {
       module.exports = require_react_production_min();
@@ -2190,9 +2190,9 @@ var require_react = __commonJS({
   }
 });
 
-// ../../../../Homa_Active/10_Code/Frontend/node_modules/react-dom/cjs/react-dom-server-legacy.node.production.min.js
+// node_modules/react-dom/cjs/react-dom-server-legacy.node.production.min.js
 var require_react_dom_server_legacy_node_production_min = __commonJS({
-  "../../../../Homa_Active/10_Code/Frontend/node_modules/react-dom/cjs/react-dom-server-legacy.node.production.min.js"(exports) {
+  "node_modules/react-dom/cjs/react-dom-server-legacy.node.production.min.js"(exports) {
     "use strict";
     var ea = require_react();
     var fa = __require("stream");
@@ -3746,9 +3746,9 @@ var require_react_dom_server_legacy_node_production_min = __commonJS({
   }
 });
 
-// ../../../../Homa_Active/10_Code/Frontend/node_modules/react-dom/cjs/react-dom-server.node.production.min.js
+// node_modules/react-dom/cjs/react-dom-server.node.production.min.js
 var require_react_dom_server_node_production_min = __commonJS({
-  "../../../../Homa_Active/10_Code/Frontend/node_modules/react-dom/cjs/react-dom-server.node.production.min.js"(exports) {
+  "node_modules/react-dom/cjs/react-dom-server.node.production.min.js"(exports) {
     "use strict";
     var aa = __require("util");
     var ba = require_react();
@@ -5426,9 +5426,9 @@ var require_react_dom_server_node_production_min = __commonJS({
   }
 });
 
-// ../../../../Homa_Active/10_Code/Frontend/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js
+// node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js
 var require_react_dom_server_legacy_node_development = __commonJS({
-  "../../../../Homa_Active/10_Code/Frontend/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js"(exports) {
+  "node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js"(exports) {
     "use strict";
     if (process.env.NODE_ENV !== "production") {
       (function() {
@@ -10830,9 +10830,9 @@ var require_react_dom_server_legacy_node_development = __commonJS({
   }
 });
 
-// ../../../../Homa_Active/10_Code/Frontend/node_modules/react-dom/cjs/react-dom-server.node.development.js
+// node_modules/react-dom/cjs/react-dom-server.node.development.js
 var require_react_dom_server_node_development = __commonJS({
-  "../../../../Homa_Active/10_Code/Frontend/node_modules/react-dom/cjs/react-dom-server.node.development.js"(exports) {
+  "node_modules/react-dom/cjs/react-dom-server.node.development.js"(exports) {
     "use strict";
     if (process.env.NODE_ENV !== "production") {
       (function() {
@@ -16218,9 +16218,9 @@ var require_react_dom_server_node_development = __commonJS({
   }
 });
 
-// ../../../../Homa_Active/10_Code/Frontend/node_modules/react-dom/server.node.js
+// node_modules/react-dom/server.node.js
 var require_server_node = __commonJS({
-  "../../../../Homa_Active/10_Code/Frontend/node_modules/react-dom/server.node.js"(exports) {
+  "node_modules/react-dom/server.node.js"(exports) {
     "use strict";
     var l;
     var s;
@@ -16240,9 +16240,9 @@ var require_server_node = __commonJS({
   }
 });
 
-// ../../../../Homa_Active/10_Code/Frontend/node_modules/react/cjs/react-jsx-runtime.production.min.js
+// node_modules/react/cjs/react-jsx-runtime.production.min.js
 var require_react_jsx_runtime_production_min = __commonJS({
-  "../../../../Homa_Active/10_Code/Frontend/node_modules/react/cjs/react-jsx-runtime.production.min.js"(exports) {
+  "node_modules/react/cjs/react-jsx-runtime.production.min.js"(exports) {
     "use strict";
     var f = require_react();
     var k = Symbol.for("react.element");
@@ -16265,9 +16265,9 @@ var require_react_jsx_runtime_production_min = __commonJS({
   }
 });
 
-// ../../../../Homa_Active/10_Code/Frontend/node_modules/react/cjs/react-jsx-runtime.development.js
+// node_modules/react/cjs/react-jsx-runtime.development.js
 var require_react_jsx_runtime_development = __commonJS({
-  "../../../../Homa_Active/10_Code/Frontend/node_modules/react/cjs/react-jsx-runtime.development.js"(exports) {
+  "node_modules/react/cjs/react-jsx-runtime.development.js"(exports) {
     "use strict";
     if (process.env.NODE_ENV !== "production") {
       (function() {
@@ -17158,9 +17158,9 @@ var require_react_jsx_runtime_development = __commonJS({
   }
 });
 
-// ../../../../Homa_Active/10_Code/Frontend/node_modules/react/jsx-runtime.js
+// node_modules/react/jsx-runtime.js
 var require_jsx_runtime = __commonJS({
-  "../../../../Homa_Active/10_Code/Frontend/node_modules/react/jsx-runtime.js"(exports, module) {
+  "node_modules/react/jsx-runtime.js"(exports, module) {
     "use strict";
     if (process.env.NODE_ENV === "production") {
       module.exports = require_react_jsx_runtime_production_min();
@@ -17210,7 +17210,8 @@ var date = (value) => {
 function inlineText(text) {
   return text.split(/(\[[^\]]+\]\([^\s)]+\)|\*\*[^*]+\*\*)/g).map((part, i) => {
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
-    if (link && safeLink(link[2])) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: safeLink(link[2]), children: link[1] }, i);
+    const href = link ? safeLink(link[2]) : "";
+    if (link && href) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href, children: link[1] }, i);
     if (part.startsWith("**") && part.endsWith("**")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: part.slice(2, -2) }, i);
     return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Fragment, { children: part }, i);
   });
@@ -17219,7 +17220,9 @@ function articleBlocks(body) {
   return body.split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean);
 }
 function ArticleBody({ body, format }) {
-  if (format === "html") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "journal-prose journal-imported-article", dangerouslySetInnerHTML: { __html: body } });
+  if (format === "html") {
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "journal-prose journal-imported-article", dangerouslySetInnerHTML: { __html: body } });
+  }
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "journal-prose", children: articleBlocks(body).map((block, i) => {
     if (/^#{1,3} /.test(block)) {
       const title = block.replace(/^#{1,3} /, "");
@@ -17381,9 +17384,9 @@ function blogSeo(data, origin, path) {
   if (indexable) jsonLd.push({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs });
   if (data.kind === "article") {
     const p = data.post;
-    jsonLd.push({ "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description, inLanguage: "fa-IR", datePublished: p.published_at, dateModified: p.updated_at, mainEntityOfPage: canonical, ...image ? { image } : {}, author: { "@type": p.author_name === "\u062A\u062D\u0631\u06CC\u0631\u06CC\u0647 \u0647\u0645\u0627" ? "Organization" : "Person", name: p.author_name }, publisher: { "@type": "Organization", name: "HOMA", url: origin } });
+    jsonLd.push({ "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description, inLanguage: "fa-IR", datePublished: p.published_at, dateModified: p.updated_at, mainEntityOfPage: canonical, ...image ? { image } : {}, author: { "@type": p.author_name === "\u062A\u062D\u0631\u06CC\u0631\u06CC\u0647 \u0647\u0645\u0627" ? "Organization" : "Person", name: p.author_name }, publisher: { "@type": "Organization", "@id": origin + "/#organization", name: "\u0647\u0645\u0627", alternateName: "HOMA", url: origin + "/", logo: { "@type": "ImageObject", url: origin + "/icons/homa-icon-512.png" } } });
   }
-  return { title, description, canonical, image, type: data.kind === "article" ? "article" : "website", robots: indexable ? "index, follow" : "noindex, follow", jsonLd };
+  return { title, description, canonical, image, type: data.kind === "article" ? "article" : "website", robots: indexable ? "index, follow, max-image-preview:large" : "noindex, follow", jsonLd };
 }
 
 // src/seo/metadata.ts

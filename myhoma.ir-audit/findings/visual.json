@@ -1,0 +1,53 @@
+{
+  "scope": {
+    "url": "https://myhoma.ir/",
+    "mode": "direct_corpus_static_only",
+    "homepage_html_documents_inspected": 1,
+    "crawl_records": 52,
+    "crawl_page_records_http_200": 52,
+    "crawl_summary_http_200": 51,
+    "validated_sitemaps_in_saved_discovery": ["https://myhoma.ir/sitemap.xml", "https://myhoma.ir/blog/sitemap.xml"],
+    "live_requests": 0,
+    "rendered_pages": 0
+  },
+  "supplementary": {
+    "visual_mobile": {
+      "status": "not_verified",
+      "screenshots": [],
+      "accessibility_tree_captured": false,
+      "viewports_not_tested": [[1920,1080],[1366,768],[768,1024],[375,812]],
+      "source_signals": ["Persian HTML lang=fa and dir=rtl", "Device-width viewport", "Hero picture has a mobile source at max-width 700px", "Header has a named menu trigger with dialog semantics"],
+      "validation": ["Confirm H1 and primary CTA are visible without scrolling and usable after hydration", "Check hero loading, contrast, layout shift, clipping, overlap and horizontal overflow", "Measure touch targets against WCAG 2.2 AA 24 by 24 CSS px or applicable exceptions; aim for 48 by 48", "Check body readability at default zoom and reflow at 320 CSS px", "Keyboard-test menu focus, escape and focus return, comparison slider arrows and focus visibility, carousel controls and product pins in RTL; inspect names in the accessibility tree"]
+    }
+  },
+  "above_the_fold": {
+    "evidence": "static_html_only",
+    "h1": "طراحی و خرید برای خونه‌ات، همه در یک جا.",
+    "h1_count": 1,
+    "cta": "شروع طراحی روی عکس خونه‌ام",
+    "cta_url": "https://myhoma.ir/studio",
+    "location": ".hh-hero .hh-content",
+    "visible_without_scrolling": null,
+    "hero_load_verified": null,
+    "cta_destination_h1_count_in_saved_crawl": 0
+  },
+  "image_alt": {
+    "source_img_count": 41,
+    "missing_alt_attributes": 0,
+    "empty_alt_attributes": 35,
+    "nonempty_alt_attributes": 6,
+    "crawl_reported_missing_alt": 18,
+    "note": "Crawl metric differs from the direct HTML attribute tally. Empty alt is valid for decorative and redundant images; neither count measures violations."
+  },
+  "findings": [
+    {
+      "id": "footer-trust-seal-link-name",
+      "url": "https://myhoma.ir/",
+      "location": "Footer eNAMAD trust-seal image link beside copyright",
+      "status": "confirmed_in_source",
+      "evidence": "The anchor has no text or naming attributes and its sole child image has empty alt.",
+      "recommendation": "Provide a concise Persian accessible name that conveys the link purpose. Verify the name in the accessibility tree and confirm keyboard focus is visible.",
+      "wcag": ["2.4.4", "4.1.2"]
+    }
+  ]
+}

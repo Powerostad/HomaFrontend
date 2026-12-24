@@ -1,0 +1,61 @@
+{
+  "url": "https://myhoma.ir/robots.txt",
+  "status_code": 200,
+  "content": "User-agent: *\r\nAllow: /\r\nDisallow: /upload\r\nDisallow: /precheck\r\nDisallow: /processing\r\nDisallow: /confirmation\r\nDisallow: /result\r\nDisallow: /error\r\nDisallow: /product-not-found\r\nDisallow: /account/\r\nDisallow: /login\r\n\r\nSitemap: https://myhoma.ir/sitemap.xml\r\n\r\nSitemap: https://myhoma.ir/blog/sitemap.xml\r\n",
+  "raw_content": null,
+  "is_spa": null,
+  "extracted_text": null,
+  "publication_date": null,
+  "accessibility_tree": null,
+  "accessibility_error": null,
+  "accessibility_partial": false,
+  "headers": {
+    "Date": "Sat, 05 Dec 2026 12:00:41 GMT",
+    "Content-Type": "text/plain",
+    "Transfer-Encoding": "chunked",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=65",
+    "Vary": "Accept-Encoding",
+    "Cache-Control": "public, max-age=3600",
+    "Etag": "W/\"6b05c43b-134\"",
+    "Last-Modified": "Tue, 24 Nov 2026 17:07:07 GMT",
+    "Strict-Transport-Security": "max-age=2592000; includeSubDomains; preload",
+    "X-XSS-Protection": "1; mode=block",
+    "Server": "ArvanCloud",
+    "Server-Timing": "total;dur=15",
+    "X-Cache": "BYPASS",
+    "X-Request-ID": "80fdc7c93b2244be4599a5673d56126a",
+    "X-SID": "2091",
+    "Content-Encoding": "gzip"
+  },
+  "redirect_chain": [],
+  "console_errors": [],
+  "render_diagnostics": [],
+  "render_engine": null,
+  "render_ms": null,
+  "mode_used": "raw",
+  "too_large": false,
+  "error": null,
+  "ttfb_ms": 77,
+  "response_time_ms": 77,
+  "fetch_duration_ms": 108,
+  "content_bytes": 308,
+  "structured_data": {
+    "block_count": 0,
+    "processed_count": 0,
+    "total_bytes": 0,
+    "truncated": false,
+    "blocks": []
+  },
+  "truncation": {
+    "limit": null,
+    "fields": {
+      "content": {
+        "original_chars": 308,
+        "returned_chars": 308,
+        "truncated": false
+      }
+    }
+  },
+  "output_written": true
+}

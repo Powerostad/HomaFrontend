@@ -1,0 +1,1530 @@
+{
+  "meta": {
+    "start_url": "https://myhoma.ir/",
+    "canonical_host": "myhoma.ir",
+    "pages_crawled": 52,
+    "max_pages": 100,
+    "robots_skipped": 0,
+    "robots_status": "ok",
+    "robots_http_status": 200,
+    "robots_error": null,
+    "crawl_blocked_reason": null,
+    "errors_count": 0,
+    "sitemap_urls_count": 28,
+    "depth_limited": false,
+    "rate_limited": false,
+    "truncated": false,
+    "crawl_complete": true
+  },
+  "summary": {
+    "status_counts": {
+      "200": 51
+    },
+    "duplicate_titles": [
+      {
+        "title": "HOMA - \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644 \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+        "urls": [
+          "https://myhoma.ir/account/gallery",
+          "https://myhoma.ir/basket",
+          "https://myhoma.ir/explore",
+          "https://myhoma.ir/studio",
+          "https://myhoma.ir/studio/hosts",
+          "https://myhoma.ir/studio/hosts?room=accommodation_test",
+          "https://myhoma.ir/studio/upload",
+          "https://myhoma.ir/studio?plan=max&view=credits",
+          "https://myhoma.ir/studio?plan=pro&view=credits",
+          "https://myhoma.ir/studio?plan=starter&view=credits"
+        ]
+      },
+      {
+        "title": "\u062d\u0631\u06cc\u0645 \u062e\u0635\u0648\u0635\u06cc \u0647\u0645\u0627",
+        "urls": [
+          "https://myhoma.ir/privacy",
+          "https://myhoma.ir/privacy?lang=fa"
+        ]
+      },
+      {
+        "title": "\u0637\u0631\u0627\u062d\u06cc \u062f\u06a9\u0648\u0631\u0627\u0633\u06cc\u0648\u0646 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0648 \u0627\u0646\u062a\u062e\u0627\u0628 \u0648\u0633\u0627\u06cc\u0644 | HOMA",
+        "urls": [
+          "https://myhoma.ir/",
+          "https://myhoma.ir/?lang=en",
+          "https://myhoma.ir/?lang=fa"
+        ]
+      },
+      {
+        "title": "\u0645\u062c\u0644\u0647 \u0647\u0645\u0627\u061b \u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0637\u0631\u0627\u062d\u06cc \u062f\u0627\u062e\u0644\u06cc \u0648 \u0627\u0646\u062a\u062e\u0627\u0628 \u0648\u0633\u0627\u06cc\u0644 \u062e\u0627\u0646\u0647 | HOMA",
+        "urls": [
+          "https://myhoma.ir/blog",
+          "https://myhoma.ir/blog?page=2"
+        ]
+      },
+      {
+        "title": "\u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0647\u0645\u0627",
+        "urls": [
+          "https://myhoma.ir/support",
+          "https://myhoma.ir/support?lang=fa"
+        ]
+      }
+    ],
+    "duplicate_descriptions": [
+      {
+        "meta_description": "HOMA - \u067e\u0644\u062a\u0641\u0631\u0645 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0628\u0631\u0627\u06cc \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+        "urls": [
+          "https://myhoma.ir/account/gallery",
+          "https://myhoma.ir/basket",
+          "https://myhoma.ir/explore",
+          "https://myhoma.ir/studio",
+          "https://myhoma.ir/studio/hosts",
+          "https://myhoma.ir/studio/hosts?room=accommodation_test",
+          "https://myhoma.ir/studio/upload",
+          "https://myhoma.ir/studio?plan=max&view=credits",
+          "https://myhoma.ir/studio?plan=pro&view=credits",
+          "https://myhoma.ir/studio?plan=starter&view=credits"
+        ]
+      },
+      {
+        "meta_description": "\u0627\u0632 \u0639\u06a9\u0633 \u062e\u0627\u0646\u0647 \u062a\u0627 \u0637\u0631\u0627\u062d\u06cc \u0648 \u062e\u0631\u06cc\u062f \u0648\u0633\u0627\u06cc\u0644\u061b \u0628\u0627 \u0647\u0645\u0627 \u0637\u0631\u062d \u0631\u0627 \u062f\u0631 \u06af\u0641\u062a\u0648\u06af\u0648 \u062c\u0644\u0648 \u0628\u0628\u0631\u060c \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u0645\u0631\u062a\u0628\u0637 \u0648 \u06af\u0632\u06cc\u0646\u0647\u0647\u0627\u06cc \u062c\u0627\u06cc\u06af\u0632\u06cc\u0646 \u0631\u0627 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0646 \u0648 \u0627\u0646\u062a\u062e\u0627\u0628\u0647\u0627\u06cc\u062a \u0631\u0627 \u062a\u0627 \u062e\u0631\u06cc\u062f \u0627\u062f\u0627\u0645\u0647 \u0628\u062f\u0647.",
+        "urls": [
+          "https://myhoma.ir/",
+          "https://myhoma.ir/?lang=en",
+          "https://myhoma.ir/?lang=fa"
+        ]
+      },
+      {
+        "meta_description": "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0627\u0632 \u0627\u0633\u062a\u0648\u062f\u06cc\u0648\u060c \u067e\u06cc\u06af\u06cc\u0631\u06cc \u062e\u0637\u0627 \u0648 \u062f\u0631\u06cc\u0627\u0641\u062a \u06a9\u0645\u06a9.",
+        "urls": [
+          "https://myhoma.ir/support",
+          "https://myhoma.ir/support?lang=fa"
+        ]
+      },
+      {
+        "meta_description": "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0637\u0631\u0627\u062d\u06cc \u062f\u0627\u062e\u0644\u06cc\u060c \u0627\u0646\u062a\u062e\u0627\u0628 \u067e\u0631\u062f\u0647 \u0648 \u0631\u0648\u062a\u062e\u062a\u06cc\u060c \u0627\u0646\u062f\u0627\u0632\u0647 \u0641\u0631\u0634 \u0648 \u0686\u06cc\u062f\u0645\u0627\u0646 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645\u0627.",
+        "urls": [
+          "https://myhoma.ir/blog",
+          "https://myhoma.ir/blog/category/bedding",
+          "https://myhoma.ir/blog/category/curtains",
+          "https://myhoma.ir/blog/category/design-guides",
+          "https://myhoma.ir/blog/category/furniture",
+          "https://myhoma.ir/blog/category/lighting",
+          "https://myhoma.ir/blog/category/rugs",
+          "https://myhoma.ir/blog?page=2"
+        ]
+      },
+      {
+        "meta_description": "\u0686\u0647 \u062f\u0627\u062f\u0647\u0647\u0627\u06cc\u06cc \u062f\u0631 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0627\u0632 \u0627\u0633\u062a\u0648\u062f\u06cc\u0648 \u067e\u0631\u062f\u0627\u0632\u0634 \u0645\u06cc\u0634\u0648\u0646\u062f \u0648 \u0686\u0637\u0648\u0631 \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0645\u0631\u062a\u0628\u0637 \u0628\u0627 \u0622\u0646\u0647\u0627 \u0631\u0627 \u067e\u06cc\u06af\u06cc\u0631\u06cc \u06a9\u0646\u06cc\u062f.",
+        "urls": [
+          "https://myhoma.ir/privacy",
+          "https://myhoma.ir/privacy?lang=fa"
+        ]
+      }
+    ],
+    "duplicate_h1s": [
+      {
+        "h1": "\u062d\u0631\u06cc\u0645 \u062e\u0635\u0648\u0635\u06cc \u0647\u0645\u0627",
+        "urls": [
+          "https://myhoma.ir/privacy",
+          "https://myhoma.ir/privacy?lang=fa"
+        ]
+      },
+      {
+        "h1": "\u0637\u0631\u0627\u062d\u06cc \u0648 \u062e\u0631\u06cc\u062f \u0628\u0631\u0627\u06cc \u062e\u0648\u0646\u0647\u0627\u062a\u060c \u0647\u0645\u0647 \u062f\u0631 \u06cc\u06a9 \u062c\u0627.",
+        "urls": [
+          "https://myhoma.ir/",
+          "https://myhoma.ir/?lang=en",
+          "https://myhoma.ir/?lang=fa"
+        ]
+      },
+      {
+        "h1": "\u0645\u062c\u0644\u0647 \u0647\u0645\u0627",
+        "urls": [
+          "https://myhoma.ir/blog",
+          "https://myhoma.ir/blog?page=2"
+        ]
+      },
+      {
+        "h1": "\u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0647\u0645\u0627",
+        "urls": [
+          "https://myhoma.ir/support",
+          "https://myhoma.ir/support?lang=fa"
+        ]
+      }
+    ],
+    "missing_titles": [],
+    "missing_descriptions": [],
+    "thin_pages_under_300w": [
+      "https://myhoma.ir/account/gallery",
+      "https://myhoma.ir/basket",
+      "https://myhoma.ir/blog/category/bedding",
+      "https://myhoma.ir/blog/category/curtains",
+      "https://myhoma.ir/blog/category/furniture",
+      "https://myhoma.ir/blog/category/lighting",
+      "https://myhoma.ir/blog/category/rugs",
+      "https://myhoma.ir/blog?page=2",
+      "https://myhoma.ir/collaboration",
+      "https://myhoma.ir/contact",
+      "https://myhoma.ir/explore",
+      "https://myhoma.ir/hosts",
+      "https://myhoma.ir/how-it-works",
+      "https://myhoma.ir/privacy?lang=en",
+      "https://myhoma.ir/studio",
+      "https://myhoma.ir/studio/hosts",
+      "https://myhoma.ir/studio/hosts?room=accommodation_test",
+      "https://myhoma.ir/studio/upload",
+      "https://myhoma.ir/studio?plan=max&view=credits",
+      "https://myhoma.ir/studio?plan=pro&view=credits",
+      "https://myhoma.ir/studio?plan=starter&view=credits",
+      "https://myhoma.ir/support",
+      "https://myhoma.ir/support?lang=en",
+      "https://myhoma.ir/support?lang=fa",
+      "https://myhoma.ir/terms?lang=en",
+      "https://myhoma.ir/terms?lang=fa"
+    ],
+    "redirect_chains": [],
+    "broken_internal_links": [],
+    "orphan_urls": [
+      "https://myhoma.ir/terms"
+    ],
+    "orphans_verified": true,
+    "unverified_orphan_candidates": [],
+    "uncrawled_sitemap_urls": [
+      "https://myhoma.ir/terms"
+    ],
+    "ai_directive_pages": [],
+    "top_linked_pages": [
+      {
+        "url": "https://myhoma.ir/studio",
+        "inlinks": 33
+      },
+      {
+        "url": "https://myhoma.ir/",
+        "inlinks": 32
+      },
+      {
+        "url": "https://myhoma.ir/blog",
+        "inlinks": 31
+      },
+      {
+        "url": "https://myhoma.ir/support",
+        "inlinks": 28
+      },
+      {
+        "url": "https://myhoma.ir/privacy",
+        "inlinks": 25
+      },
+      {
+        "url": "https://myhoma.ir/blog/category/design-guides",
+        "inlinks": 17
+      },
+      {
+        "url": "https://myhoma.ir/privacy?lang=fa",
+        "inlinks": 12
+      },
+      {
+        "url": "https://myhoma.ir/support?lang=fa",
+        "inlinks": 12
+      },
+      {
+        "url": "https://myhoma.ir/terms?lang=fa",
+        "inlinks": 12
+      },
+      {
+        "url": "https://myhoma.ir/blog/art-above-sofa",
+        "inlinks": 11
+      }
+    ],
+    "least_linked_pages": [
+      {
+        "url": "https://myhoma.ir/blog?page=2",
+        "inlinks": 1
+      },
+      {
+        "url": "https://myhoma.ir/studio/hosts",
+        "inlinks": 1
+      },
+      {
+        "url": "https://myhoma.ir/studio/hosts?room=accommodation_test",
+        "inlinks": 1
+      },
+      {
+        "url": "https://myhoma.ir/blog/bedding-beyond-color",
+        "inlinks": 2
+      },
+      {
+        "url": "https://myhoma.ir/blog/full-length-mirror-placement",
+        "inlinks": 2
+      },
+      {
+        "url": "https://myhoma.ir/blog/rug-slips-on-tile",
+        "inlinks": 2
+      },
+      {
+        "url": "https://myhoma.ir/blog/sofa-distance-from-radiator",
+        "inlinks": 2
+      },
+      {
+        "url": "https://myhoma.ir/blog/table-lamp-height-beside-sofa",
+        "inlinks": 2
+      },
+      {
+        "url": "https://myhoma.ir/?lang=en",
+        "inlinks": 3
+      },
+      {
+        "url": "https://myhoma.ir/blog/living-room-before-after",
+        "inlinks": 3
+      }
+    ]
+  },
+  "pages": [
+    {
+      "url": "https://myhoma.ir/",
+      "final_url": "https://myhoma.ir/",
+      "status": 200,
+      "depth": 0,
+      "redirect_hops": 0,
+      "title": "\u0637\u0631\u0627\u062d\u06cc \u062f\u06a9\u0648\u0631\u0627\u0633\u06cc\u0648\u0646 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0648 \u0627\u0646\u062a\u062e\u0627\u0628 \u0648\u0633\u0627\u06cc\u0644 | HOMA",
+      "title_len": 56,
+      "meta_description": "\u0627\u0632 \u0639\u06a9\u0633 \u062e\u0627\u0646\u0647 \u062a\u0627 \u0637\u0631\u0627\u062d\u06cc \u0648 \u062e\u0631\u06cc\u062f \u0648\u0633\u0627\u06cc\u0644\u061b \u0628\u0627 \u0647\u0645\u0627 \u0637\u0631\u062d \u0631\u0627 \u062f\u0631 \u06af\u0641\u062a\u0648\u06af\u0648 \u062c\u0644\u0648 \u0628\u0628\u0631\u060c \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u0645\u0631\u062a\u0628\u0637 \u0648 \u06af\u0632\u06cc\u0646\u0647\u0647\u0627\u06cc \u062c\u0627\u06cc\u06af\u0632\u06cc\u0646 \u0631\u0627 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0646 \u0648 \u0627\u0646\u062a\u062e\u0627\u0628\u0647\u0627\u06cc\u062a \u0631\u0627 \u062a\u0627 \u062e\u0631\u06cc\u062f \u0627\u062f\u0627\u0645\u0647 \u0628\u062f\u0647.",
+      "desc_len": 147,
+      "h1": [
+        "\u0637\u0631\u0627\u062d\u06cc \u0648 \u062e\u0631\u06cc\u062f \u0628\u0631\u0627\u06cc \u062e\u0648\u0646\u0647\u0627\u062a\u060c \u0647\u0645\u0647 \u062f\u0631 \u06cc\u06a9 \u062c\u0627."
+      ],
+      "h1_count": 1,
+      "word_count": 1071,
+      "canonical": "https://myhoma.ir/",
+      "inlinks": 32,
+      "outlinks": 19,
+      "images_total": 41,
+      "images_missing_alt": 18,
+      "schema_types": [
+        "Organization",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/?lang=en",
+      "final_url": "https://myhoma.ir/?lang=en",
+      "status": 200,
+      "depth": 3,
+      "redirect_hops": 0,
+      "title": "\u0637\u0631\u0627\u062d\u06cc \u062f\u06a9\u0648\u0631\u0627\u0633\u06cc\u0648\u0646 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0648 \u0627\u0646\u062a\u062e\u0627\u0628 \u0648\u0633\u0627\u06cc\u0644 | HOMA",
+      "title_len": 56,
+      "meta_description": "\u0627\u0632 \u0639\u06a9\u0633 \u062e\u0627\u0646\u0647 \u062a\u0627 \u0637\u0631\u0627\u062d\u06cc \u0648 \u062e\u0631\u06cc\u062f \u0648\u0633\u0627\u06cc\u0644\u061b \u0628\u0627 \u0647\u0645\u0627 \u0637\u0631\u062d \u0631\u0627 \u062f\u0631 \u06af\u0641\u062a\u0648\u06af\u0648 \u062c\u0644\u0648 \u0628\u0628\u0631\u060c \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u0645\u0631\u062a\u0628\u0637 \u0648 \u06af\u0632\u06cc\u0646\u0647\u0647\u0627\u06cc \u062c\u0627\u06cc\u06af\u0632\u06cc\u0646 \u0631\u0627 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0646 \u0648 \u0627\u0646\u062a\u062e\u0627\u0628\u0647\u0627\u06cc\u062a \u0631\u0627 \u062a\u0627 \u062e\u0631\u06cc\u062f \u0627\u062f\u0627\u0645\u0647 \u0628\u062f\u0647.",
+      "desc_len": 147,
+      "h1": [
+        "\u0637\u0631\u0627\u062d\u06cc \u0648 \u062e\u0631\u06cc\u062f \u0628\u0631\u0627\u06cc \u062e\u0648\u0646\u0647\u0627\u062a\u060c \u0647\u0645\u0647 \u062f\u0631 \u06cc\u06a9 \u062c\u0627."
+      ],
+      "h1_count": 1,
+      "word_count": 1071,
+      "canonical": "https://myhoma.ir/",
+      "inlinks": 3,
+      "outlinks": 20,
+      "images_total": 41,
+      "images_missing_alt": 18,
+      "schema_types": [
+        "Organization",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/?lang=fa",
+      "final_url": "https://myhoma.ir/?lang=fa",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0637\u0631\u0627\u062d\u06cc \u062f\u06a9\u0648\u0631\u0627\u0633\u06cc\u0648\u0646 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0648 \u0627\u0646\u062a\u062e\u0627\u0628 \u0648\u0633\u0627\u06cc\u0644 | HOMA",
+      "title_len": 56,
+      "meta_description": "\u0627\u0632 \u0639\u06a9\u0633 \u062e\u0627\u0646\u0647 \u062a\u0627 \u0637\u0631\u0627\u062d\u06cc \u0648 \u062e\u0631\u06cc\u062f \u0648\u0633\u0627\u06cc\u0644\u061b \u0628\u0627 \u0647\u0645\u0627 \u0637\u0631\u062d \u0631\u0627 \u062f\u0631 \u06af\u0641\u062a\u0648\u06af\u0648 \u062c\u0644\u0648 \u0628\u0628\u0631\u060c \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u0645\u0631\u062a\u0628\u0637 \u0648 \u06af\u0632\u06cc\u0646\u0647\u0647\u0627\u06cc \u062c\u0627\u06cc\u06af\u0632\u06cc\u0646 \u0631\u0627 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0646 \u0648 \u0627\u0646\u062a\u062e\u0627\u0628\u0647\u0627\u06cc\u062a \u0631\u0627 \u062a\u0627 \u062e\u0631\u06cc\u062f \u0627\u062f\u0627\u0645\u0647 \u0628\u062f\u0647.",
+      "desc_len": 147,
+      "h1": [
+        "\u0637\u0631\u0627\u062d\u06cc \u0648 \u062e\u0631\u06cc\u062f \u0628\u0631\u0627\u06cc \u062e\u0648\u0646\u0647\u0627\u062a\u060c \u0647\u0645\u0647 \u062f\u0631 \u06cc\u06a9 \u062c\u0627."
+      ],
+      "h1_count": 1,
+      "word_count": 1071,
+      "canonical": "https://myhoma.ir/",
+      "inlinks": 5,
+      "outlinks": 20,
+      "images_total": 41,
+      "images_missing_alt": 18,
+      "schema_types": [
+        "Organization",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/account/gallery",
+      "final_url": "https://myhoma.ir/account/gallery",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "HOMA - \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644 \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "title_len": 31,
+      "meta_description": "HOMA - \u067e\u0644\u062a\u0641\u0631\u0645 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0628\u0631\u0627\u06cc \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "desc_len": 56,
+      "h1": [],
+      "h1_count": 0,
+      "word_count": 6,
+      "canonical": null,
+      "inlinks": 5,
+      "outlinks": 0,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/basket",
+      "final_url": "https://myhoma.ir/basket",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "HOMA - \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644 \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "title_len": 31,
+      "meta_description": "HOMA - \u067e\u0644\u062a\u0641\u0631\u0645 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0628\u0631\u0627\u06cc \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "desc_len": 56,
+      "h1": [],
+      "h1_count": 0,
+      "word_count": 6,
+      "canonical": null,
+      "inlinks": 5,
+      "outlinks": 0,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog",
+      "final_url": "https://myhoma.ir/blog",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 1,
+      "title": "\u0645\u062c\u0644\u0647 \u0647\u0645\u0627\u061b \u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0637\u0631\u0627\u062d\u06cc \u062f\u0627\u062e\u0644\u06cc \u0648 \u0627\u0646\u062a\u062e\u0627\u0628 \u0648\u0633\u0627\u06cc\u0644 \u062e\u0627\u0646\u0647 | HOMA",
+      "title_len": 56,
+      "meta_description": "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0637\u0631\u0627\u062d\u06cc \u062f\u0627\u062e\u0644\u06cc\u060c \u0627\u0646\u062a\u062e\u0627\u0628 \u067e\u0631\u062f\u0647 \u0648 \u0631\u0648\u062a\u062e\u062a\u06cc\u060c \u0627\u0646\u062f\u0627\u0632\u0647 \u0641\u0631\u0634 \u0648 \u0686\u06cc\u062f\u0645\u0627\u0646 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645\u0627.",
+      "desc_len": 75,
+      "h1": [
+        "\u0645\u062c\u0644\u0647 \u0647\u0645\u0627"
+      ],
+      "h1_count": 1,
+      "word_count": 630,
+      "canonical": "https://myhoma.ir/blog",
+      "inlinks": 31,
+      "outlinks": 23,
+      "images_total": 16,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/art-above-sofa",
+      "final_url": "https://myhoma.ir/blog/art-above-sofa",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u062a\u0627\u0628\u0644\u0648 \u0631\u0627 \u0686\u0646\u062f \u0633\u0627\u0646\u062a \u0628\u0627\u0644\u0627\u062a\u0631 \u0627\u0632 \u0645\u0628\u0644 \u0646\u0635\u0628 \u06a9\u0646\u06cc\u0645\u061f | HOMA",
+      "title_len": 48,
+      "meta_description": "\u062a\u0627\u0628\u0644\u0648 \u0631\u0627 \u0686\u0646\u062f \u0633\u0627\u0646\u062a \u0628\u0627\u0644\u0627\u062a\u0631 \u0627\u0632 \u0645\u0628\u0644 \u0646\u0635\u0628 \u06a9\u0646\u06cc\u0645\u061f \u0628\u0627 \u062c\u062f\u0648\u0644 \u0627\u0646\u062f\u0627\u0632\u0647 \u0642\u0627\u0628\u060c \u0645\u062b\u0627\u0644 \u0645\u062d\u0627\u0633\u0628\u0647 \u062c\u0627\u06cc \u0646\u0635\u0628 \u0648 \u0631\u0648\u0634 \u0686\u06cc\u062f\u0645\u0627\u0646 \u0686\u0646\u062f \u062a\u0627\u0628\u0644\u0648\u060c \u0642\u0628\u0644 \u0627\u0632 \u0633\u0648\u0631\u0627\u062e \u06a9\u0631\u062f\u0646 \u062f\u06cc\u0648\u0627\u0631 \u062a\u0635\u0645\u06cc\u0645 \u0628\u06af\u06cc\u0631\u06cc\u062f.",
+      "desc_len": 143,
+      "h1": [
+        "\u062a\u0627\u0628\u0644\u0648 \u0631\u0627 \u0686\u0646\u062f \u0633\u0627\u0646\u062a \u0628\u0627\u0644\u0627\u062a\u0631 \u0627\u0632 \u0645\u0628\u0644 \u0646\u0635\u0628 \u06a9\u0646\u06cc\u0645\u061f"
+      ],
+      "h1_count": 1,
+      "word_count": 952,
+      "canonical": "https://myhoma.ir/blog/art-above-sofa",
+      "inlinks": 11,
+      "outlinks": 10,
+      "images_total": 5,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/bedding-beyond-color",
+      "final_url": "https://myhoma.ir/blog/bedding-beyond-color",
+      "status": 200,
+      "depth": 3,
+      "redirect_hops": 0,
+      "title": "\u0631\u0648\u062a\u062e\u062a\u06cc \u0645\u0646\u0627\u0633\u0628\u061b \u0641\u0631\u0627\u062a\u0631 \u0627\u0632 \u0627\u0646\u062a\u062e\u0627\u0628 \u0631\u0646\u06af | HOMA",
+      "title_len": 40,
+      "meta_description": "\u0637\u0631\u062d\u060c \u0628\u0627\u0641\u062a \u0648 \u0627\u0641\u062a \u067e\u0627\u0631\u0686\u0647 \u0686\u0647 \u0646\u0642\u0634\u06cc \u062f\u0631 \u0634\u062e\u0635\u06cc\u062a \u0627\u062a\u0627\u0642 \u062e\u0648\u0627\u0628 \u062f\u0627\u0631\u0646\u062f\u061f",
+      "desc_len": 55,
+      "h1": [
+        "\u0631\u0648\u062a\u062e\u062a\u06cc \u0645\u0646\u0627\u0633\u0628\u061b \u0641\u0631\u0627\u062a\u0631 \u0627\u0632 \u0627\u0646\u062a\u062e\u0627\u0628 \u0631\u0646\u06af"
+      ],
+      "h1_count": 1,
+      "word_count": 314,
+      "canonical": "https://myhoma.ir/blog/bedding-beyond-color",
+      "inlinks": 2,
+      "outlinks": 6,
+      "images_total": 1,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/category/bedding",
+      "final_url": "https://myhoma.ir/blog/category/bedding",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0631\u0648\u062a\u062e\u062a\u06cc \u0648 \u0627\u062a\u0627\u0642 \u062e\u0648\u0627\u0628 | HOMA",
+      "title_len": 25,
+      "meta_description": "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0637\u0631\u0627\u062d\u06cc \u062f\u0627\u062e\u0644\u06cc\u060c \u0627\u0646\u062a\u062e\u0627\u0628 \u067e\u0631\u062f\u0647 \u0648 \u0631\u0648\u062a\u062e\u062a\u06cc\u060c \u0627\u0646\u062f\u0627\u0632\u0647 \u0641\u0631\u0634 \u0648 \u0686\u06cc\u062f\u0645\u0627\u0646 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645\u0627.",
+      "desc_len": 75,
+      "h1": [
+        "\u0631\u0648\u062a\u062e\u062a\u06cc \u0648 \u0627\u062a\u0627\u0642 \u062e\u0648\u0627\u0628"
+      ],
+      "h1_count": 1,
+      "word_count": 73,
+      "canonical": "https://myhoma.ir/blog/category/bedding",
+      "inlinks": 8,
+      "outlinks": 11,
+      "images_total": 1,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/category/curtains",
+      "final_url": "https://myhoma.ir/blog/category/curtains",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u067e\u0631\u062f\u0647 \u0648 \u0646\u0648\u0631 | HOMA",
+      "title_len": 17,
+      "meta_description": "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0637\u0631\u0627\u062d\u06cc \u062f\u0627\u062e\u0644\u06cc\u060c \u0627\u0646\u062a\u062e\u0627\u0628 \u067e\u0631\u062f\u0647 \u0648 \u0631\u0648\u062a\u062e\u062a\u06cc\u060c \u0627\u0646\u062f\u0627\u0632\u0647 \u0641\u0631\u0634 \u0648 \u0686\u06cc\u062f\u0645\u0627\u0646 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645\u0627.",
+      "desc_len": 75,
+      "h1": [
+        "\u067e\u0631\u062f\u0647 \u0648 \u0646\u0648\u0631"
+      ],
+      "h1_count": 1,
+      "word_count": 114,
+      "canonical": "https://myhoma.ir/blog/category/curtains",
+      "inlinks": 9,
+      "outlinks": 12,
+      "images_total": 2,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/category/design-guides",
+      "final_url": "https://myhoma.ir/blog/category/design-guides",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0637\u0631\u0627\u062d\u06cc \u0648 \u0627\u0646\u062a\u062e\u0627\u0628 | HOMA",
+      "title_len": 29,
+      "meta_description": "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0637\u0631\u0627\u062d\u06cc \u062f\u0627\u062e\u0644\u06cc\u060c \u0627\u0646\u062a\u062e\u0627\u0628 \u067e\u0631\u062f\u0647 \u0648 \u0631\u0648\u062a\u062e\u062a\u06cc\u060c \u0627\u0646\u062f\u0627\u0632\u0647 \u0641\u0631\u0634 \u0648 \u0686\u06cc\u062f\u0645\u0627\u0646 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645\u0627.",
+      "desc_len": 75,
+      "h1": [
+        "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0637\u0631\u0627\u062d\u06cc \u0648 \u0627\u0646\u062a\u062e\u0627\u0628"
+      ],
+      "h1_count": 1,
+      "word_count": 533,
+      "canonical": "https://myhoma.ir/blog/category/design-guides",
+      "inlinks": 17,
+      "outlinks": 20,
+      "images_total": 10,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/category/furniture",
+      "final_url": "https://myhoma.ir/blog/category/furniture",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0645\u0628\u0644\u0645\u0627\u0646 \u0648 \u0686\u06cc\u062f\u0645\u0627\u0646 | HOMA",
+      "title_len": 22,
+      "meta_description": "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0637\u0631\u0627\u062d\u06cc \u062f\u0627\u062e\u0644\u06cc\u060c \u0627\u0646\u062a\u062e\u0627\u0628 \u067e\u0631\u062f\u0647 \u0648 \u0631\u0648\u062a\u062e\u062a\u06cc\u060c \u0627\u0646\u062f\u0627\u0632\u0647 \u0641\u0631\u0634 \u0648 \u0686\u06cc\u062f\u0645\u0627\u0646 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645\u0627.",
+      "desc_len": 75,
+      "h1": [
+        "\u0645\u0628\u0644\u0645\u0627\u0646 \u0648 \u0686\u06cc\u062f\u0645\u0627\u0646"
+      ],
+      "h1_count": 1,
+      "word_count": 85,
+      "canonical": "https://myhoma.ir/blog/category/furniture",
+      "inlinks": 8,
+      "outlinks": 11,
+      "images_total": 1,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/category/lighting",
+      "final_url": "https://myhoma.ir/blog/category/lighting",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0646\u0648\u0631\u067e\u0631\u062f\u0627\u0632\u06cc | HOMA",
+      "title_len": 16,
+      "meta_description": "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0637\u0631\u0627\u062d\u06cc \u062f\u0627\u062e\u0644\u06cc\u060c \u0627\u0646\u062a\u062e\u0627\u0628 \u067e\u0631\u062f\u0647 \u0648 \u0631\u0648\u062a\u062e\u062a\u06cc\u060c \u0627\u0646\u062f\u0627\u0632\u0647 \u0641\u0631\u0634 \u0648 \u0686\u06cc\u062f\u0645\u0627\u0646 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645\u0627.",
+      "desc_len": 75,
+      "h1": [
+        "\u0646\u0648\u0631\u067e\u0631\u062f\u0627\u0632\u06cc"
+      ],
+      "h1_count": 1,
+      "word_count": 75,
+      "canonical": "https://myhoma.ir/blog/category/lighting",
+      "inlinks": 8,
+      "outlinks": 11,
+      "images_total": 1,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/category/rugs",
+      "final_url": "https://myhoma.ir/blog/category/rugs",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0641\u0631\u0634 | HOMA",
+      "title_len": 10,
+      "meta_description": "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0637\u0631\u0627\u062d\u06cc \u062f\u0627\u062e\u0644\u06cc\u060c \u0627\u0646\u062a\u062e\u0627\u0628 \u067e\u0631\u062f\u0647 \u0648 \u0631\u0648\u062a\u062e\u062a\u06cc\u060c \u0627\u0646\u062f\u0627\u0632\u0647 \u0641\u0631\u0634 \u0648 \u0686\u06cc\u062f\u0645\u0627\u0646 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645\u0627.",
+      "desc_len": 75,
+      "h1": [
+        "\u0641\u0631\u0634"
+      ],
+      "h1_count": 1,
+      "word_count": 112,
+      "canonical": "https://myhoma.ir/blog/category/rugs",
+      "inlinks": 9,
+      "outlinks": 12,
+      "images_total": 2,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/choose-curtains-for-your-room",
+      "final_url": "https://myhoma.ir/blog/choose-curtains-for-your-room",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "\u0627\u0646\u062a\u062e\u0627\u0628 \u067e\u0631\u062f\u0647 \u0631\u0627 \u0627\u0632 \u0646\u0648\u0631 \u0627\u062a\u0627\u0642 \u0634\u0631\u0648\u0639 \u06a9\u0646\u06cc\u0645 | HOMA",
+      "title_len": 43,
+      "meta_description": "\u0642\u0628\u0644 \u0627\u0632 \u0627\u0646\u062a\u062e\u0627\u0628 \u0631\u0646\u06af \u0648 \u0637\u0631\u062d\u060c \u0628\u0628\u06cc\u0646\u06cc\u0645 \u0627\u0632 \u067e\u0631\u062f\u0647 \u0686\u0647 \u0627\u0646\u062a\u0638\u0627\u0631\u06cc \u062f\u0627\u0631\u06cc\u0645.",
+      "desc_len": 57,
+      "h1": [
+        "\u0627\u0646\u062a\u062e\u0627\u0628 \u067e\u0631\u062f\u0647 \u0631\u0627 \u0627\u0632 \u0646\u0648\u0631 \u0627\u062a\u0627\u0642 \u0634\u0631\u0648\u0639 \u06a9\u0646\u06cc\u0645"
+      ],
+      "h1_count": 1,
+      "word_count": 367,
+      "canonical": "https://myhoma.ir/blog/choose-curtains-for-your-room",
+      "inlinks": 6,
+      "outlinks": 7,
+      "images_total": 2,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/coffee-table-size-shape",
+      "final_url": "https://myhoma.ir/blog/coffee-table-size-shape",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0641\u0627\u0635\u0644\u0647 \u0645\u06cc\u0632 \u062c\u0644\u0648 \u0645\u0628\u0644\u06cc \u0627\u0632 \u0645\u0628\u0644 \u0686\u0642\u062f\u0631 \u0628\u0627\u0634\u062f\u061f | HOMA",
+      "title_len": 43,
+      "meta_description": "\u0641\u0627\u0635\u0644\u0647 \u0645\u06cc\u0632 \u062c\u0644\u0648 \u0645\u0628\u0644\u06cc \u062a\u0627 \u0645\u0628\u0644 \u0686\u0642\u062f\u0631 \u0628\u0627\u0634\u062f\u061f \u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0627\u0646\u062a\u062e\u0627\u0628 \u0645\u06cc\u0632 \u06af\u0631\u062f\u060c \u0628\u06cc\u0636\u06cc \u06cc\u0627 \u0645\u0633\u062a\u0637\u06cc\u0644 \u0628\u0631\u0627\u06cc \u0645\u0628\u0644 \u0627\u0644 \u0648 \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u06a9\u0648\u0686\u06a9\u060c \u0647\u0645\u0631\u0627\u0647 \u0631\u0648\u0634 \u0627\u0646\u062f\u0627\u0632\u0647\u06af\u06cc\u0631\u06cc.",
+      "desc_len": 125,
+      "h1": [
+        "\u0641\u0627\u0635\u0644\u0647 \u0645\u06cc\u0632 \u062c\u0644\u0648 \u0645\u0628\u0644\u06cc \u0627\u0632 \u0645\u0628\u0644 \u0686\u0642\u062f\u0631 \u0628\u0627\u0634\u062f\u061f"
+      ],
+      "h1_count": 1,
+      "word_count": 449,
+      "canonical": "https://myhoma.ir/blog/coffee-table-size-shape",
+      "inlinks": 7,
+      "outlinks": 8,
+      "images_total": 1,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/cozy-bedroom-without-new-bed",
+      "final_url": "https://myhoma.ir/blog/cozy-bedroom-without-new-bed",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "\u0642\u0628\u0644 \u0648 \u0628\u0639\u062f \u062f\u06a9\u0648\u0631\u0627\u0633\u06cc\u0648\u0646 \u0627\u062a\u0627\u0642 \u062e\u0648\u0627\u0628\u061b \u0686\u0637\u0648\u0631 \u0628\u062f\u0648\u0646 \u062a\u0639\u0648\u06cc\u0636 \u062a\u062e\u062a\u060c \u0627\u062a\u0627\u0642\u06cc \u062f\u0646\u062c \u0628\u0633\u0627\u0632\u06cc\u0645\u061f | HOMA",
+      "title_len": 76,
+      "meta_description": "\u0686\u0637\u0648\u0631 \u0628\u062f\u0648\u0646 \u062a\u0639\u0648\u06cc\u0636 \u062a\u062e\u062a\u060c \u0627\u062a\u0627\u0642 \u062e\u0648\u0627\u0628 \u0631\u0627 \u062f\u0646\u062c \u0648 \u0632\u06cc\u0628\u0627\u062a\u0631 \u06a9\u0646\u06cc\u0645\u061f \u062a\u062d\u0644\u06cc\u0644 \u062a\u0635\u0648\u06cc\u0631\u06cc \u0642\u0628\u0644 \u0648 \u0628\u0639\u062f \u0628\u0627 \u062a\u0645\u0631\u06a9\u0632 \u0628\u0631 \u0631\u0648\u062a\u062e\u062a\u06cc\u060c \u0646\u0648\u0631\u067e\u0631\u062f\u0627\u0632\u06cc\u060c \u06af\u06cc\u0627\u0647\u0627\u0646 \u0648 \u0648\u0633\u0627\u06cc\u0644 \u0645\u0648\u062c\u0648\u062f.",
+      "desc_len": 128,
+      "h1": [
+        "\u0642\u0628\u0644 \u0648 \u0628\u0639\u062f \u062f\u06a9\u0648\u0631\u0627\u0633\u06cc\u0648\u0646 \u0627\u062a\u0627\u0642 \u062e\u0648\u0627\u0628\u061b \u0686\u0637\u0648\u0631 \u0628\u062f\u0648\u0646 \u062a\u0639\u0648\u06cc\u0636 \u062a\u062e\u062a\u060c \u0627\u062a\u0627\u0642\u06cc \u062f\u0646\u062c \u0628\u0633\u0627\u0632\u06cc\u0645\u061f"
+      ],
+      "h1_count": 1,
+      "word_count": 1320,
+      "canonical": "https://myhoma.ir/blog/cozy-bedroom-without-new-bed",
+      "inlinks": 5,
+      "outlinks": 10,
+      "images_total": 7,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/curtain-small-living-room",
+      "final_url": "https://myhoma.ir/blog/curtain-small-living-room",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u067e\u0631\u062f\u0647 \u0645\u0646\u0627\u0633\u0628 \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u06a9\u0648\u0686\u06a9 \u0648 \u06a9\u0645\u0646\u0648\u0631 \u0686\u06cc\u0633\u062a\u061f | HOMA",
+      "title_len": 44,
+      "meta_description": "\u0628\u0631\u0627\u06cc \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u06a9\u0648\u0686\u06a9 \u0686\u0647 \u067e\u0631\u062f\u0647\u0627\u06cc \u0645\u0646\u0627\u0633\u0628 \u0627\u0633\u062a\u061f \u0627\u0646\u062a\u062e\u0627\u0628 \u0631\u0646\u06af \u06a9\u0631\u0645 \u0648 \u0634\u06cc\u0631\u06cc\u060c \u0645\u062f\u0644 \u067e\u0627\u0646\u0686 \u06cc\u0627 \u067e\u0644\u06cc\u0633\u0647 \u0648 \u062c\u0646\u0633 \u062d\u0631\u06cc\u0631\u061b \u0647\u0645\u0631\u0627\u0647 \u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0633\u0631\u06cc\u0639 \u0646\u0648\u0631 \u0648 \u0646\u0635\u0628.",
+      "desc_len": 121,
+      "h1": [
+        "\u067e\u0631\u062f\u0647 \u0645\u0646\u0627\u0633\u0628 \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u06a9\u0648\u0686\u06a9 \u0648 \u06a9\u0645\u0646\u0648\u0631 \u0686\u06cc\u0633\u062a\u061f"
+      ],
+      "h1_count": 1,
+      "word_count": 566,
+      "canonical": "https://myhoma.ir/blog/curtain-small-living-room",
+      "inlinks": 6,
+      "outlinks": 9,
+      "images_total": 2,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/dining-chair-clearance",
+      "final_url": "https://myhoma.ir/blog/dining-chair-clearance",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u067e\u0634\u062a \u0635\u0646\u062f\u0644\u06cc \u0646\u0627\u0647\u0627\u0631\u062e\u0648\u0631\u06cc \u0686\u0642\u062f\u0631 \u062c\u0627 \u0644\u0627\u0632\u0645 \u0627\u0633\u062a\u061f | HOMA",
+      "title_len": 44,
+      "meta_description": "\u067e\u0634\u062a \u0635\u0646\u062f\u0644\u06cc \u0646\u0627\u0647\u0627\u0631\u062e\u0648\u0631\u06cc \u0686\u0646\u062f \u0633\u0627\u0646\u062a \u062c\u0627 \u0628\u06af\u0630\u0627\u0631\u06cc\u0645\u061f \u0641\u0627\u0635\u0644\u0647 \u0645\u06cc\u0632 \u062a\u0627 \u062f\u06cc\u0648\u0627\u0631\u060c \u06a9\u0627\u0628\u06cc\u0646\u062a \u0648 \u0645\u0633\u06cc\u0631 \u0631\u0641\u062a\u0648\u0622\u0645\u062f \u0631\u0627 \u0628\u0627 \u062c\u062f\u0648\u0644 \u0648 \u0645\u062b\u0627\u0644 \u0648\u0627\u0642\u0639\u06cc \u062d\u0633\u0627\u0628 \u06a9\u0646\u06cc\u062f \u062a\u0627 \u0645\u06cc\u0632 \u062f\u0631 \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u062c\u0627 \u0634\u0648\u062f.",
+      "desc_len": 142,
+      "h1": [
+        "\u067e\u0634\u062a \u0635\u0646\u062f\u0644\u06cc \u0646\u0627\u0647\u0627\u0631\u062e\u0648\u0631\u06cc \u0686\u0642\u062f\u0631 \u062c\u0627 \u0644\u0627\u0632\u0645 \u0627\u0633\u062a\u061f"
+      ],
+      "h1_count": 1,
+      "word_count": 1041,
+      "canonical": "https://myhoma.ir/blog/dining-chair-clearance",
+      "inlinks": 5,
+      "outlinks": 11,
+      "images_total": 5,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/full-length-mirror-placement",
+      "final_url": "https://myhoma.ir/blog/full-length-mirror-placement",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0622\u06cc\u0646\u0647 \u0642\u062f\u06cc \u0631\u0627 \u06a9\u062c\u0627\u06cc \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u0628\u06af\u0630\u0627\u0631\u06cc\u0645 \u06a9\u0647 \u0641\u0636\u0627 \u0628\u0632\u0631\u06af\u062a\u0631 \u062f\u06cc\u062f\u0647 \u0634\u0648\u062f\u061f | HOMA",
+      "title_len": 63,
+      "meta_description": "\u0622\u06cc\u0646\u0647 \u0642\u062f\u06cc \u0631\u0627 \u06a9\u062c\u0627\u06cc \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u06a9\u0648\u0686\u06a9 \u0628\u06af\u0630\u0627\u0631\u06cc\u0645 \u06a9\u0647 \u0646\u0648\u0631 \u0648 \u0639\u0645\u0642 \u0628\u06cc\u0634\u062a\u0631\u06cc \u0628\u062f\u0647\u062f\u061f \u0628\u0627 \u062c\u062f\u0648\u0644 \u0627\u0646\u062a\u062e\u0627\u0628 \u0645\u062d\u0644\u060c \u0645\u062b\u0627\u0644 \u0627\u0646\u062f\u0627\u0632\u0647\u06af\u06cc\u0631\u06cc\u060c \u0646\u06a9\u0627\u062a \u0628\u0627\u0632\u062a\u0627\u0628 \u0648 \u0646\u0635\u0628 \u0627\u06cc\u0645\u0646 \u0622\u06cc\u0646\u0647 \u062a\u0635\u0645\u06cc\u0645 \u0628\u06af\u06cc\u0631\u06cc\u062f.",
+      "desc_len": 142,
+      "h1": [
+        "\u0622\u06cc\u0646\u0647 \u0642\u062f\u06cc \u0631\u0627 \u06a9\u062c\u0627\u06cc \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u0628\u06af\u0630\u0627\u0631\u06cc\u0645 \u06a9\u0647 \u0641\u0636\u0627 \u0628\u0632\u0631\u06af\u062a\u0631 \u062f\u06cc\u062f\u0647 \u0634\u0648\u062f\u061f"
+      ],
+      "h1_count": 1,
+      "word_count": 956,
+      "canonical": "https://myhoma.ir/blog/full-length-mirror-placement",
+      "inlinks": 2,
+      "outlinks": 10,
+      "images_total": 5,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/living-room-before-after",
+      "final_url": "https://myhoma.ir/blog/living-room-before-after",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0642\u0628\u0644 \u0648 \u0628\u0639\u062f \u062f\u06a9\u0648\u0631\u0627\u0633\u06cc\u0648\u0646 \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc\u061b \u06f5 \u062a\u063a\u06cc\u06cc\u0631 \u0628\u062f\u0648\u0646 \u062a\u0639\u0648\u06cc\u0636 \u0645\u0628\u0644 | HOMA",
+      "title_len": 58,
+      "meta_description": "\u0627\u06cc\u0646 \u0642\u0628\u0644 \u0648 \u0628\u0639\u062f \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u0646\u0634\u0627\u0646 \u0645\u06cc\u062f\u0647\u062f \u0686\u0637\u0648\u0631 \u0628\u0627 \u062d\u0641\u0638 \u0645\u0628\u0644\u0647\u0627 \u0648 \u062a\u063a\u06cc\u06cc\u0631 \u0646\u0648\u0631\u060c \u0641\u0631\u0634\u060c \u06a9\u0648\u0633\u0646 \u0648 \u0627\u06a9\u0633\u0633\u0648\u0631\u06cc \u0645\u06cc\u062a\u0648\u0627\u0646 \u0641\u0636\u0627\u06cc \u062e\u0627\u0646\u0647 \u0631\u0627 \u0645\u062a\u062d\u0648\u0644 \u06a9\u0631\u062f\u061b \u0647\u0645\u0631\u0627\u0647 \u0627\u0648\u0644\u0648\u06cc\u062a \u062e\u0631\u06cc\u062f.",
+      "desc_len": 133,
+      "h1": [
+        "\u0642\u0628\u0644 \u0648 \u0628\u0639\u062f \u062f\u06a9\u0648\u0631\u0627\u0633\u06cc\u0648\u0646 \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc\u061b \u06f5 \u062a\u063a\u06cc\u06cc\u0631 \u0628\u062f\u0648\u0646 \u062a\u0639\u0648\u06cc\u0636 \u0645\u0628\u0644"
+      ],
+      "h1_count": 1,
+      "word_count": 1057,
+      "canonical": "https://myhoma.ir/blog/living-room-before-after",
+      "inlinks": 3,
+      "outlinks": 13,
+      "images_total": 6,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/rug-size-before-pattern",
+      "final_url": "https://myhoma.ir/blog/rug-size-before-pattern",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "\u0642\u0628\u0644 \u0627\u0632 \u0637\u0631\u062d \u0641\u0631\u0634\u060c \u0627\u0646\u062f\u0627\u0632\u0647 \u0622\u0646 \u0631\u0627 \u0627\u0646\u062a\u062e\u0627\u0628 \u06a9\u0646\u06cc\u0645 | HOMA",
+      "title_len": 47,
+      "meta_description": "\u0641\u0631\u0634\u06cc \u06a9\u0647 \u062f\u0631 \u0639\u06a9\u0633 \u0632\u06cc\u0628\u0627\u0633\u062a\u060c \u0628\u0627\u06cc\u062f \u0628\u0627 \u0627\u0628\u0639\u0627\u062f \u0648 \u0686\u06cc\u062f\u0645\u0627\u0646 \u0627\u062a\u0627\u0642 \u0647\u0645 \u062a\u0646\u0627\u0633\u0628 \u062f\u0627\u0634\u062a\u0647 \u0628\u0627\u0634\u062f.",
+      "desc_len": 71,
+      "h1": [
+        "\u0642\u0628\u0644 \u0627\u0632 \u0637\u0631\u062d \u0641\u0631\u0634\u060c \u0627\u0646\u062f\u0627\u0632\u0647 \u0622\u0646 \u0631\u0627 \u0627\u0646\u062a\u062e\u0627\u0628 \u06a9\u0646\u06cc\u0645"
+      ],
+      "h1_count": 1,
+      "word_count": 355,
+      "canonical": "https://myhoma.ir/blog/rug-size-before-pattern",
+      "inlinks": 6,
+      "outlinks": 7,
+      "images_total": 2,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/rug-size-living-room",
+      "final_url": "https://myhoma.ir/blog/rug-size-living-room",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0641\u0631\u0634 \u06f6 \u0645\u062a\u0631\u06cc \u06cc\u0627 \u06f9 \u0645\u062a\u0631\u06cc \u0628\u0631\u0627\u06cc \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u0628\u0647\u062a\u0631 \u0627\u0633\u062a\u061f | HOMA",
+      "title_len": 50,
+      "meta_description": "\u0627\u0646\u062a\u062e\u0627\u0628 \u0641\u0631\u0634 \u06f6 \u06cc\u0627 \u06f9 \u0645\u062a\u0631\u06cc \u0628\u0631\u0627\u06cc \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u0628\u0647 \u0686\u0647 \u0639\u0648\u0627\u0645\u0644\u06cc \u0628\u0633\u062a\u06af\u06cc \u062f\u0627\u0631\u062f\u061f \u0627\u0628\u0639\u0627\u062f \u0641\u0631\u0634 \u0627\u06cc\u0631\u0627\u0646\u06cc\u060c \u0641\u0627\u0635\u0644\u0647 \u0627\u0632 \u0645\u0628\u0644 \u0648 \u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0627\u0646\u062f\u0627\u0632\u0647\u06af\u06cc\u0631\u06cc \u0642\u0628\u0644 \u0627\u0632 \u062e\u0631\u06cc\u062f.",
+      "desc_len": 125,
+      "h1": [
+        "\u0641\u0631\u0634 \u06f6 \u0645\u062a\u0631\u06cc \u06cc\u0627 \u06f9 \u0645\u062a\u0631\u06cc \u0628\u0631\u0627\u06cc \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u0628\u0647\u062a\u0631 \u0627\u0633\u062a\u061f"
+      ],
+      "h1_count": 1,
+      "word_count": 491,
+      "canonical": "https://myhoma.ir/blog/rug-size-living-room",
+      "inlinks": 9,
+      "outlinks": 10,
+      "images_total": 3,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/rug-slips-on-tile",
+      "final_url": "https://myhoma.ir/blog/rug-slips-on-tile",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0628\u0631\u0627\u06cc \u0627\u06cc\u0646\u06a9\u0647 \u0641\u0631\u0634 \u0631\u0648\u06cc \u0633\u0631\u0627\u0645\u06cc\u06a9 \u0633\u0631 \u0646\u062e\u0648\u0631\u062f \u0686\u0647 \u06a9\u0627\u0631 \u06a9\u0646\u06cc\u0645\u061f | HOMA",
+      "title_len": 54,
+      "meta_description": "\u0641\u0631\u0634 \u0631\u0648\u06cc \u0633\u0631\u0627\u0645\u06cc\u06a9 \u0644\u06cc\u0632 \u0645\u06cc\u062e\u0648\u0631\u062f\u061f \u0628\u0627 \u0645\u0642\u0627\u06cc\u0633\u0647 \u067e\u062f \u0636\u062f\u0644\u063a\u0632\u0634\u060c \u062a\u0631\u0645\u0632 \u0641\u0631\u0634 \u0648 \u0686\u0633\u0628 \u0645\u062e\u0635\u0648\u0635\u060c \u0631\u0627\u0647 \u0645\u0646\u0627\u0633\u0628 \u0641\u0631\u0634 \u06a9\u0648\u0686\u06a9 \u0648 \u0628\u0632\u0631\u06af \u0631\u0627 \u0627\u0646\u062a\u062e\u0627\u0628 \u06a9\u0646\u06cc\u062f \u0648 \u0627\u0632 \u0622\u0633\u06cc\u0628 \u0628\u0647 \u06a9\u0641 \u062c\u0644\u0648\u06af\u06cc\u0631\u06cc \u06a9\u0646\u06cc\u062f.",
+      "desc_len": 140,
+      "h1": [
+        "\u0628\u0631\u0627\u06cc \u0627\u06cc\u0646\u06a9\u0647 \u0641\u0631\u0634 \u0631\u0648\u06cc \u0633\u0631\u0627\u0645\u06cc\u06a9 \u0633\u0631 \u0646\u062e\u0648\u0631\u062f \u0686\u0647 \u06a9\u0627\u0631 \u06a9\u0646\u06cc\u0645\u061f"
+      ],
+      "h1_count": 1,
+      "word_count": 942,
+      "canonical": "https://myhoma.ir/blog/rug-slips-on-tile",
+      "inlinks": 2,
+      "outlinks": 10,
+      "images_total": 5,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/small-living-room-lighting",
+      "final_url": "https://myhoma.ir/blog/small-living-room-lighting",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0628\u0631\u0627\u06cc \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u06a9\u0648\u0686\u06a9 \u0646\u0648\u0631 \u0622\u0641\u062a\u0627\u0628\u06cc \u0628\u0647\u062a\u0631 \u0627\u0633\u062a \u06cc\u0627 \u0645\u0647\u062a\u0627\u0628\u06cc\u061f | HOMA",
+      "title_len": 55,
+      "meta_description": "\u0646\u0648\u0631 \u0622\u0641\u062a\u0627\u0628\u06cc \u0628\u0647\u062a\u0631 \u0627\u0633\u062a \u06cc\u0627 \u0645\u0647\u062a\u0627\u0628\u06cc\u061f \u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0646\u0648\u0631\u067e\u0631\u062f\u0627\u0632\u06cc \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u06a9\u0648\u0686\u06a9 \u0628\u0627 \u0644\u0648\u0633\u062a\u0631\u060c \u0622\u0628\u0627\u0698\u0648\u0631\u060c \u06a9\u0644\u0648\u06cc\u0646 \u0648 \u0644\u0648\u0645\u0646\u061b \u0628\u062f\u0648\u0646 \u0646\u06cc\u0627\u0632 \u0628\u0647 \u0628\u0627\u0632\u0633\u0627\u0632\u06cc.",
+      "desc_len": 115,
+      "h1": [
+        "\u0628\u0631\u0627\u06cc \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u06a9\u0648\u0686\u06a9 \u0646\u0648\u0631 \u0622\u0641\u062a\u0627\u0628\u06cc \u0628\u0647\u062a\u0631 \u0627\u0633\u062a \u06cc\u0627 \u0645\u0647\u062a\u0627\u0628\u06cc\u061f"
+      ],
+      "h1_count": 1,
+      "word_count": 456,
+      "canonical": "https://myhoma.ir/blog/small-living-room-lighting",
+      "inlinks": 6,
+      "outlinks": 8,
+      "images_total": 1,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/sofa-distance-from-radiator",
+      "final_url": "https://myhoma.ir/blog/sofa-distance-from-radiator",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0645\u0628\u0644 \u0686\u0642\u062f\u0631 \u0628\u0627\u06cc\u062f \u0627\u0632 \u0634\u0648\u0641\u0627\u0698 \u0641\u0627\u0635\u0644\u0647 \u062f\u0627\u0634\u062a\u0647 \u0628\u0627\u0634\u062f\u061f | HOMA",
+      "title_len": 47,
+      "meta_description": "\u0645\u0628\u0644 \u062c\u0644\u0648\u06cc \u0634\u0648\u0641\u0627\u0698 \u06af\u0630\u0627\u0634\u062a\u0647\u0627\u06cc\u062f\u061f \u0641\u0627\u0635\u0644\u0647 \u067e\u06cc\u0634\u0646\u0647\u0627\u062f\u06cc \u0628\u0631\u0627\u06cc \u06af\u0631\u062f\u0634 \u06af\u0631\u0645\u0627\u060c \u0631\u0648\u0634 \u0627\u0646\u062f\u0627\u0632\u0647\u06af\u06cc\u0631\u06cc \u062f\u0631 \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u06a9\u0648\u0686\u06a9 \u0648 \u0631\u0627\u0647\u062d\u0644 \u0686\u06cc\u062f\u0645\u0627\u0646 \u0645\u0628\u0644 \u0627\u0644 \u06a9\u0646\u0627\u0631 \u0631\u0627\u062f\u06cc\u0627\u062a\u0648\u0631 \u0631\u0627 \u0628\u0628\u06cc\u0646\u06cc\u062f.",
+      "desc_len": 134,
+      "h1": [
+        "\u0645\u0628\u0644 \u0686\u0642\u062f\u0631 \u0628\u0627\u06cc\u062f \u0627\u0632 \u0634\u0648\u0641\u0627\u0698 \u0641\u0627\u0635\u0644\u0647 \u062f\u0627\u0634\u062a\u0647 \u0628\u0627\u0634\u062f\u061f"
+      ],
+      "h1_count": 1,
+      "word_count": 972,
+      "canonical": "https://myhoma.ir/blog/sofa-distance-from-radiator",
+      "inlinks": 2,
+      "outlinks": 10,
+      "images_total": 5,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/table-lamp-height-beside-sofa",
+      "final_url": "https://myhoma.ir/blog/table-lamp-height-beside-sofa",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0622\u0628\u0627\u0698\u0648\u0631 \u0631\u0648\u0645\u06cc\u0632\u06cc \u06a9\u0646\u0627\u0631 \u0645\u0628\u0644 \u0686\u0647 \u0627\u0631\u062a\u0641\u0627\u0639\u06cc \u062f\u0627\u0634\u062a\u0647 \u0628\u0627\u0634\u062f \u06a9\u0647 \u0646\u0648\u0631 \u062a\u0648\u06cc \u0686\u0634\u0645 \u0646\u0632\u0646\u062f\u061f | HOMA",
+      "title_len": 72,
+      "meta_description": "\u0622\u0628\u0627\u0698\u0648\u0631 \u06a9\u0646\u0627\u0631 \u0645\u0628\u0644 \u0646\u0648\u0631 \u0631\u0627 \u062a\u0648\u06cc \u0686\u0634\u0645 \u0645\u06cc\u0627\u0646\u062f\u0627\u0632\u062f\u061f \u0628\u0627 \u06cc\u06a9 \u0627\u0646\u062f\u0627\u0632\u0647\u06af\u06cc\u0631\u06cc \u0633\u0627\u062f\u0647 \u0627\u0631\u062a\u0641\u0627\u0639 \u0644\u0628\u0647 \u0634\u06cc\u062f\u060c \u0645\u06cc\u0632 \u0639\u0633\u0644\u06cc \u0648 \u0639\u0631\u0636 \u06a9\u0644\u0627\u0647\u06a9 \u0631\u0627 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0646\u06cc\u062f \u0648 \u067e\u06cc\u0634 \u0627\u0632 \u062e\u0631\u06cc\u062f \u062a\u0635\u0645\u06cc\u0645 \u0628\u06af\u06cc\u0631\u06cc\u062f.",
+      "desc_len": 141,
+      "h1": [
+        "\u0622\u0628\u0627\u0698\u0648\u0631 \u0631\u0648\u0645\u06cc\u0632\u06cc \u06a9\u0646\u0627\u0631 \u0645\u0628\u0644 \u0686\u0647 \u0627\u0631\u062a\u0641\u0627\u0639\u06cc \u062f\u0627\u0634\u062a\u0647 \u0628\u0627\u0634\u062f \u06a9\u0647 \u0646\u0648\u0631 \u062a\u0648\u06cc \u0686\u0634\u0645 \u0646\u0632\u0646\u062f\u061f"
+      ],
+      "h1_count": 1,
+      "word_count": 1012,
+      "canonical": "https://myhoma.ir/blog/table-lamp-height-beside-sofa",
+      "inlinks": 2,
+      "outlinks": 10,
+      "images_total": 5,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/tv-sofa-viewing-distance",
+      "final_url": "https://myhoma.ir/blog/tv-sofa-viewing-distance",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0641\u0627\u0635\u0644\u0647 \u0645\u0628\u0644 \u062a\u0627 \u062a\u0644\u0648\u06cc\u0632\u06cc\u0648\u0646 \u06f5\u06f5 \u0648 \u06f6\u06f5 \u0627\u06cc\u0646\u0686 \u0686\u0642\u062f\u0631 \u0628\u0627\u0634\u062f\u061f | HOMA",
+      "title_len": 52,
+      "meta_description": "\u0628\u0631\u0627\u06cc \u062a\u0644\u0648\u06cc\u0632\u06cc\u0648\u0646 \u06f5\u06f5 \u06cc\u0627 \u06f6\u06f5 \u0627\u06cc\u0646\u0686 \u0645\u0628\u0644 \u0631\u0627 \u0686\u0646\u062f \u0645\u062a\u0631 \u062f\u0648\u0631\u062a\u0631 \u0628\u06af\u0630\u0627\u0631\u06cc\u0645\u061f \u062c\u062f\u0648\u0644 \u0641\u0627\u0635\u0644\u0647 \u0628\u0631 \u0627\u0633\u0627\u0633 \u0646\u0648\u0639 \u062a\u0645\u0627\u0634\u0627\u060c \u0631\u0648\u0634 \u0627\u0646\u062f\u0627\u0632\u0647\u06af\u06cc\u0631\u06cc \u062f\u0631 \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u0648 \u0646\u06a9\u0627\u062a \u0686\u06cc\u062f\u0645\u0627\u0646 \u0631\u0627 \u0628\u062e\u0648\u0627\u0646\u06cc\u062f.",
+      "desc_len": 139,
+      "h1": [
+        "\u0641\u0627\u0635\u0644\u0647 \u0645\u0628\u0644 \u062a\u0627 \u062a\u0644\u0648\u06cc\u0632\u06cc\u0648\u0646 \u06f5\u06f5 \u0648 \u06f6\u06f5 \u0627\u06cc\u0646\u0686 \u0686\u0642\u062f\u0631 \u0628\u0627\u0634\u062f\u061f"
+      ],
+      "h1_count": 1,
+      "word_count": 1010,
+      "canonical": "https://myhoma.ir/blog/tv-sofa-viewing-distance",
+      "inlinks": 11,
+      "outlinks": 11,
+      "images_total": 5,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog/visual-clutter-living-room",
+      "final_url": "https://myhoma.ir/blog/visual-clutter-living-room",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0686\u0631\u0627 \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u062e\u0627\u0646\u0647\u0627\u0645 \u0628\u0627 \u0627\u06cc\u0646\u06a9\u0647 \u0645\u0631\u062a\u0628 \u0627\u0633\u062a\u060c \u0634\u0644\u0648\u063a \u0628\u0647 \u0646\u0638\u0631 \u0645\u06cc\u0631\u0633\u062f\u061f | HOMA",
+      "title_len": 63,
+      "meta_description": "\u0627\u06af\u0631 \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u062e\u0627\u0646\u0647 \u0628\u0627 \u0648\u062c\u0648\u062f \u0645\u0631\u062a\u0628 \u0628\u0648\u062f\u0646 \u0634\u0644\u0648\u063a \u062f\u06cc\u062f\u0647 \u0645\u06cc\u0634\u0648\u062f\u060c \u0628\u0627 \u06cc\u06a9 \u0622\u0632\u0645\u0627\u06cc\u0634 \u0633\u0647\u0645\u0631\u062d\u0644\u0647\u0627\u06cc \u0645\u0646\u0634\u0623 \u0634\u0644\u0648\u063a\u06cc \u0628\u0635\u0631\u06cc \u0631\u0627 \u067e\u06cc\u062f\u0627 \u06a9\u0646\u06cc\u062f \u0648 \u0628\u0627 \u0648\u0633\u0627\u06cc\u0644 \u0641\u0639\u0644\u06cc\u060c \u0628\u062f\u0648\u0646 \u062e\u0631\u06cc\u062f \u063a\u06cc\u0631\u0636\u0631\u0648\u0631\u06cc\u060c \u0686\u06cc\u062f\u0645\u0627\u0646 \u0631\u0627 \u0627\u0635\u0644\u0627\u062d \u06a9\u0646\u06cc\u062f.",
+      "desc_len": 162,
+      "h1": [
+        "\u0686\u0631\u0627 \u067e\u0630\u06cc\u0631\u0627\u06cc\u06cc \u062e\u0627\u0646\u0647\u0627\u0645 \u0628\u0627 \u0627\u06cc\u0646\u06a9\u0647 \u0645\u0631\u062a\u0628 \u0627\u0633\u062a\u060c \u0634\u0644\u0648\u063a \u0628\u0647 \u0646\u0638\u0631 \u0645\u06cc\u0631\u0633\u062f\u061f"
+      ],
+      "h1_count": 1,
+      "word_count": 1173,
+      "canonical": "https://myhoma.ir/blog/visual-clutter-living-room",
+      "inlinks": 11,
+      "outlinks": 12,
+      "images_total": 5,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BlogPosting",
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/blog?page=2",
+      "final_url": "https://myhoma.ir/blog?page=2",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u0645\u062c\u0644\u0647 \u0647\u0645\u0627\u061b \u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0637\u0631\u0627\u062d\u06cc \u062f\u0627\u062e\u0644\u06cc \u0648 \u0627\u0646\u062a\u062e\u0627\u0628 \u0648\u0633\u0627\u06cc\u0644 \u062e\u0627\u0646\u0647 | HOMA",
+      "title_len": 56,
+      "meta_description": "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0637\u0631\u0627\u062d\u06cc \u062f\u0627\u062e\u0644\u06cc\u060c \u0627\u0646\u062a\u062e\u0627\u0628 \u067e\u0631\u062f\u0647 \u0648 \u0631\u0648\u062a\u062e\u062a\u06cc\u060c \u0627\u0646\u062f\u0627\u0632\u0647 \u0641\u0631\u0634 \u0648 \u0686\u06cc\u062f\u0645\u0627\u0646 \u062e\u0627\u0646\u0647 \u0628\u0627 \u0647\u0645\u0627.",
+      "desc_len": 75,
+      "h1": [
+        "\u0645\u062c\u0644\u0647 \u0647\u0645\u0627"
+      ],
+      "h1_count": 1,
+      "word_count": 232,
+      "canonical": "https://myhoma.ir/blog?page=2",
+      "inlinks": 1,
+      "outlinks": 16,
+      "images_total": 5,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "BreadcrumbList"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/collaboration",
+      "final_url": "https://myhoma.ir/collaboration",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "\u0647\u0645\u06a9\u0627\u0631\u06cc \u0628\u0627 \u0647\u0645\u0627",
+      "title_len": 13,
+      "meta_description": "\u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0647\u0645\u06a9\u0627\u0631\u06cc \u0641\u0631\u0648\u0634\u06af\u0627\u0647\u0647\u0627 \u0648 \u0628\u0631\u0646\u062f\u0647\u0627 \u0628\u0627 \u0647\u0645\u0627.",
+      "desc_len": 41,
+      "h1": [
+        "\u0645\u062d\u0635\u0648\u0644\u0627\u062a \u0634\u0645\u0627\u060c \u062f\u0631 \u062e\u0627\u0646\u0647\u06cc \u0645\u0634\u062a\u0631\u06cc\u0627\u0646 \u0645\u0627."
+      ],
+      "h1_count": 1,
+      "word_count": 104,
+      "canonical": "https://myhoma.ir/collaboration",
+      "inlinks": 7,
+      "outlinks": 7,
+      "images_total": 1,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/contact",
+      "final_url": "https://myhoma.ir/contact",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "\u062a\u0645\u0627\u0633 \u0628\u0627 \u0647\u0645\u0627",
+      "title_len": 11,
+      "meta_description": "\u0631\u0627\u0647\u0647\u0627\u06cc \u062a\u0645\u0627\u0633 \u0628\u0627 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0627\u0633\u062a\u0648\u062f\u06cc\u0648 \u0648 \u062a\u06cc\u0645 \u0647\u0645\u0627.",
+      "desc_len": 42,
+      "h1": [
+        "\u0645\u0631\u06a9\u0632 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0648 \u0627\u0639\u062a\u0645\u0627\u062f \u0647\u064f\u0645\u0627"
+      ],
+      "h1_count": 1,
+      "word_count": 134,
+      "canonical": "https://myhoma.ir/contact",
+      "inlinks": 7,
+      "outlinks": 12,
+      "images_total": 1,
+      "images_missing_alt": 1,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/explore",
+      "final_url": "https://myhoma.ir/explore",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "HOMA - \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644 \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "title_len": 31,
+      "meta_description": "HOMA - \u067e\u0644\u062a\u0641\u0631\u0645 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0628\u0631\u0627\u06cc \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "desc_len": 56,
+      "h1": [],
+      "h1_count": 0,
+      "word_count": 6,
+      "canonical": null,
+      "inlinks": 8,
+      "outlinks": 0,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/faq",
+      "final_url": "https://myhoma.ir/faq",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "\u0633\u0624\u0627\u0644\u0647\u0627\u06cc \u0645\u062a\u062f\u0627\u0648\u0644 \u0647\u0645\u0627",
+      "title_len": 18,
+      "meta_description": "\u067e\u0627\u0633\u062e \u067e\u0631\u0633\u0634\u0647\u0627\u06cc \u0631\u0627\u06cc\u062c \u062f\u0631\u0628\u0627\u0631\u0647\u0654 \u0637\u0631\u0627\u062d\u06cc\u060c \u062a\u0635\u0627\u0648\u06cc\u0631 \u0648 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0627\u0632 \u0647\u0645\u0627.",
+      "desc_len": 57,
+      "h1": [
+        "\u0633\u0648\u0627\u0644\u0627\u062a \u0645\u062a\u062f\u0627\u0648\u0644"
+      ],
+      "h1_count": 1,
+      "word_count": 372,
+      "canonical": "https://myhoma.ir/faq",
+      "inlinks": 7,
+      "outlinks": 12,
+      "images_total": 1,
+      "images_missing_alt": 1,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/gallery",
+      "final_url": "https://myhoma.ir/explore",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 1,
+      "title": "HOMA - \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644 \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "title_len": 31,
+      "meta_description": "HOMA - \u067e\u0644\u062a\u0641\u0631\u0645 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0628\u0631\u0627\u06cc \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "desc_len": 56,
+      "h1": [],
+      "h1_count": 0,
+      "word_count": 6,
+      "canonical": null,
+      "inlinks": 8,
+      "outlinks": 0,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/hosts",
+      "final_url": "https://myhoma.ir/hosts",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "\u0637\u0631\u0627\u062d\u06cc \u0627\u0642\u0627\u0645\u062a\u06af\u0627\u0647 \u0628\u0631\u0627\u06cc \u0645\u06cc\u0632\u0628\u0627\u0646\u0647\u0627 | \u0647\u064f\u0645\u0627",
+      "title_len": 35,
+      "meta_description": "\u0627\u0632 \u0639\u06a9\u0633 \u0622\u06af\u0647\u06cc \u062a\u0627 \u0631\u0627\u062d\u062a\u06cc \u0645\u0647\u0645\u0627\u0646\u061b \u0637\u0631\u0627\u062d\u06cc \u0641\u0636\u0627\u06cc \u0627\u0642\u0627\u0645\u062a\u06af\u0627\u0647 \u0628\u0627 \u0647\u0645\u0627.",
+      "desc_len": 55,
+      "h1": [
+        "\u0627\u0642\u0627\u0645\u062a\u06af\u0627\u0647\u062a\u061b \u0622\u0645\u0627\u062f\u0647\u0654 \u0645\u06cc\u0632\u0628\u0627\u0646\u06cc \u0628\u0647\u062a\u0631."
+      ],
+      "h1_count": 1,
+      "word_count": 95,
+      "canonical": "https://myhoma.ir/hosts",
+      "inlinks": 3,
+      "outlinks": 15,
+      "images_total": 1,
+      "images_missing_alt": 1,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/how-it-works",
+      "final_url": "https://myhoma.ir/how-it-works",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "\u0647\u0645\u0627 \u0686\u0637\u0648\u0631 \u06a9\u0627\u0631 \u0645\u06cc\u06a9\u0646\u062f\u061f",
+      "title_len": 19,
+      "meta_description": "\u0645\u0631\u0627\u062d\u0644 \u0637\u0631\u0627\u062d\u06cc \u0641\u0636\u0627 \u0648 \u0627\u0646\u062a\u062e\u0627\u0628 \u0648\u0633\u0627\u06cc\u0644 \u0628\u0627 \u0647\u0645\u0627.",
+      "desc_len": 38,
+      "h1": [
+        "\u0686\u0637\u0648\u0631 \u06a9\u0627\u0631 \u0645\u06cc\u06a9\u0646\u062f\u061f"
+      ],
+      "h1_count": 1,
+      "word_count": 231,
+      "canonical": "https://myhoma.ir/how-it-works",
+      "inlinks": 3,
+      "outlinks": 13,
+      "images_total": 7,
+      "images_missing_alt": 1,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/privacy",
+      "final_url": "https://myhoma.ir/privacy",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "\u062d\u0631\u06cc\u0645 \u062e\u0635\u0648\u0635\u06cc \u0647\u0645\u0627",
+      "title_len": 14,
+      "meta_description": "\u0686\u0647 \u062f\u0627\u062f\u0647\u0647\u0627\u06cc\u06cc \u062f\u0631 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0627\u0632 \u0627\u0633\u062a\u0648\u062f\u06cc\u0648 \u067e\u0631\u062f\u0627\u0632\u0634 \u0645\u06cc\u0634\u0648\u0646\u062f \u0648 \u0686\u0637\u0648\u0631 \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0645\u0631\u062a\u0628\u0637 \u0628\u0627 \u0622\u0646\u0647\u0627 \u0631\u0627 \u067e\u06cc\u06af\u06cc\u0631\u06cc \u06a9\u0646\u06cc\u062f.",
+      "desc_len": 92,
+      "h1": [
+        "\u062d\u0631\u06cc\u0645 \u062e\u0635\u0648\u0635\u06cc \u0647\u0645\u0627"
+      ],
+      "h1_count": 1,
+      "word_count": 377,
+      "canonical": "https://myhoma.ir/privacy",
+      "inlinks": 25,
+      "outlinks": 5,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/privacy?lang=en",
+      "final_url": "https://myhoma.ir/privacy?lang=en",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Homa privacy information",
+      "title_len": 24,
+      "meta_description": "Data processed by the website and design Studio, and how to contact support.",
+      "desc_len": 76,
+      "h1": [
+        "Homa privacy information"
+      ],
+      "h1_count": 1,
+      "word_count": 271,
+      "canonical": "https://myhoma.ir/privacy",
+      "inlinks": 4,
+      "outlinks": 4,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/privacy?lang=fa",
+      "final_url": "https://myhoma.ir/privacy?lang=fa",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "\u062d\u0631\u06cc\u0645 \u062e\u0635\u0648\u0635\u06cc \u0647\u0645\u0627",
+      "title_len": 14,
+      "meta_description": "\u0686\u0647 \u062f\u0627\u062f\u0647\u0647\u0627\u06cc\u06cc \u062f\u0631 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0627\u0632 \u0627\u0633\u062a\u0648\u062f\u06cc\u0648 \u067e\u0631\u062f\u0627\u0632\u0634 \u0645\u06cc\u0634\u0648\u0646\u062f \u0648 \u0686\u0637\u0648\u0631 \u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0645\u0631\u062a\u0628\u0637 \u0628\u0627 \u0622\u0646\u0647\u0627 \u0631\u0627 \u067e\u06cc\u06af\u06cc\u0631\u06cc \u06a9\u0646\u06cc\u062f.",
+      "desc_len": 92,
+      "h1": [
+        "\u062d\u0631\u06cc\u0645 \u062e\u0635\u0648\u0635\u06cc \u0647\u0645\u0627"
+      ],
+      "h1_count": 1,
+      "word_count": 377,
+      "canonical": "https://myhoma.ir/privacy",
+      "inlinks": 12,
+      "outlinks": 4,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/studio",
+      "final_url": "https://myhoma.ir/studio",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "HOMA - \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644 \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "title_len": 31,
+      "meta_description": "HOMA - \u067e\u0644\u062a\u0641\u0631\u0645 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0628\u0631\u0627\u06cc \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "desc_len": 56,
+      "h1": [],
+      "h1_count": 0,
+      "word_count": 6,
+      "canonical": null,
+      "inlinks": 33,
+      "outlinks": 0,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/studio/hosts",
+      "final_url": "https://myhoma.ir/studio/hosts",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "HOMA - \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644 \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "title_len": 31,
+      "meta_description": "HOMA - \u067e\u0644\u062a\u0641\u0631\u0645 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0628\u0631\u0627\u06cc \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "desc_len": 56,
+      "h1": [],
+      "h1_count": 0,
+      "word_count": 6,
+      "canonical": null,
+      "inlinks": 1,
+      "outlinks": 0,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/studio/hosts?room=accommodation_test",
+      "final_url": "https://myhoma.ir/studio/hosts?room=accommodation_test",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "HOMA - \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644 \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "title_len": 31,
+      "meta_description": "HOMA - \u067e\u0644\u062a\u0641\u0631\u0645 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0628\u0631\u0627\u06cc \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "desc_len": 56,
+      "h1": [],
+      "h1_count": 0,
+      "word_count": 6,
+      "canonical": null,
+      "inlinks": 1,
+      "outlinks": 0,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/studio/upload",
+      "final_url": "https://myhoma.ir/studio/upload",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "HOMA - \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644 \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "title_len": 31,
+      "meta_description": "HOMA - \u067e\u0644\u062a\u0641\u0631\u0645 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0628\u0631\u0627\u06cc \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "desc_len": 56,
+      "h1": [],
+      "h1_count": 0,
+      "word_count": 6,
+      "canonical": null,
+      "inlinks": 7,
+      "outlinks": 0,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/studio?plan=max&view=credits",
+      "final_url": "https://myhoma.ir/studio?plan=max&view=credits",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "HOMA - \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644 \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "title_len": 31,
+      "meta_description": "HOMA - \u067e\u0644\u062a\u0641\u0631\u0645 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0628\u0631\u0627\u06cc \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "desc_len": 56,
+      "h1": [],
+      "h1_count": 0,
+      "word_count": 6,
+      "canonical": null,
+      "inlinks": 3,
+      "outlinks": 0,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/studio?plan=pro&view=credits",
+      "final_url": "https://myhoma.ir/studio?plan=pro&view=credits",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "HOMA - \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644 \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "title_len": 31,
+      "meta_description": "HOMA - \u067e\u0644\u062a\u0641\u0631\u0645 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0628\u0631\u0627\u06cc \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "desc_len": 56,
+      "h1": [],
+      "h1_count": 0,
+      "word_count": 6,
+      "canonical": null,
+      "inlinks": 3,
+      "outlinks": 0,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/studio?plan=starter&view=credits",
+      "final_url": "https://myhoma.ir/studio?plan=starter&view=credits",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "HOMA - \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644 \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "title_len": 31,
+      "meta_description": "HOMA - \u067e\u0644\u062a\u0641\u0631\u0645 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0628\u0631\u0627\u06cc \u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062d\u0635\u0648\u0644\u0627\u062a \u062f\u0631 \u0641\u0636\u0627\u06cc \u0634\u0645\u0627",
+      "desc_len": 56,
+      "h1": [],
+      "h1_count": 0,
+      "word_count": 6,
+      "canonical": null,
+      "inlinks": 3,
+      "outlinks": 0,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/support",
+      "final_url": "https://myhoma.ir/support",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "\u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0647\u0645\u0627",
+      "title_len": 12,
+      "meta_description": "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0627\u0632 \u0627\u0633\u062a\u0648\u062f\u06cc\u0648\u060c \u067e\u06cc\u06af\u06cc\u0631\u06cc \u062e\u0637\u0627 \u0648 \u062f\u0631\u06cc\u0627\u0641\u062a \u06a9\u0645\u06a9.",
+      "desc_len": 52,
+      "h1": [
+        "\u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0647\u0645\u0627"
+      ],
+      "h1_count": 1,
+      "word_count": 209,
+      "canonical": "https://myhoma.ir/support",
+      "inlinks": 28,
+      "outlinks": 5,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/support?lang=en",
+      "final_url": "https://myhoma.ir/support?lang=en",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Homa support",
+      "title_len": 12,
+      "meta_description": "Studio help, request tracking and product guidance.",
+      "desc_len": 51,
+      "h1": [
+        "Homa support"
+      ],
+      "h1_count": 1,
+      "word_count": 153,
+      "canonical": "https://myhoma.ir/support",
+      "inlinks": 4,
+      "outlinks": 4,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/support?lang=fa",
+      "final_url": "https://myhoma.ir/support?lang=fa",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "\u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0647\u0645\u0627",
+      "title_len": 12,
+      "meta_description": "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0627\u0632 \u0627\u0633\u062a\u0648\u062f\u06cc\u0648\u060c \u067e\u06cc\u06af\u06cc\u0631\u06cc \u062e\u0637\u0627 \u0648 \u062f\u0631\u06cc\u0627\u0641\u062a \u06a9\u0645\u06a9.",
+      "desc_len": 52,
+      "h1": [
+        "\u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0647\u0645\u0627"
+      ],
+      "h1_count": 1,
+      "word_count": 209,
+      "canonical": "https://myhoma.ir/support",
+      "inlinks": 12,
+      "outlinks": 4,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/terms?lang=en",
+      "final_url": "https://myhoma.ir/terms?lang=en",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Using Homa",
+      "title_len": 10,
+      "meta_description": "AI previews, account credits and purchasing decisions.",
+      "desc_len": 54,
+      "h1": [
+        "Using Homa"
+      ],
+      "h1_count": 1,
+      "word_count": 211,
+      "canonical": "https://myhoma.ir/terms",
+      "inlinks": 3,
+      "outlinks": 4,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://myhoma.ir/terms?lang=fa",
+      "final_url": "https://myhoma.ir/terms?lang=fa",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0627\u0632 \u0647\u0645\u0627",
+      "title_len": 22,
+      "meta_description": "\u062d\u062f\u0648\u062f \u0646\u062a\u06cc\u062c\u0647\u0654 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc\u060c \u0627\u0639\u062a\u0628\u0627\u0631 \u062d\u0633\u0627\u0628 \u0648 \u0646\u06a9\u0627\u062a \u062a\u0635\u0645\u06cc\u0645\u06af\u06cc\u0631\u06cc \u067e\u06cc\u0634 \u0627\u0632 \u062e\u0631\u06cc\u062f.",
+      "desc_len": 65,
+      "h1": [
+        "\u0631\u0627\u0647\u0646\u0645\u0627\u06cc \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0627\u0632 \u0647\u0645\u0627"
+      ],
+      "h1_count": 1,
+      "word_count": 289,
+      "canonical": "https://myhoma.ir/terms",
+      "inlinks": 12,
+      "outlinks": 4,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [],
+      "ai_directives_count": 0
+    }
+  ]
+}

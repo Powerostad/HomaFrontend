@@ -1,0 +1,185 @@
+{
+  "target": "https://myhoma.ir/",
+  "status": "insufficient_data",
+  "tier_available": 0,
+  "mode_used": "cached first-party evidence only",
+  "live_requests": 0,
+  "sources": {
+    "credentials": {
+      "source": "backlinks_auth.py --check",
+      "moz": "unconfigured",
+      "bing": "unconfigured",
+      "keywordseverywhere": "unconfigured",
+      "common_crawl": "available in principle; not queried",
+      "dataforseo": "not supplied",
+      "verification": "not run; no referring-page URLs supplied"
+    },
+    "crawl": {
+      "source": "raw/crawl-direct.json",
+      "page_records": 52,
+      "complete_as_reported": true,
+      "sitemap_urls_count_as_reported": 28
+    },
+    "sitemap": {
+      "source": "raw/sitemap-direct.json",
+      "valid_urls": [
+        "https://myhoma.ir/sitemap.xml",
+        "https://myhoma.ir/blog/sitemap.xml"
+      ]
+    },
+    "keywords": {
+      "source": "raw/keyword-discovery.json",
+      "data_source": "unmeasured_discovery",
+      "autocomplete_status": "disabled",
+      "onsite_ngrams": 50,
+      "inferred_questions": 16
+    }
+  },
+  "parsed_data": {
+    "source": "raw/homepage.html",
+    "confidence": 0.95,
+    "response_date_source": "raw/homepage.json",
+    "response_date": "Sat, 05 Dec 2026 12:00:40 GMT",
+    "anchor_counts": {
+      "first_party": 28,
+      "fragment": 5,
+      "external": 14,
+      "total": 47,
+      "external_unique_destinations": 13,
+      "external_unique_hostnames": 9
+    },
+    "links": {
+      "external": [
+        {
+          "href": "https://www.digikala.com/",
+          "rel": [
+            "noopener",
+            "noreferrer"
+          ],
+          "occurrences": 1
+        },
+        {
+          "href": "https://basalam.com/",
+          "rel": [
+            "noopener",
+            "noreferrer"
+          ],
+          "occurrences": 1
+        },
+        {
+          "href": "https://torob.com/",
+          "rel": [
+            "noopener",
+            "noreferrer"
+          ],
+          "occurrences": 1
+        },
+        {
+          "href": "https://rost.ir/",
+          "rel": [
+            "noopener",
+            "noreferrer"
+          ],
+          "occurrences": 1
+        },
+        {
+          "href": "https://parshook.com/",
+          "rel": [
+            "noopener",
+            "noreferrer"
+          ],
+          "occurrences": 1
+        },
+        {
+          "href": "https://decormair.com/",
+          "rel": [
+            "noopener",
+            "noreferrer"
+          ],
+          "occurrences": 1
+        },
+        {
+          "href": "https://parshook.com/product/%d8%a2%db%8c%d9%86%d9%87-%d9%82%d8%af%db%8c-%d8%a7%db%8c%d8%b3%d8%aa%d8%a7%d8%af%d9%87-%d9%85%db%8c%d9%84%d9%88%d9%86%d8%a7/",
+          "rel": [
+            "noopener",
+            "noreferrer"
+          ],
+          "occurrences": 2
+        },
+        {
+          "href": "https://www.digikala.com/product/dkp-12295755/",
+          "rel": [
+            "noopener",
+            "noreferrer"
+          ],
+          "occurrences": 1
+        },
+        {
+          "href": "https://decormair.com/product/ست-کاوری-سبز-سیج-شیری-نیاتی",
+          "rel": [
+            "noopener",
+            "noreferrer"
+          ],
+          "occurrences": 1
+        },
+        {
+          "href": "https://magallery.ir/product/آباژور-پایه-سفالی-رومیزی/",
+          "rel": [
+            "noopener",
+            "noreferrer"
+          ],
+          "occurrences": 1
+        },
+        {
+          "href": "https://parshook.com/product/%d9%be%d8%a7%d8%aa%d8%ae%d8%aa%db%8c-%d8%ad%d8%b5%db%8c%d8%b1%db%8c-%d8%aa%d9%88%d8%aa%d8%a7/",
+          "rel": [
+            "noopener",
+            "noreferrer"
+          ],
+          "occurrences": 1
+        },
+        {
+          "href": "https://arayantarsim.com/services/wall-closet",
+          "rel": [
+            "noopener",
+            "noreferrer"
+          ],
+          "occurrences": 1
+        },
+        {
+          "href": "https://trustseal.enamad.ir/?id=731279&Code=pgP9sQsEGONHIBBrO31WWxY6BVAww7Li",
+          "rel": [],
+          "occurrences": 1
+        }
+      ]
+    }
+  },
+  "scoring_factors": {
+    "score": null,
+    "total_factors": 7,
+    "factors_with_data": 0,
+    "scored": [],
+    "skipped": [
+      "referring domain count",
+      "domain quality distribution",
+      "anchor text naturalness",
+      "toxic link ratio",
+      "link velocity trend",
+      "follow/nofollow ratio",
+      "geographic relevance"
+    ]
+  },
+  "findings": [
+    {
+      "priority": "Medium",
+      "rating": "warn",
+      "title": "Inbound backlink profile not assessed",
+      "source": "not-assessed",
+      "verified_backlinks": null,
+      "referring_domains": null,
+      "authority": null,
+      "detail": "Outbound anchors and first-party crawl/sitemap/keyword artifacts cannot establish inbound links, reciprocity, or authority. No backlink data is not evidence of zero backlinks."
+    }
+  ],
+  "verification_criteria": "Use a user-supplied export locally to identify source pages. If later authorized for live checks, confirm a referring-page anchor to the target, record final source URL and link/page-level rel or robots directives, distinguish JS-unconfirmed and 5xx from loss, and use GET-confirmed 404/410 for lost source pages."
+}

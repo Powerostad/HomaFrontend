@@ -1,0 +1,30 @@
+{
+  "name": "AI Search Readiness",
+  "score": null,
+  "status": "partial",
+  "audit_date": "2026-12-05",
+  "target": "https://myhoma.ir/",
+  "scope": {"crawl_rows": 52, "unique_final_urls": 51, "shell_rows": 11, "unique_shell_final_urls": 10, "sitemap_urls": 28, "proxy_used": false, "homepage_refetched": false},
+  "lighthouse_agentic_browsing": {"mobile": null, "desktop": null, "version": null, "status": "not_run"},
+  "agent_ux": {"score": null, "status": "unavailable"},
+  "what_works": [
+    "Saved homepage HTML contains the main landmark, primary heading, marketing copy and navigation before JavaScript.",
+    "https://myhoma.ir/robots.txt returned 200 text/plain. Both declared XML sitemaps returned 200 and parsed as valid URL sets.",
+    "https://myhoma.ir/agent-readiness-not-found-20261205 returned HTTP 404 in the bounded direct sample."
+  ],
+  "findings": [
+    {"title":"Public entry pages depend on JavaScript for primary content (P0)","severity":"Critical","description":"11 of 52 crawl rows (10 of 51 distinct final URLs) returned HTTP 200 with six extracted words and no H1. Public examples: https://myhoma.ir/explore and https://myhoma.ir/studio. https://myhoma.ir/gallery followed one redirect to /explore and is not an independent shell.","recommendation":"Server-render or prerender public browse and studio entry content and meaningful navigation; keep private or personalized content behind its existing authorization boundary.","verify_check":"Fetch the two public routes without JavaScript and confirm a route-specific H1, substantive main content, and usable links in the initial response."},
+    {"title":"Homepage trust-seal link has no name in source markup (P0)","severity":"Critical","description":"At https://myhoma.ir/, a[href*=\"trustseal.enamad.ir\"] has no text or naming attributes and contains only an img with empty alt.","recommendation":"Give the link a concise localized name, using meaningful image alt or an explicit link label.","verify_check":"The rendered accessibility tree exposes the link with a meaningful name in each supported locale."},
+    {"title":"Homepage interactive copies sit under aria-hidden (P0, runtime verification needed)","severity":"Info","description":"At https://myhoma.ir/, three room-pin buttons, three product buttons and two links sit under aria-hidden=true; runtime visibility, focus and equivalent controls were not verified.","recommendation":"Keep active controls exposed. If copies are inactive, remove them, render them hidden, or make them inert so they cannot take focus.","verify_check":"Check keyboard focus and the rendered tree at mobile and desktop widths and after state changes; every visible action has an accessible equivalent and no hidden copy takes focus."},
+    {"title":"Robots policy uses one wildcard group for all purposes (P0 policy review)","severity":"Info","description":"https://myhoma.ir/robots.txt returned HTTP 200; it has one wildcard group, nine disallows, no named AI groups, and no Content-Signal. A deliberate common policy is not a failure.","recommendation":"Confirm training, search and user-triggered policy separately. Add named groups only if policy differs, preserving all applicable path restrictions; never use robots.txt to protect private content.","verify_check":"Compare effective rules on / and each restricted path against the approved policy; verify private routes independently via authentication and authorization tests."}
+  ],
+  "discovery": {
+    "llms_txt": {"url":"https://myhoma.ir/llms.txt","http_status":404,"interpretation":"Optional; not a defect."},
+    "ai_catalog": {"url":"https://myhoma.ir/.well-known/ai-catalog.json","http_status":403,"interpretation":"Unavailable to the sampled client; not evidence of absence or verified-bot blocking. No catalog declaration in the saved homepage or robots evidence."},
+    "markdown":"No alternate link in saved homepage markup. Negotiation and sibling paths untested.",
+    "webmcp":"No forms or static registration markers in saved homepage HTML. Runtime registrations and bundles not assessed.",
+    "other_well_known":"Not tested."
+  },
+  "access_policy": {"training":"No distinct policy; wildcard applies to clients that follow robots.txt.","search":"No distinct policy; wildcard allows / except nine path rules for clients that follow robots.txt.","user_triggered":"No dedicated group; actual access, authentication and WAF treatment were not tested."},
+  "standards": {"reference_check_date":"2026-09-23","status":"Dated reference, not refreshed for this audit.","webmcp":"W3C Community Group draft","content_signal":"Cloudflare proposal/policy; related individual IETF draft expired 2026-04-04","ai_catalog":"Agentic Resource Discovery proposal","web_bot_auth":"IETF HTTP message signatures draft"}
+}

@@ -1,0 +1,63 @@
+{
+  "status": "complete",
+  "target": "https://myhoma.ir/",
+  "proxy": false,
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": null,
+      "score_note": "No site-wide numeric score: this was a bounded raw-HTML and transport audit, not a fully measured audit.",
+      "checks": {
+        "crawlability": "pass",
+        "indexability": "fail for public catalog raw HTML; homepage passes",
+        "security": "pass with low-priority hardening",
+        "url_structure": "pass with internal URL cleanup",
+        "mobile": "viewport passes; layout and touch targets not measured",
+        "core_web_vitals": "not measured; source risks only",
+        "structured_data": "syntax passes for homepage; rich-result eligibility not checked",
+        "javascript_rendering": "fail for catalog raw HTML; homepage and sampled editorial/legal pages expose content",
+        "indexnow": "not verified"
+      },
+      "evidence": {
+        "crawl_rows": 52,
+        "distinct_final_urls": 51,
+        "all_crawl_rows_final_status": 200,
+        "crawl_rows_with_redirect_hops": 2,
+        "sitemap_urls_reported_by_crawl": 28,
+        "validated_sitemaps": ["https://myhoma.ir/sitemap.xml", "https://myhoma.ir/blog/sitemap.xml"],
+        "cached_shell_rows": 11,
+        "distinct_cached_shell_destinations": 10,
+        "direct_route_probes": [
+          {"url":"https://myhoma.ir/seo-audit-not-found-7f38c","status":404},
+          {"url":"https://myhoma.ir/blog/seo-audit-not-found-7f38c","status":404},
+          {"url":"https://myhoma.ir/terms","status":200,"canonical":"https://myhoma.ir/terms"},
+          {"url":"https://myhoma.ir/explore","status":200,"canonical":null,"robots":null,"content":"client shell"},
+          {"url":"https://myhoma.ir/gallery","status":308,"target":"https://myhoma.ir/explore","final_status":200},
+          {"url":"https://myhoma.ir/blog","status":200,"canonical":"https://myhoma.ir/blog","redirect_hops":0}
+        ],
+        "tls_verified": true,
+        "tls_protocol": "TLSv1.3",
+        "http_root_redirect_status": 301,
+        "https_www_converges_on_apex": true
+      },
+      "findings": [
+        {"severity":"High","id":"catalog-shell","url":"https://myhoma.ir/explore","recommendation":"If intended for search, deliver a title, description, H1, useful catalog content, crawlable links and a self-canonical in HTTP 200 raw HTML; otherwise explicitly keep it out of search. For utility flows, verify authentication and route-specific noindex where applicable; robots.txt is not access control or a substitute for noindex."},
+        {"severity":"Medium","id":"canonical-internal-links","recommendation":"Link directly to /explore and to /terms when linking to the default Persian terms. Retain the /gallery 308 for old links. Redirect default-language aliases only if doing so preserves language switching; if English is a search target, publish unique server-rendered, self-canonical English pages with reciprocal hreflang."},
+        {"severity":"Medium","id":"source-performance","recommendation":"Reserve image space with intrinsic dimensions or responsive aspect-ratio; measure before reprioritizing the preloaded story image and the homepage hero poster."},
+        {"severity":"Low","id":"header-hardening","recommendation":"Use nonces or hashes in script-src; if preload is intended, validate all subdomains before raising HSTS max-age to at least 31536000. Review a restrictive Permissions-Policy."}
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "score": 95.7,
+      "score_note": "Homepage deterministic checks only: 45 without findings out of 47 checks run; not a site score.",
+      "evidence": {"checks_run":47,"findings_count":2,"severity_counts":{"Critical":0,"High":0,"Medium":2,"Low":0},"homepage_images":41,"missing_image_dimensions":12,"missing_alt_attributes":0,"empty_alt_attributes":18,"unnamed_links":1,"homepage_jsonld_types":["Organization","WebSite"],"shared_blog_description_urls":8},
+      "findings": [
+        {"severity":"Medium","id":"images-missing-dimensions","url":"https://myhoma.ir/","recommendation":"Set intrinsic width and height or verify CSS reserves the correct aspect ratio."},
+        {"severity":"Medium","id":"links-without-text","url":"https://myhoma.ir/","recommendation":"Give the trust-seal link an accessible Persian name."},
+        {"severity":"Low","id":"blog-category-metadata","recommendation":"Write distinct descriptions and helpful intro copy for substantive category hubs. Keep page 2 self-canonical and linked rather than treating shared listing metadata as duplicate content."}
+      ]
+    }
+  ],
+  "limitations": ["Only direct cached crawl/sitemap artifacts were used; no homepage body refetch.","No JavaScript execution, mobile interaction, field performance, search engine coverage, rich-result eligibility, or IndexNow API submission was tested.","The keyword file is unmeasured on-site discovery; overlap is not confirmed cannibalization.","Unknown-route coverage is limited to one root-level and one blog-level negative control."]
+}

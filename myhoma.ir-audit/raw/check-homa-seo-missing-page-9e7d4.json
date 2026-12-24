@@ -1,0 +1,62 @@
+{
+  "url": "https://myhoma.ir/homa-seo-missing-page-9e7d4",
+  "status_code": 403,
+  "content": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied.</Message><BucketName>homa-seo-missing-page-9e7d4</BucketName><Resource>/homa-seo-missing-page-9e7d4</Resource><RequestId>18EE59DC11DE5E93</RequestId><HostId>dd9025bab4ad464b049177c95eb6ebf374d3b3fd1af9251148b658df7ac2e3e8</HostId></Error>",
+  "raw_content": null,
+  "is_spa": null,
+  "extracted_text": null,
+  "publication_date": null,
+  "accessibility_tree": null,
+  "accessibility_error": null,
+  "accessibility_partial": false,
+  "headers": {
+    "Date": "Sat, 05 Dec 2026 12:01:43 GMT",
+    "Content-Type": "application/xml",
+    "Transfer-Encoding": "chunked",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=65",
+    "Vary": "Accept-Encoding, Origin, Accept-Encoding",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains, max-age=2592000; includeSubDomains; preload",
+    "X-Amz-Id-2": "dd9025bab4ad464b049177c95eb6ebf374d3b3fd1af9251148b658df7ac2e3e8",
+    "X-Amz-Request-Id": "18EE59DC11DE5E93",
+    "X-Content-Type-Options": "nosniff",
+    "X-Ratelimit-Limit": "152",
+    "X-Ratelimit-Remaining": "152",
+    "Server": "ArvanCloud",
+    "Server-Timing": "total;dur=44",
+    "X-Cache": "BYPASS",
+    "X-Request-ID": "798b23e402e47c308992cc2a2eb6a353",
+    "X-SID": "2091",
+    "Content-Encoding": "gzip"
+  },
+  "redirect_chain": [],
+  "console_errors": [],
+  "render_diagnostics": [],
+  "render_engine": null,
+  "render_ms": null,
+  "mode_used": "raw",
+  "too_large": false,
+  "error": null,
+  "ttfb_ms": 140,
+  "response_time_ms": 140,
+  "fetch_duration_ms": 162,
+  "content_bytes": 333,
+  "structured_data": {
+    "block_count": 0,
+    "processed_count": 0,
+    "total_bytes": 0,
+    "truncated": false,
+    "blocks": []
+  },
+  "truncation": {
+    "limit": null,
+    "fields": {
+      "content": {
+        "original_chars": 333,
+        "returned_chars": 333,
+        "truncated": false
+      }
+    }
+  },
+  "output_written": false
+}

@@ -1,0 +1,24 @@
+{
+  "category": "Sitemap",
+  "status": "complete",
+  "target": "https://myhoma.ir/",
+  "proxy_used": false,
+  "sitemaps": [
+    {"url":"https://myhoma.ir/sitemap.xml","status":200,"valid":true,"kind":"urlset","urls":11,"bytes":631,"lastmod_count":0,"invalid_lastmod_count":0},
+    {"url":"https://myhoma.ir/blog/sitemap.xml","status":200,"valid":true,"kind":"urlset","urls":17,"bytes":2144,"lastmod_count":17,"invalid_lastmod_count":0,"lastmod_oldest":"2026-10-29T19:53:10.194660+00:00","lastmod_newest":"2026-11-30T07:01:59.316189+00:00","lastmod_identical_share":0.0588}
+  ],
+  "declared_failures": [],
+  "undeclared_404_probes": ["https://myhoma.ir/sitemap_index.xml","https://myhoma.ir/sitemap-index.xml","https://myhoma.ir/wp-sitemap.xml"],
+  "checks": {"xml":"pass","file_limits_50000_urls_and_50_mib":"pass","nested_index":"not_applicable","unique_urls":28,"duplicates":0,"invalid_locations":0,"cross_host_urls":0,"redacted_urls":0,"truncated":false,"priority_tags":0,"changefreq_tags":0,"news_tags":0,"sitemap_hreflang_tags":0,"listed_http_200":28,"listed_redirects":0,"listed_404s":0,"listed_noindex_detected_in_http_headers_or_source":0,"listed_self_canonical_in_source":27,"canonical_exception":"https://myhoma.ir/explore","lastmod_accuracy":"unverified; local blog sitemap uses Post.updated_at (auto_now), which can change without a significant content edit"},
+  "coverage": {
+    "crawl_url_records":52,"crawl_urls_in_sitemap":27,"crawl_urls_outside_sitemap":25,"sitemap_urls_absent_from_crawl":["https://myhoma.ir/terms"],"confirmed_broken_or_redirected_sitemap_urls":[],
+    "blog_category_candidates":["https://myhoma.ir/blog/category/bedding","https://myhoma.ir/blog/category/curtains","https://myhoma.ir/blog/category/design-guides","https://myhoma.ir/blog/category/furniture","https://myhoma.ir/blog/category/lighting","https://myhoma.ir/blog/category/rugs"],
+    "pagination_omitted":"https://myhoma.ir/blog?page=2",
+    "locale_variants_omitted":["https://myhoma.ir/?lang=en","https://myhoma.ir/?lang=fa","https://myhoma.ir/privacy?lang=en","https://myhoma.ir/privacy?lang=fa","https://myhoma.ir/support?lang=en","https://myhoma.ir/support?lang=fa","https://myhoma.ir/terms?lang=en","https://myhoma.ir/terms?lang=fa"],
+    "workflow_utility_or_redirect_omitted":["https://myhoma.ir/account/gallery","https://myhoma.ir/basket","https://myhoma.ir/gallery","https://myhoma.ir/studio","https://myhoma.ir/studio/hosts","https://myhoma.ir/studio/hosts?room=accommodation_test","https://myhoma.ir/studio/upload","https://myhoma.ir/studio?plan=max&view=credits","https://myhoma.ir/studio?plan=pro&view=credits","https://myhoma.ir/studio?plan=starter&view=credits"],
+    "resolved_crawl_discrepancies":{"https://myhoma.ir/blog":"Direct 200 without redirect despite one hop recorded in crawl","https://myhoma.ir/terms":"Direct 200 and self-canonical; crawl reported no incoming links to the exact URL"}
+  },
+  "hreflang":{"status":"conditional_gap","alternates_found_in_checked_source_or_headers":0,"english_homepage_served_persian":"https://myhoma.ir/?lang=en","english_pages_canonicalized_to_persian":["https://myhoma.ir/privacy?lang=en","https://myhoma.ir/terms?lang=en","https://myhoma.ir/support?lang=en"],"recommendation":"Only if localized pages are meant to be searchable, serve genuinely translated self-canonical equivalents and add reciprocal hreflang, including self references. Do not annotate the current English homepage query as English."},
+  "location_gate":{"identified_city_targeted_pages":0,"status":"not_triggered"},
+  "limitations":"Saved bounded crawl plus direct HTTP/source inspection; no JavaScript rendering, index coverage data, or editorial revision history. Keyword discovery is not independent URL coverage or search-demand evidence. No new sitemap generated."
+}
